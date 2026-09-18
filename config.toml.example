@@ -1,0 +1,11 @@
+[redis]
+host = "localhost"
+port = 6379
+tls = false
+ 
+
+[syncflow]
+server_url = "https://api.syncflow.dev"
+
+[s3]
+region = "us-east-1"
