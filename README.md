@@ -4,7 +4,7 @@
 When a syncflow integrated livekit agent publishes something to its data channel, it is topical and there can be multiple artifact kinds. However, inorder to generate meaningful insights for either an LLM or by a third party service. A queriable layer that persists these artifiacts till the session's lifetime (configurable) is needed. This is where the service comes in. Below is the planned architecture.
 
 <p align="center">
-	<img src="iamges/arch.png" alt="SyncFlow artifacts listener architecture">
+	<img src="images/arch.png" alt="SyncFlow artifacts listener architecture">
 </p>
 
 ## Step by step development Guide
