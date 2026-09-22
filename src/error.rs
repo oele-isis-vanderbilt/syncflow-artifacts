@@ -13,4 +13,7 @@ pub enum AppError {
 
     #[error(transparent)]
     Io(#[from] io::Error),
+
+    #[error(transparent)]
+    SyncFlowSessionListener(#[from] crate::syncflow::SyncFlowSessionListenerError),
 }

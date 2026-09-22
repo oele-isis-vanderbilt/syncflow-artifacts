@@ -1,4 +1,4 @@
-use redis::{AsyncCommands, Client, Commands, JsonAsyncCommands, aio::ConnectionManager, cmd};
+use redis::{AsyncCommands, Client, Commands, JsonAsyncCommands, aio::ConnectionManager};
 use redis_macros::Json;
 use thiserror::Error;
 
@@ -77,7 +77,7 @@ pub struct RedisClient {
 
 impl RedisClient {
     pub async fn new(redis_config: &RedisConfig) -> Result<Self, ClientError> {
-        let url = build_redis_url(&redis_config);
+        let url = build_redis_url(redis_config);
         let connection = Client::open(url)?;
 
         let connection_manager = ConnectionManager::new(connection).await?;
@@ -146,20 +146,25 @@ impl RedisClient {
 mod tests {
     use redis_macros::{FromRedisValue, ToRedisArgs};
 
-use super::*;
+    use super::*;
     use crate::common::RedisConfig;
 
     #[derive(Debug, Clone, ToRedisArgs, serde::Serialize, serde::Deserialize, FromRedisValue)]
     struct TestData {
         id: u32,
         name: String,
-        value: f64
+        value: f64,
     }
 
     async fn create_connection() -> Result<RedisClient, ClientError> {
-        let config = RedisConfig::build(
-            Some(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/config.test.toml").to_string())
-        ).unwrap();
+        let config = RedisConfig::build(Some(
+            concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/tests/fixtures/config.test.toml"
+            )
+            .to_string(),
+        ))
+        .unwrap();
         Ok(RedisClient::new(&config).await?)
     }
 
@@ -173,17 +178,28 @@ use super::*;
     async fn test_put_and_get_json_with_zset() -> Result<(), ClientError> {
         let mut client = create_connection().await?;
 
-        let data = (0..10).map(|i| TestData {
-            id: i,
-            name: format!("Item {}", i),
-            value: i as f64 * 10.0,
-        }).collect::<Vec<_>>();
+        let data = (0..10)
+            .map(|i| TestData {
+                id: i,
+                name: format!("Item {}", i),
+                value: i as f64 * 10.0,
+            })
+            .collect::<Vec<_>>();
 
         for item in &data {
-            client.put_json_with_zset("test_zset", &format!("item:{}", item.id), item.value, item, Some(60)).await?;
+            client
+                .put_json_with_zset(
+                    "test_zset",
+                    &format!("item:{}", item.id),
+                    item.value,
+                    item,
+                    Some(60),
+                )
+                .await?;
         }
 
-        let items_returned: Vec<TestData> = client.get_entries_between("test_zset", 30.0, 81.0).await?;
+        let items_returned: Vec<TestData> =
+            client.get_entries_between("test_zset", 30.0, 81.0).await?;
 
         assert_eq!(items_returned.len(), 6);
 

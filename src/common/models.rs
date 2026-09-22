@@ -4,15 +4,12 @@ use serde::{Deserialize, Serialize};
 #[derive(
     Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash, FromRedisValue, ToRedisArgs,
 )]
+#[derive(Default)]
 pub enum ArtifactKind {
+    #[default]
     Transcript,
 }
 
-impl Default for ArtifactKind {
-    fn default() -> Self {
-        ArtifactKind::Transcript
-    }
-}
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRedisValue, ToRedisArgs)]
 pub struct WordInfo {
@@ -95,4 +92,24 @@ pub struct TranscriptArtifactRequest {
     pub participant_id: String,
     pub start_timestamp: Option<f64>,
     pub end_timestamp: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Eq, PartialEq)]
+pub struct NewSyncFlowSession {
+    pub session_id: String,
+    pub livekit_server_url: String,
+    pub join_token: String,
+    pub participant_id: String,
+    pub participant_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Eq, PartialEq)]
+pub enum ClaimToken {
+    InProcess,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Eq, PartialEq)]
+pub struct Claim {
+    pub session: NewSyncFlowSession,
+    pub token: ClaimToken,
 }

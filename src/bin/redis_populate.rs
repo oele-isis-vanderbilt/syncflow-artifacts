@@ -52,7 +52,7 @@ pub fn random_transcript_artifacts(n: usize) -> Vec<TranscriptArtifact> {
     let mut cursor_secs: i64 = 0;
 
     (0..n)
-        .map(|i| {
+        .map(|_i| {
             let transcript = phrases.choose(&mut rng).unwrap().to_string();
 
             // Randomize word timings: variable per-word duration and gap

@@ -1,7 +1,7 @@
 use axum::{Router, routing::get};
 use dotenvy::dotenv;
 
-use syncflow_artifacts::common::{AppConfig, TranscriptArtifact, TranscriptArtifactRequest};
+use syncflow_artifacts::common::AppConfig;
 use syncflow_artifacts::error::AppError;
 
 #[tokio::main]

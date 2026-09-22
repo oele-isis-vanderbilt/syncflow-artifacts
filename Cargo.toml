@@ -16,9 +16,10 @@ redis-macros = "1.0.1"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 thiserror = "2.0.20"
-tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1.53.1", features = ["full"] }
 syncflow_client = { git = "https://github.com/oele-isis-vanderbilt/SyncFlow.git", branch = "version-fix", package="client" }
 syncflow_shared = { git = "https://github.com/oele-isis-vanderbilt/SyncFlow.git", branch = "version-fix", package="shared" }
-tokio-util = "0.7.19"
+tokio-util = { version = "0.7.19", features = ["rt"] }
 amqprs = { version = "2.1.5", features = ["tls"] }
 dashmap = { version = "6.2.1", features = ["serde"] }
+livekit = "0.9.1"
