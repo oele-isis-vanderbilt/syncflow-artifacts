@@ -23,8 +23,33 @@ pub struct SyncFlowConfig {
     pub rabbitmq_port: u16,
     pub rabbitmq_username: String,
     pub rabbitmq_password: String,
+    pub rabbitmq_vhost: String,
     pub device_name: String,
     pub device_group: String,
+}
+
+impl SyncFlowConfig {
+    pub fn build(config_file: Option<String>) -> Result<Self, ConfigError> {
+        let location = config_file.unwrap_or_else(|| "config.toml".to_string());
+        let settings = Config::builder()
+            .add_source(config::File::with_name(&location))
+            .add_source(config::Environment::with_prefix("APP").separator("__"))
+            .build()?;
+
+        settings.get::<Self>("syncflow")
+    }
+}
+
+impl RedisConfig {
+    pub fn build(config_file: Option<String>) -> Result<Self, ConfigError> {
+        let location = config_file.unwrap_or_else(|| "config.toml".to_string());
+        let settings = Config::builder()
+            .add_source(config::File::with_name(&location))
+            .add_source(config::Environment::with_prefix("APP").separator("__"))
+            .build()?;
+
+        settings.get::<Self>("redis")
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -33,6 +58,18 @@ pub struct S3Config {
     pub secret_key: String,
     pub region: String,
     pub bucket_name: String,
+}
+
+impl S3Config {
+    pub fn build(config_file: Option<String>) -> Result<Self, ConfigError> {
+        let location = config_file.unwrap_or_else(|| "config.toml".to_string());
+        let settings = Config::builder()
+            .add_source(config::File::with_name(&location))
+            .add_source(config::Environment::with_prefix("APP").separator("__"))
+            .build()?;
+
+        settings.get::<Self>("s3")
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]

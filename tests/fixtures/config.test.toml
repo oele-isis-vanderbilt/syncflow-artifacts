@@ -1,0 +1,19 @@
+host = "0.0.0.0"
+port = 3000
+workers = 4
+
+[redis]
+host = "localhost"
+port = 6379
+tls = false
+username = "appuser"
+password = "password"
+ttl = 14400
+
+[syncflow]
+server_url = "https://api-dev.syncflow.live"
+api_key = "Qd3mxvS3gN"
+api_secret = "XEcITy16zNSl2E7H7dHRA73q1DSqJWYw"
+project_id = "34c77433-2b80-4e0b-ab29-ebd8ed7fd5f5"
+rabbitmq_vhost = "syncflow"
+rabbitmq_url = "rmq-dev.syncflow.live"

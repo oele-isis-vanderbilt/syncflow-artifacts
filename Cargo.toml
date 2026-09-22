@@ -20,3 +20,5 @@ tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread"] }
 syncflow_client = { git = "https://github.com/oele-isis-vanderbilt/SyncFlow.git", branch = "version-fix", package="client" }
 syncflow_shared = { git = "https://github.com/oele-isis-vanderbilt/SyncFlow.git", branch = "version-fix", package="shared" }
 tokio-util = "0.7.19"
+amqprs = { version = "2.1.5", features = ["tls"] }
+dashmap = { version = "6.2.1", features = ["serde"] }

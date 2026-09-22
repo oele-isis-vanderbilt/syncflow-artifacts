@@ -1,11 +1,33 @@
-use crate::{
-    common::{AppConfig, SyncFlowConfig},
-    error::AppError,
+use amqprs::{
+    channel::{BasicConsumeArguments, QueueBindArguments, QueueDeclareArguments},
+    connection::{Connection, OpenConnectionArguments},
+    tls::TlsAdaptor,
 };
-use rand::{rng, RngExt, distr::Alphanumeric};
-use syncflow_client::ProjectClient;
-use syncflow_shared::device_models::{DeviceRegisterRequest, DeviceResponse, NewSessionMessage};
+use rand::{RngExt, distr::Alphanumeric, rng};
+use syncflow_client::{ProjectClient, ProjectClientError};
+use syncflow_shared::device_models::{DeviceRegisterRequest, NewSessionMessage};
+use thiserror::Error;
 use tokio_util::sync::CancellationToken;
+
+use crate::common::SyncFlowConfig;
+
+#[derive(Debug, Error)]
+pub enum SyncFlowSessionListenerError {
+    #[error("SessionListener is not initialized: {0}")]
+    NotIntialized(String),
+
+    #[error("Consumer exited")]
+    ConsumerExited(ConsumerExit),
+
+    #[error(transparent)]
+    ProjectClient(#[from] ProjectClientError),
+
+    #[error(transparent)]
+    AMQP(#[from] amqprs::error::Error),
+
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
+}
 
 #[derive(Debug)]
 enum ConsumerExit {
@@ -60,7 +82,7 @@ pub struct RMQTaskHandle {
 }
 
 fn random_string(len: usize) -> String {
-    rand::rng()
+    rng()
         .sample_iter(&Alphanumeric)
         .take(len)
         .map(char::from)
@@ -78,7 +100,7 @@ pub struct SyncFlowSessionListener {
 
 impl SyncFlowSessionListener {
     pub fn new(config: &SyncFlowConfig) -> Self {
-        let client: ProjectClient = config.clone().into();
+        let client: ProjectClient = config.into();
 
         Self {
             client,
@@ -89,18 +111,17 @@ impl SyncFlowSessionListener {
         }
     }
 
-    pub async fn initialize(&mut self) -> Result<(), AppError> {
+    pub async fn initialize(&mut self) -> Result<(), SyncFlowSessionListenerError> {
         if matches!(self.status, SessionListenerStatus::Active) {
-            // return Err(SyncFlowPublisherError::NotIntialized(
-            //     "SessionListener is already active".into(),
-            // ));
+            return Err(SyncFlowSessionListenerError::NotIntialized(
+                "SessionListener is already active".into(),
+            ));
         }
-        let client: ProjectClient = self.config.into();
-
-        let device_registration = client
+        let device_registration = self
+            .client
             .register_device(&DeviceRegisterRequest {
-                name: self.config.device_name,
-                group: self.config.syncflow.device_group,
+                name: self.config.device_name.clone(),
+                group: self.config.device_group.clone(),
                 comments: Some("Device registered by SyncFlow Artifacts Listener".to_string()),
             })
             .await?;
@@ -108,8 +129,12 @@ impl SyncFlowSessionListener {
         self.registration_info = Some(RegistrationInfo {
             id: device_registration.id,
             name: device_registration.name,
-            session_notification_exchange_name: device_registration.session_notification_exchange_name.unwrap(),
-            session_notification_binding_key: device_registration.session_notification_binding_key.unwrap(),
+            session_notification_exchange_name: device_registration
+                .session_notification_exchange_name
+                .unwrap(),
+            session_notification_binding_key: device_registration
+                .session_notification_binding_key
+                .unwrap(),
         });
 
         let cancel = CancellationToken::new();
@@ -122,37 +147,59 @@ impl SyncFlowSessionListener {
         let rabbitmq_username = self.config.rabbitmq_username.clone();
         let rabbitmq_password = self.config.rabbitmq_password.clone();
         let rabbitmq_vhost = self.config.rabbitmq_vhost.clone();
-        let exchange_name = self
-            .registration_info
-            .session_notification_exchange_name
-            .clone();
-        let binding_key = self
-            .registration_info
-            .session_notification_binding_key
-            .clone();
 
-        let task = tokio::spawn(async move {
-            Self::run_forever(
-                rabbitmq_host,
-                rabbitmq_port,
-                rabbitmq_username,
-                rabbitmq_password,
-                rabbitmq_vhost,
-                exchange_name,
-                binding_key,
-                tx_clone,
-                cancel_child,
-            )
-            .await;
-        });
+        match self.registration_info.clone() {
+            Some(info) => {
+                let exchange_name = info.session_notification_exchange_name;
+                let binding_key = info.session_notification_binding_key;
 
-        self.rmq_task_handle = Some(RMQTaskHandle {
-            task,
-            session_tx: tx,
-            cancel: cancel,
-        });
-        self.status = SessionListenerStatus::Active;
-        Ok(())
+                let task = tokio::spawn(async move {
+                    Self::run_forever(
+                        rabbitmq_host,
+                        rabbitmq_port,
+                        rabbitmq_username,
+                        rabbitmq_password,
+                        rabbitmq_vhost,
+                        exchange_name,
+                        binding_key,
+                        tx_clone,
+                        cancel_child,
+                    )
+                    .await;
+                });
+
+                self.rmq_task_handle = Some(RMQTaskHandle {
+                    task,
+                    session_tx: tx,
+                    cancel: cancel,
+                });
+                self.status = SessionListenerStatus::Active;
+                Ok(())
+            }
+            None => Err(SyncFlowSessionListenerError::NotIntialized(
+                "Device registration info is not available".into(),
+            )),
+        }
+    }
+}
+
+impl SyncFlowSessionListener {
+    async fn create_connection_with_heartbeat(
+        host: &str,
+        port: u16,
+        username: &str,
+        password: &str,
+        vhost: &str,
+        heartbeat_secs: u16,
+    ) -> Result<Connection, SyncFlowSessionListenerError> {
+        let tls = TlsAdaptor::without_client_auth(None, host.to_string())?;
+        let args = OpenConnectionArguments::new(host, port, username, password)
+            .virtual_host(vhost)
+            .tls_adaptor(tls)
+            .heartbeat(heartbeat_secs)
+            .finish();
+
+        Ok(Connection::open(&args).await?)
     }
 }
 
@@ -217,7 +264,7 @@ impl SyncFlowSessionListener {
         binding_key: &str,
         tx_clone: tokio::sync::broadcast::Sender<ClonableNewSessionMessage>,
         cancel_rx: CancellationToken,
-    ) -> Result<ConsumerExit, SyncFlowPublisherError> {
+    ) -> Result<ConsumerExit, SyncFlowSessionListenerError> {
         let connection =
             Self::create_connection_with_heartbeat(host, port, username, password, vhost, 30)
                 .await?;
@@ -233,7 +280,7 @@ impl SyncFlowSessionListener {
             .queue_declare(queue_declare_args)
             .await?
             .ok_or_else(|| {
-                SyncFlowPublisherError::NotIntialized("queue_declare returned None".into())
+                SyncFlowSessionListenerError::NotIntialized("queue_declare returned None".into())
             })?;
 
         channel
