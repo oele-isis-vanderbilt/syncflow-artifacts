@@ -1,11 +1,97 @@
+# Copy to config.toml and fill in the values marked "required".
+# Every key can also be set from the environment with the APP__ prefix and "__" between
+# levels, e.g. APP__PORT=8080, APP__SYNCFLOW__API_KEY=..., APP__LOGGING__LEVEL=debug.
+
+# --- Service -------------------------------------------------------------------------
+
+# Required. Address the HTTP server binds to.
+host = "0.0.0.0"
+# Required. Port the HTTP server listens on.
+port = 3000
+# Required. Currently unused.
+workers = 4
+
+# Optional, default 100, must be > 0. Capacity of the in-process queue between the
+# session listener and the dispatcher. When full, the listener waits before accepting
+# more sessions.
+queue_capacity = 100
+# Optional, default 100, must be > 0. Maximum number of LiveKit rooms joined at once.
+# Sessions beyond this wait in the queue.
+max_concurrent_rooms = 100
+
+[logging]
+# Optional, default "info". tracing EnvFilter directive, e.g. "info,livekit=warn".
+# RUST_LOG overrides this when set.
+level = "info"
+# Optional, default "json". One of: json | pretty | compact.
+format = "json"
+
+[orchestrator]
+# Optional, default false. Periodically poll SyncFlow for the project's active sessions
+# and enqueue them, in addition to RabbitMQ notifications.
+enqueue_active_sessions = false
+# Optional, default 60, must be > 0. Seconds between active-session polls.
+active_sessions_polling_interval = 60
+# Optional, default 60, must be > 0.
+active_sessions_polling_backoff = 60
+# Optional, default 10, must be > 0.
+active_sessions_polling_jitter = 10
+
 [redis]
+# Required. Redis host name.
 host = "localhost"
+# Required. Redis port.
 port = 6379
+# Required. true connects with rediss:// (TLS).
 tls = false
- 
+# Optional. ACL username and password.
+username = "appuser"
+password = "change-me"
+# Optional. Database index; Redis default (0) when omitted.
+db = 0
+# Optional. Path to a Unix socket; when set, it is used in place of host/port/tls.
+# unix_socket = "/var/run/redis/redis.sock"
+# Optional, default 86400 (24 hours). Key time-to-live in seconds.
+ttl = 14400
 
 [syncflow]
+# Required. SyncFlow API base URL.
 server_url = "https://api.syncflow.dev"
+# Required. SyncFlow project ID and API credentials for that project.
+project_id = "00000000-0000-0000-0000-000000000000"
+api_key = "your-api-key"
+api_secret = "your-api-secret"
 
+# Required. RabbitMQ broker that delivers new-session notifications. The connection
+# always uses TLS, so the port is normally 5671.
+rabbitmq_host = "rmq.syncflow.dev"
+rabbitmq_port = 5671
+rabbitmq_username = "your-rabbitmq-username"
+rabbitmq_password = "your-rabbitmq-password"
+rabbitmq_vhost = "syncflow"
+
+# Required. Device registered with SyncFlow when the orchestrator starts; its
+# notification exchange is where new sessions are announced. Each start registers
+# a new device.
+device_name = "syncflow-artifacts"
+device_group = "artifacts"
+# Optional, default "Device registered by SyncFlow Artifacts Listener".
+# Free-form note stored with the device registration.
+device_comments = "Device registered by SyncFlow Artifacts Listener"
+
+# Optional, default "rmq-listener-syncflow-artifacts". LiveKit identity used when
+# joining session rooms. Give each running instance its own value: LiveKit removes
+# the existing participant when another joins with the same identity.
+participant_identity = "rmq-listener-syncflow-artifacts"
+# Optional, default "SyncFlow Artifacts Listener". Display name in session rooms.
+participant_name = "SyncFlow Artifacts Listener"
+# topics, default []. List of topics to listen to. Defaults to all
+topics = ['agent-artifacts', 'logs']
+
+# Optional section. Omit it entirely to rely on IAM roles or other ambient credentials.
+# If present, all four keys are required.
 [s3]
+access_key = "your-access-key"
+secret_key = "your-secret-key"
 region = "us-east-1"
+bucket_name = "your-bucket"

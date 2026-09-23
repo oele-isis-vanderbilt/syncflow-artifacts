@@ -20,6 +20,8 @@ tokio = { version = "1.53.1", features = ["full"] }
 syncflow_client = { git = "https://github.com/oele-isis-vanderbilt/SyncFlow.git", branch = "version-fix", package="client" }
 syncflow_shared = { git = "https://github.com/oele-isis-vanderbilt/SyncFlow.git", branch = "version-fix", package="shared" }
 tokio-util = { version = "0.7.19", features = ["rt"] }
-amqprs = { version = "2.1.5", features = ["tls"] }
+amqprs = { version = "2.1.5", features = ["tls", "traces"] }
 dashmap = { version = "6.2.1", features = ["serde"] }
 livekit = "0.9.1"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["json", "env-filter"] }

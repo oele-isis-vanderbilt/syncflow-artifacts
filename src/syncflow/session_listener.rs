@@ -6,26 +6,17 @@ use amqprs::{
     tls::TlsAdaptor,
 };
 use rand::{RngExt, distr::Alphanumeric, rng};
-use syncflow_client::{ProjectClient, ProjectClientError};
-use syncflow_shared::{
-    device_models::{DeviceRegisterRequest, NewSessionMessage},
-    livekit_models::{TokenRequest, VideoGrantsWrapper},
-};
+use syncflow_shared::device_models::NewSessionMessage;
 use thiserror::Error;
 use tokio_util::sync::CancellationToken;
 
 use crate::common::{Claim, NewSyncFlowSession, SessionQueue, SyncFlowConfig};
+use crate::syncflow::{SessionNotificationBinding, SessionTokenProvider};
 
 #[derive(Debug, Error)]
 pub enum SyncFlowSessionListenerError {
-    #[error("SessionListener is not initialized: {0}")]
-    NotIntialized(String),
-
-    #[error("Consumer exited")]
-    ConsumerExited(ConsumerExit),
-
-    #[error(transparent)]
-    ProjectClient(#[from] ProjectClientError),
+    #[error("RabbitMQ queue declaration returned no queue")]
+    QueueNotDeclared,
 
     #[error(transparent)]
     AMQP(#[from] amqprs::error::Error),
@@ -38,20 +29,6 @@ pub enum SyncFlowSessionListenerError {
 enum ConsumerExit {
     CancelledByUser,
     StreamEnded,
-}
-
-#[derive(Debug, Clone)]
-pub struct RegistrationInfo {
-    pub id: String,
-    pub name: String,
-    pub session_notification_exchange_name: String,
-    pub session_notification_binding_key: String,
-}
-
-#[derive(Debug, Clone)]
-pub enum SessionListenerStatus {
-    Idle,
-    Active,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -79,12 +56,6 @@ impl From<ClonableNewSessionMessage> for NewSessionMessage {
     }
 }
 
-#[derive(Debug)]
-pub struct RMQTaskHandle {
-    pub task: tokio::task::JoinHandle<()>,
-    pub cancel: CancellationToken,
-}
-
 fn random_string(len: usize) -> String {
     rng()
         .sample_iter(&Alphanumeric)
@@ -93,147 +64,65 @@ fn random_string(len: usize) -> String {
         .collect()
 }
 
-#[derive(Debug)]
-pub struct SyncFlowSessionListener<Q> {
-    client: ProjectClient,
-    registration_info: Option<RegistrationInfo>,
-    config: SyncFlowConfig,
-    status: SessionListenerStatus,
-    queue: Arc<Q>,
-    rmq_task_handle: Option<RMQTaskHandle>,
+#[derive(Debug, Clone)]
+struct RabbitMqParams {
+    host: String,
+    port: u16,
+    username: String,
+    password: String,
+    vhost: String,
 }
 
-impl<Q> SyncFlowSessionListener<Q>
-where
-    Q: SessionQueue<NewSyncFlowSession, Claim>,
-{
-    pub fn new(config: &SyncFlowConfig, queue: Arc<Q>) -> Self {
-        let client: ProjectClient = config.into();
-
+impl From<&SyncFlowConfig> for RabbitMqParams {
+    fn from(config: &SyncFlowConfig) -> Self {
         Self {
-            client,
-            registration_info: None,
-            config: config.clone(),
-            queue,
-            status: SessionListenerStatus::Idle,
-            rmq_task_handle: None,
-        }
-    }
-
-    pub async fn initialize(
-        &mut self,
-        cancel: CancellationToken,
-    ) -> Result<(), SyncFlowSessionListenerError> {
-        if matches!(self.status, SessionListenerStatus::Active) {
-            return Err(SyncFlowSessionListenerError::NotIntialized(
-                "SessionListener is already active".into(),
-            ));
-        }
-        let device_registration = self
-            .client
-            .register_device(&DeviceRegisterRequest {
-                name: self.config.device_name.clone(),
-                group: self.config.device_group.clone(),
-                comments: Some("Device registered by SyncFlow Artifacts Listener".to_string()),
-            })
-            .await?;
-
-        self.registration_info = Some(RegistrationInfo {
-            id: device_registration.id,
-            name: device_registration.name,
-            session_notification_exchange_name: device_registration
-                .session_notification_exchange_name
-                .unwrap(),
-            session_notification_binding_key: device_registration
-                .session_notification_binding_key
-                .unwrap(),
-        });
-
-        let cancel_child = cancel.child_token();
-        let cancel_child_clone = cancel_child.clone();
-        let queue_clone = self.queue.clone();
-
-        let rabbitmq_host = self.config.rabbitmq_host.clone();
-        let rabbitmq_port = self.config.rabbitmq_port;
-        let rabbitmq_username = self.config.rabbitmq_username.clone();
-        let rabbitmq_password = self.config.rabbitmq_password.clone();
-        let rabbitmq_vhost = self.config.rabbitmq_vhost.clone();
-        let project_client = self.client.clone();
-
-        match self.registration_info.clone() {
-            Some(info) => {
-                let exchange_name = info.session_notification_exchange_name;
-                let binding_key = info.session_notification_binding_key;
-
-                let task = tokio::spawn(async move {
-                    Self::run_forever(
-                        rabbitmq_host,
-                        rabbitmq_port,
-                        rabbitmq_username,
-                        rabbitmq_password,
-                        rabbitmq_vhost,
-                        exchange_name,
-                        binding_key,
-                        queue_clone,
-                        cancel_child,
-                        &project_client,
-                    )
-                    .await;
-                });
-
-                self.rmq_task_handle = Some(RMQTaskHandle {
-                    task,
-                    cancel: cancel_child_clone,
-                });
-                self.status = SessionListenerStatus::Active;
-                Ok(())
-            }
-            None => Err(SyncFlowSessionListenerError::NotIntialized(
-                "Device registration info is not available".into(),
-            )),
+            host: config.rabbitmq_host.clone(),
+            port: config.rabbitmq_port,
+            username: config.rabbitmq_username.clone(),
+            password: config.rabbitmq_password.clone(),
+            vhost: config.rabbitmq_vhost.clone(),
         }
     }
 }
 
-impl<Q> SyncFlowSessionListener<Q>
-where
-    Q: SessionQueue<NewSyncFlowSession, Claim>,
-{
-    async fn create_connection_with_heartbeat(
-        host: &str,
-        port: u16,
-        username: &str,
-        password: &str,
-        vhost: &str,
-        heartbeat_secs: u16,
-    ) -> Result<Connection, SyncFlowSessionListenerError> {
-        let tls = TlsAdaptor::without_client_auth(None, host.to_string())?;
-        let args = OpenConnectionArguments::new(host, port, username, password)
-            .virtual_host(vhost)
-            .tls_adaptor(tls)
-            .heartbeat(heartbeat_secs)
-            .finish();
-
-        Ok(Connection::open(&args).await?)
-    }
+/// Consumes new-session notifications from RabbitMQ, turns each into a joinable
+/// session via the token provider and pushes it onto the session queue.
+///
+/// Device registration happens before this is constructed; the listener only needs
+/// the resulting notification binding.
+pub struct SyncFlowSessionListener<Q, T> {
+    rabbitmq: RabbitMqParams,
+    binding: SessionNotificationBinding,
+    queue: Arc<Q>,
+    tokens: Arc<T>,
 }
 
-impl<Q> SyncFlowSessionListener<Q>
+impl<Q, T> SyncFlowSessionListener<Q, T>
 where
     Q: SessionQueue<NewSyncFlowSession, Claim>,
+    T: SessionTokenProvider,
 {
-    async fn run_forever(
-        rabbitmq_host: String,
-        rabbitmq_port: u16,
-        rabbitmq_username: String,
-        rabbitmq_password: String,
-        rabbitmq_vhost: String,
-        exchange_name: String,
-        binding_key: String,
+    pub fn new(
+        config: &SyncFlowConfig,
+        binding: SessionNotificationBinding,
         queue: Arc<Q>,
-        cancel: CancellationToken,
-        project_client: &ProjectClient,
-    ) {
+        tokens: Arc<T>,
+    ) -> Self {
+        Self {
+            rabbitmq: config.into(),
+            binding,
+            queue,
+            tokens,
+        }
+    }
+
+    /// Consumes until `cancel` fires, reconnecting with exponential backoff.
+    #[tracing::instrument(
+        name = "session_listener",
+        skip_all,
+        fields(exchange = %self.binding.exchange_name)
+    )]
+    pub async fn run(self, cancel: CancellationToken) {
         let mut backoff = std::time::Duration::from_millis(500);
 
         loop {
@@ -241,54 +130,58 @@ where
                 break;
             }
 
-            match Self::run_once(
-                &rabbitmq_host,
-                rabbitmq_port,
-                &rabbitmq_username,
-                &rabbitmq_password,
-                &rabbitmq_vhost,
-                &exchange_name,
-                &binding_key,
-                queue.clone(),
-                cancel.clone(),
-                project_client,
-            )
-            .await
-            {
+            match self.run_once(&cancel).await {
                 Ok(ConsumerExit::CancelledByUser) => {
-                    println!("Consumer stopped by cancel signal.");
+                    tracing::info!("consumer stopped by cancel signal");
                     break;
                 }
                 Ok(ConsumerExit::StreamEnded) => {
-                    println!(
-                        "Consumer stream ended (server cancel / channel closed). Reconnecting…"
+                    tracing::warn!(
+                        backoff_ms = backoff.as_millis() as u64,
+                        "consumer stream ended (server cancel / channel closed), reconnecting"
                     );
                 }
                 Err(e) => {
-                    eprintln!("Consumer error: {e}. Reconnecting…");
+                    tracing::error!(
+                        error = %e,
+                        backoff_ms = backoff.as_millis() as u64,
+                        "consumer error, reconnecting"
+                    );
                 }
             }
 
-            tokio::time::sleep(backoff).await;
+            tokio::select! {
+                _ = cancel.cancelled() => break,
+                _ = tokio::time::sleep(backoff) => {}
+            }
             backoff = std::cmp::min(backoff * 2, std::time::Duration::from_secs(30));
         }
     }
 
+    async fn create_connection_with_heartbeat(
+        params: &RabbitMqParams,
+        heartbeat_secs: u16,
+    ) -> Result<Connection, SyncFlowSessionListenerError> {
+        let tls = TlsAdaptor::without_client_auth(None, params.host.clone())?;
+        let args = OpenConnectionArguments::new(
+            &params.host,
+            params.port,
+            &params.username,
+            &params.password,
+        )
+        .virtual_host(&params.vhost)
+        .tls_adaptor(tls)
+        .heartbeat(heartbeat_secs)
+        .finish();
+
+        Ok(Connection::open(&args).await?)
+    }
+
     async fn run_once(
-        host: &str,
-        port: u16,
-        username: &str,
-        password: &str,
-        vhost: &str,
-        exchange_name: &str,
-        binding_key: &str,
-        queue: Arc<Q>,
-        cancel_rx: CancellationToken,
-        project_client: &ProjectClient,
+        &self,
+        cancel: &CancellationToken,
     ) -> Result<ConsumerExit, SyncFlowSessionListenerError> {
-        let connection =
-            Self::create_connection_with_heartbeat(host, port, username, password, vhost, 30)
-                .await?;
+        let connection = Self::create_connection_with_heartbeat(&self.rabbitmq, 30).await?;
 
         let channel = connection.open_channel(None).await?;
 
@@ -300,15 +193,13 @@ where
         let (queue_name, _, _) = channel
             .queue_declare(queue_declare_args)
             .await?
-            .ok_or_else(|| {
-                SyncFlowSessionListenerError::NotIntialized("queue_declare returned None".into())
-            })?;
+            .ok_or(SyncFlowSessionListenerError::QueueNotDeclared)?;
 
         channel
             .queue_bind(QueueBindArguments::new(
                 &queue_name,
-                exchange_name,
-                binding_key,
+                &self.binding.exchange_name,
+                &self.binding.binding_key,
             ))
             .await?;
 
@@ -321,14 +212,14 @@ where
 
         let (_ctag, mut rx) = channel.basic_consume_rx(consume_args).await?;
 
-        println!("Session listener started; waiting for messages on queue '{queue_name}' …");
+        tracing::info!(queue = %queue_name, "session listener started, waiting for messages");
 
         loop {
             tokio::select! {
                 biased;
 
-                _ = cancel_rx.cancelled() => {
-                    println!("Cancel signal received; closing channel/connection.");
+                _ = cancel.cancelled() => {
+                    tracing::info!("cancel signal received, closing channel and connection");
                     let _ = channel.close().await;
                     let _ = connection.close().await;
                     return Ok(ConsumerExit::CancelledByUser);
@@ -336,40 +227,10 @@ where
 
                 maybe_msg = rx.recv() => {
                     match maybe_msg {
-                        Some(delivery) => {
-                            if let Some(body) = delivery.content {
-                                match serde_json::from_slice::<NewSessionMessage>(&body) {
-                                    Ok(ns) => {
-                                        let session_token = project_client.generate_session_token(&ns.session_id, &TokenRequest {
-                                            identity: "rmq-listener-syncflow-artifacts".to_string(),
-                                            name: Some("SyncFlow Artifacts Listener".to_string()),
-                                            video_grants: VideoGrantsWrapper {
-                                                room: ns.session_name.clone(),
-                                                room_create: false,
-                                                room_join: true,
-                                                can_publish: false,
-                                                can_subscribe: true,
-                                                hidden: true,
-                                                ..Default::default()
-                                            }
-                                        }).await?;
-
-                                        let new_syncflow_session = NewSyncFlowSession {
-                                            join_token: session_token.token,
-                                            livekit_server_url: session_token.livekit_server_url.unwrap(),
-                                            session_id: ns.session_id.clone(),
-                                            participant_id: "rmq-listener-syncflow-artifacts".to_string(),
-                                            participant_name: Some("SyncFlow Artifacts Listener".to_string()),
-                                        };
-
-                                        queue.push(new_syncflow_session).await;
-                                    }
-                                    Err(e) => eprintln!("Failed to parse message: {e}"),
-                                }
-                            } else {
-                                eprintln!("Received a delivery with no content.");
-                            }
-                        }
+                        Some(delivery) => match delivery.content {
+                            Some(body) => self.handle_message(&body).await,
+                            None => tracing::warn!("received a delivery with no content"),
+                        },
                         None => {
                             let _ = channel.close().await;
                             let _ = connection.close().await;
@@ -379,5 +240,124 @@ where
                 }
             }
         }
+    }
+
+    /// Failures here are per-message: they are logged and the consumer keeps running.
+    async fn handle_message(&self, body: &[u8]) {
+        let message = match serde_json::from_slice::<NewSessionMessage>(body) {
+            Ok(message) => message,
+            Err(e) => {
+                tracing::warn!(error = %e, "failed to parse message");
+                return;
+            }
+        };
+
+        tracing::info!(session_id = %message.session_id, "received new session");
+
+        let session = match self.tokens.issue(&message).await {
+            Ok(session) => session,
+            Err(e) => {
+                tracing::error!(
+                    session_id = %message.session_id,
+                    error = %e,
+                    "failed to issue session token, skipping session"
+                );
+                return;
+            }
+        };
+
+        if let Err(e) = self.queue.push(session).await {
+            tracing::error!(
+                session_id = %message.session_id,
+                error = %e,
+                "failed to enqueue session"
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::common::InProcessSessionQueue;
+    use crate::syncflow::TokenError;
+
+    struct FakeTokens {
+        fail: bool,
+    }
+
+    impl SessionTokenProvider for FakeTokens {
+        async fn issue(
+            &self,
+            message: &NewSessionMessage,
+        ) -> Result<NewSyncFlowSession, TokenError> {
+            if self.fail {
+                return Err(TokenError::MissingServerUrl(message.session_id.clone()));
+            }
+            Ok(NewSyncFlowSession {
+                session_id: message.session_id.clone(),
+                livekit_server_url: "wss://livekit.invalid".to_string(),
+                join_token: format!("token-for-{}", message.session_name),
+                participant_id: "listener".to_string(),
+                participant_name: None,
+            })
+        }
+    }
+
+    fn listener(fail: bool) -> SyncFlowSessionListener<InProcessSessionQueue, FakeTokens> {
+        SyncFlowSessionListener {
+            rabbitmq: RabbitMqParams {
+                host: String::new(),
+                port: 0,
+                username: String::new(),
+                password: String::new(),
+                vhost: String::new(),
+            },
+            binding: SessionNotificationBinding {
+                exchange_name: "exchange".to_string(),
+                binding_key: "key".to_string(),
+            },
+            queue: Arc::new(InProcessSessionQueue::new(4)),
+            tokens: Arc::new(FakeTokens { fail }),
+        }
+    }
+
+    async fn queued(
+        listener: &SyncFlowSessionListener<InProcessSessionQueue, FakeTokens>,
+    ) -> Option<Claim> {
+        tokio::time::timeout(std::time::Duration::from_millis(50), listener.queue.pull())
+            .await
+            .ok()
+            .map(|claim| claim.unwrap())
+    }
+
+    #[tokio::test]
+    async fn issued_session_is_enqueued() {
+        let listener = listener(false);
+        listener
+            .handle_message(br#"{"sessionId": "s1", "sessionName": "room-1"}"#)
+            .await;
+
+        let claim = queued(&listener).await.expect("session should be queued");
+        assert_eq!(claim.session.session_id, "s1");
+        assert_eq!(claim.session.join_token, "token-for-room-1");
+    }
+
+    #[tokio::test]
+    async fn token_failure_skips_session() {
+        let listener = listener(true);
+        listener
+            .handle_message(br#"{"sessionId": "s1", "sessionName": "room-1"}"#)
+            .await;
+
+        assert!(queued(&listener).await.is_none());
+    }
+
+    #[tokio::test]
+    async fn malformed_message_is_skipped() {
+        let listener = listener(false);
+        listener.handle_message(b"not json").await;
+
+        assert!(queued(&listener).await.is_none());
     }
 }

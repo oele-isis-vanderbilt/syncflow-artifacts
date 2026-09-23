@@ -2,14 +2,12 @@ use redis_macros::{FromRedisValue, ToRedisArgs};
 use serde::{Deserialize, Serialize};
 
 #[derive(
-    Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash, FromRedisValue, ToRedisArgs,
+    Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash, FromRedisValue, ToRedisArgs, Default,
 )]
-#[derive(Default)]
 pub enum ArtifactKind {
     #[default]
     Transcript,
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRedisValue, ToRedisArgs)]
 pub struct WordInfo {

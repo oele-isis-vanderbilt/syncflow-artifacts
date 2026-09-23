@@ -14,6 +14,12 @@ pub enum AppError {
     #[error(transparent)]
     Io(#[from] io::Error),
 
+    #[error("Failed to initialize logging: {0}")]
+    Logging(String),
+
     #[error(transparent)]
-    SyncFlowSessionListener(#[from] crate::syncflow::SyncFlowSessionListenerError),
+    Registration(#[from] crate::syncflow::RegistrationError),
+
+    #[error(transparent)]
+    Token(#[from] crate::syncflow::TokenError),
 }

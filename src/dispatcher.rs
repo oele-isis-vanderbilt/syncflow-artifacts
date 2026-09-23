@@ -3,6 +3,7 @@ use std::sync::Arc;
 use tokio::sync::Semaphore;
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
+use tracing::Instrument;
 
 use crate::common::{Claim, NewSyncFlowSession, SessionQueue};
 use crate::livekit::{RoomGuard, RoomHandle, RoomRegistry, RoomRunner};
@@ -34,6 +35,7 @@ where
         self.registry.running_count()
     }
 
+    #[tracing::instrument(name = "dispatcher", skip_all)]
     pub async fn run(&self, cancel: CancellationToken) {
         loop {
             let permit = tokio::select! {
@@ -73,6 +75,10 @@ where
                         .try_insert(claim.session.session_id.clone(), handle);
 
                     if !is_new_entry {
+                        tracing::debug!(
+                            session_id = %claim.session.session_id,
+                            "session already running, skipping"
+                        );
                         drop(permit);
                         continue;
                     } else {
@@ -82,22 +88,43 @@ where
                         let claims_cloned = claim.clone();
                         let session_id = claims_cloned.session.session_id.clone();
 
-                        tracker.spawn(async move {
-                            let _guard = RoomGuard::new(session_id.clone(), registry, permit);
-                            runner.run(claims_cloned.session, room_cancel_token).await;
-                        });
+                        let span = tracing::info_span!("room", session_id = %session_id);
+                        tracker.spawn(
+                            async move {
+                                let _guard = RoomGuard::new(session_id.clone(), registry, permit);
+                                tracing::info!("room started");
+                                let outcome =
+                                    runner.run(claims_cloned.session, room_cancel_token).await;
+                                tracing::info!(?outcome, "room finished");
+                            }
+                            .instrument(span),
+                        );
 
-                        self.queue.ack(&claim).await.unwrap();
+                        tracing::debug!(running = self.running_count(), "dispatched room");
+
+                        if let Err(e) = self.queue.ack(&claim).await {
+                            tracing::error!(
+                                session_id = %claim.session.session_id,
+                                error = %e,
+                                "failed to ack claim"
+                            );
+                        }
                     }
                 }
-                Err(_) => {
+                Err(e) => {
+                    tracing::warn!(error = %e, "session queue closed, stopping dispatcher");
                     drop(permit);
                     break;
                 }
             }
         }
 
+        tracing::info!(
+            running = self.running_count(),
+            "waiting for running rooms to finish"
+        );
         self.tracker.close();
         self.tracker.wait().await;
+        tracing::info!("dispatcher stopped");
     }
 }

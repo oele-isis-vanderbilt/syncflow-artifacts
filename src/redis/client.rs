@@ -1,4 +1,4 @@
-use redis::{AsyncCommands, Client, Commands, JsonAsyncCommands, aio::ConnectionManager};
+use redis::{AsyncCommands, Client, aio::ConnectionManager};
 use redis_macros::Json;
 use thiserror::Error;
 
@@ -127,10 +127,7 @@ impl RedisClient {
             return Ok(Vec::new());
         }
 
-        let mut pipe = redis::pipe();
-        for key in &keys {
-            pipe.json_get(key, "$");
-        }
+        let pipe = redis::pipe();
 
         let results: Vec<Json<T>> = pipe
             .query_async(&mut self.connection_manager)

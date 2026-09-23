@@ -33,11 +33,18 @@ impl RoomRunner for LivekitRoomRunner {
         // Implement the logic to run the room using LiveKit here.
         // This is a placeholder implementation.
         let (room, mut room_events) =
-            Room::connect(&session.livekit_server_url, &session.join_token, {
+            match Room::connect(&session.livekit_server_url, &session.join_token, {
                 Default::default()
             })
             .await
-            .unwrap();
+            {
+                Ok(connected) => connected,
+                Err(e) => {
+                    tracing::error!(error = %e, "failed to connect to room");
+                    return RoomOutcome::Failed;
+                }
+            };
+        tracing::info!("connected to room");
 
         loop {
             tokio::select! {
@@ -50,10 +57,17 @@ impl RoomRunner for LivekitRoomRunner {
                     if let Some(event) = event {
                         match event {
                             RoomEvent::DataReceived { participant, payload, kind: _, topic } => {
-                                println!("Data received from participant {:?}: {:?} : {:?}", participant, payload, topic);
+                                tracing::info!(
+                                    participant = ?participant.as_ref().map(|p| p.identity()),
+                                    ?topic,
+                                    payload_len = payload.len(),
+                                    stringified_payload = std::str::from_utf8(&payload).ok(),
+                                    "data received"
+                                );
                                 // ToDo: Cast the payload to appropriate type and write to artifacts_writer with the topic and other metadata.
                             }
-                            RoomEvent::Disconnected { reason: _ } => {
+                            RoomEvent::Disconnected { reason } => {
+                                tracing::info!(?reason, "disconnected from room");
                                 return RoomOutcome::Ended;
                             },
                             _ => {}
