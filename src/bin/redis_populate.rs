@@ -117,6 +117,9 @@ pub fn random_transcript_artifacts(n: usize) -> Vec<TranscriptArtifact> {
                 confidence: rng.random_range(0.6f32..0.99f32),
                 is_final: rng.random_bool(0.75), // ~75% final, rest interim
                 language_code: languages.choose(&mut rng).unwrap().to_string(),
+                detected_language: None,
+                speaker_label: None,
+                channel: None,
                 words,
             }
         })

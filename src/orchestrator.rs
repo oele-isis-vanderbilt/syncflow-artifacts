@@ -224,7 +224,7 @@ impl Orchestrator {
             });
         }
 
-        let room_runner = LivekitRoomRunner { topics: vec![] };
+        let room_runner = LivekitRoomRunner::new(syncflow_config.topics.clone());
         let dispatcher = Dispatcher::new(
             queue,
             Arc::new(room_runner),

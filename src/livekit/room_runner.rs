@@ -1,4 +1,4 @@
-use crate::common::NewSyncFlowSession;
+use crate::common::{Artifact, NewSyncFlowSession};
 use serde::{Deserialize, Serialize};
 use std::future::Future;
 use tokio_util::sync::CancellationToken;
@@ -22,11 +22,14 @@ pub trait RoomRunner: Send + Sync + 'static {
 }
 
 pub struct LivekitRoomRunner {
-    pub topics: Vec<String>,
-    // artifacts_writer:
+    topics: Vec<String>,
 }
 
-impl LivekitRoomRunner {}
+impl LivekitRoomRunner {
+    pub fn new(topics: Vec<String>) -> Self {
+        Self { topics }
+    }
+}
 
 impl RoomRunner for LivekitRoomRunner {
     async fn run(&self, session: NewSyncFlowSession, cancel: CancellationToken) -> RoomOutcome {
@@ -44,7 +47,7 @@ impl RoomRunner for LivekitRoomRunner {
                     return RoomOutcome::Failed;
                 }
             };
-        tracing::info!("connected to room");
+        tracing::info!(session_id = ?session.session_id, "connected to livekit room successfully");
 
         loop {
             tokio::select! {
@@ -64,7 +67,18 @@ impl RoomRunner for LivekitRoomRunner {
                                     stringified_payload = std::str::from_utf8(&payload).ok(),
                                     "data received"
                                 );
-                                // ToDo: Cast the payload to appropriate type and write to artifacts_writer with the topic and other metadata.
+
+                                if !topic.as_ref().is_some_and(|t| self.topics.contains(t)) {
+                                    continue;
+                                }
+                                match serde_json::from_slice::<Artifact>(&payload) {
+                                    Ok(mut artifact) => {
+                                        artifact.set_session_id(session.session_id.clone());
+                                    }
+                                    Err(e) => {
+                                        tracing::warn!(error = %e, ?topic, "failed to decode artifact payload");
+                                    }
+                                }
                             }
                             RoomEvent::Disconnected { reason } => {
                                 tracing::info!(?reason, "disconnected from room");
