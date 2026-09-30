@@ -23,7 +23,7 @@ pub trait RoomRunner: Send + Sync + 'static {
 
 pub struct LivekitRoomRunner<H: ArtifactHandler> {
     topics: Vec<String>,
-    handler: H
+    handler: H,
 }
 
 impl<H: ArtifactHandler> LivekitRoomRunner<H> {
@@ -32,7 +32,7 @@ impl<H: ArtifactHandler> LivekitRoomRunner<H> {
     }
 }
 
-impl<H: ArtifactHandler> RoomRunner for LivekitRoomRunner<H>{
+impl<H: ArtifactHandler> RoomRunner for LivekitRoomRunner<H> {
     async fn run(&self, session: NewSyncFlowSession, cancel: CancellationToken) -> RoomOutcome {
         // Implement the logic to run the room using LiveKit here.
         // This is a placeholder implementation.

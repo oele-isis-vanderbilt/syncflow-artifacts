@@ -1,8 +1,11 @@
-use crate::{common::Artifact, redis::{ClientError, RedisClient}};
+use crate::{
+    common::Artifact,
+    redis::{ClientError, RedisClient},
+};
 use std::sync::Arc;
+use thiserror::Error;
 use tokio::sync::Mutex;
 use uuid::Uuid;
-use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum ArtifactsCrudError {
@@ -28,14 +31,20 @@ impl ArtifactsCrud {
     pub async fn store_artifact(&self, artifact: &Artifact) -> Result<String, ArtifactsCrudError> {
         let base = artifact.base();
         let artifact_id = Uuid::new_v4().to_string();
-        let session_id = base.session_id.as_ref()
+        let session_id = base
+            .session_id
+            .as_ref()
             .ok_or_else(|| ArtifactsCrudError::MissingField("session_id".to_owned()))?;
         let timestamp_ms = base.timestamp_utc.timestamp_millis();
 
-        let key = format!("artifact:{}:{}:{}:{}",
-            base.kind, session_id, base.participant_id, artifact_id);
-        let index_key = format!("idx:artifact:{}:{}:{}",
-            base.kind, session_id, base.participant_id);
+        let key = format!(
+            "artifact:{}:{}:{}:{}",
+            base.kind, session_id, base.participant_id, artifact_id
+        );
+        let index_key = format!(
+            "idx:artifact:{}:{}:{}",
+            base.kind, session_id, base.participant_id
+        );
 
         let mut client = self.redis_client.lock().await;
 
@@ -43,7 +52,9 @@ impl ArtifactsCrud {
         client.put_json(&key, artifact).await?;
 
         // Add the full key to sorted set for indexing by timestamp
-        client.add_to_zset(&index_key, &key, timestamp_ms as f64, None).await?;
+        client
+            .add_to_zset(&index_key, &key, timestamp_ms as f64, None)
+            .await?;
 
         Ok(artifact_id)
     }
@@ -61,9 +72,7 @@ impl ArtifactsCrud {
 
         let index_key = format!("idx:artifact:{}:{}:{}", kind, session_id, participant_id);
         let mut client = self.redis_client.lock().await;
-        let artifacts = client
-            .get_entries_between(&index_key, start, end)
-            .await?;
+        let artifacts = client.get_entries_between(&index_key, start, end).await?;
 
         Ok(artifacts)
     }

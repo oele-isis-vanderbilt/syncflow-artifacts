@@ -1,5 +1,7 @@
 use crate::{
-    common::{AppConfig, ArtifactsCrud, LaunchMode, NewSyncFlowSession, RedisArtifactHandler, SessionCrud},
+    common::{
+        AppConfig, ArtifactsCrud, LaunchMode, NewSyncFlowSession, RedisArtifactHandler, SessionCrud,
+    },
     error::AppError,
     launcher::{DispatcherLauncher, ProcessLauncher, RoomLauncher, TrackedLauncher},
     redis::RedisClient,

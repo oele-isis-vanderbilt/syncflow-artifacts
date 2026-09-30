@@ -31,7 +31,7 @@ async fn main() -> Result<(), AppError> {
 
     let args: Vec<String> = std::env::args().collect();
     let mode = args.get(1).map(|s| s.as_str()).unwrap_or("orchestrator");
-     let app_config = AppConfig::build(None)?;
+    let app_config = AppConfig::build(None)?;
     logging::init(&app_config.logging)?;
 
     match mode {
@@ -60,7 +60,6 @@ async fn main() -> Result<(), AppError> {
         }
         "orchestrator" | _ => {
             // Orchestrator mode: full config, signal handling, graceful shutdown
-           
 
             let orchestrator = Orchestrator::new(app_config);
             orchestrator.start().await?;

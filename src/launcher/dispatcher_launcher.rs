@@ -5,7 +5,9 @@ use tokio::sync::{Mutex, oneshot};
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
 
-use crate::common::{ArtifactHandler, InProcessSessionQueue, NewSyncFlowSession, QueueError, SessionQueue};
+use crate::common::{
+    ArtifactHandler, InProcessSessionQueue, NewSyncFlowSession, QueueError, SessionQueue,
+};
 use crate::dispatcher::Dispatcher;
 use crate::error::AppError;
 use crate::launcher::{LaunchResult, RoomLauncher, SessionOutcome};
@@ -35,7 +37,12 @@ pub struct DispatcherLauncher<R: RoomRunner> {
 
 impl<H: ArtifactHandler> DispatcherLauncher<LivekitRoomRunner<H>> {
     /// Create a new DispatcherLauncher with the default LivekitRoomRunner.
-    pub fn new(queue_capacity: usize, max_concurrent_rooms: usize, topics: Vec<String>, handler: H) -> Self {
+    pub fn new(
+        queue_capacity: usize,
+        max_concurrent_rooms: usize,
+        topics: Vec<String>,
+        handler: H,
+    ) -> Self {
         let queue = Arc::new(InProcessSessionQueue::new(queue_capacity));
         let room_runner = Arc::new(LivekitRoomRunner::new(topics, handler));
         let dispatcher = Dispatcher::new(queue.clone(), room_runner, max_concurrent_rooms);

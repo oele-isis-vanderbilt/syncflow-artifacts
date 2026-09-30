@@ -75,9 +75,7 @@ impl SessionCrud {
 
         if updated {
             // Remove from active sessions set
-            client
-                .remove_from_zset(SESSIONS_ACTIVE_KEY, &key)
-                .await?;
+            client.remove_from_zset(SESSIONS_ACTIVE_KEY, &key).await?;
         }
 
         Ok(updated)
@@ -96,9 +94,7 @@ impl SessionCrud {
     /// List all active sessions (launching + running).
     pub async fn list_active_sessions(&self) -> Result<Vec<SessionRecord>, ClientError> {
         let mut client = self.redis_client.lock().await;
-        client
-            .get_json_by_zset(SESSIONS_ACTIVE_KEY)
-            .await
+        client.get_json_by_zset(SESSIONS_ACTIVE_KEY).await
     }
 
     /// List all sessions (active + stopped/failed within TTL).

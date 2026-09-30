@@ -76,7 +76,10 @@ impl<L: RoomLauncher> RoomLauncher for TrackedLauncher<L> {
 
             // Update Redis
             let failed = matches!(outcome, SessionOutcome::Failed);
-            if let Err(e) = session_crud.session_stopped(&session_id_clone, failed).await {
+            if let Err(e) = session_crud
+                .session_stopped(&session_id_clone, failed)
+                .await
+            {
                 tracing::error!(
                     session_id = %session_id_clone,
                     error = %e,

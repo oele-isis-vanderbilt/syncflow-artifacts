@@ -2,7 +2,10 @@ use crate::common::{Artifact, ArtifactsCrud, ArtifactsCrudError};
 use std::future::Future;
 
 pub trait ArtifactHandler: Send + Sync + 'static {
-    fn handle(&self, artifact: Artifact) -> impl Future<Output = Result<(), ArtifactsCrudError>> + Send;
+    fn handle(
+        &self,
+        artifact: Artifact,
+    ) -> impl Future<Output = Result<(), ArtifactsCrudError>> + Send;
 }
 
 pub struct RedisArtifactHandler {

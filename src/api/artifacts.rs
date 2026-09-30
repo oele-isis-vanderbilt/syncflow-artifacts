@@ -1,5 +1,3 @@
-
-
 pub struct ArtifactRequest {
     pub kind: String,
     pub session_id: String,

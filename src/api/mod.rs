@@ -1,5 +1,5 @@
-mod sessions;
 mod artifacts;
+mod sessions;
 use tokio::net::TcpListener;
 
 use crate::common::{ArtifactsCrud, SessionCrud};
@@ -16,7 +16,7 @@ pub async fn run_server(state: AppState, addr: SocketAddr) -> Result<(), std::io
         .route("/sessions", axum::routing::get(sessions::list_sessions))
         // .route("/artifacts", axum::routing::get(artifacts::list_artifacts))
         .with_state(state);
-    let listener = TcpListener::bind(addr).await?;                                                                           
-    tracing::info!("API server listening on {}", addr);                                                                       
-    axum::serve(listener, app).await                     
+    let listener = TcpListener::bind(addr).await?;
+    tracing::info!("API server listening on {}", addr);
+    axum::serve(listener, app).await
 }
