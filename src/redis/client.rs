@@ -1,4 +1,4 @@
-use redis::{AsyncCommands, Client, aio::ConnectionManager};
+use redis::{AsyncCommands, Client, JsonAsyncCommands, aio::ConnectionManager};
 use redis_macros::Json;
 use thiserror::Error;
 
@@ -63,6 +63,8 @@ fn build_redis_url(cfg: &RedisConfig) -> String {
     )
 }
 
+const DEFAULT_TTL: u64 = 3600 * 24; // Default to 24 hours if not specified
+
 #[derive(Error, Debug)]
 pub enum ClientError {
     #[error("Redis error: {0}")]
@@ -76,17 +78,59 @@ pub struct RedisClient {
 }
 
 impl RedisClient {
-    pub async fn new(redis_config: &RedisConfig) -> Result<Self, ClientError> {
+    pub async fn new_from_config(redis_config: &RedisConfig) -> Result<Self, ClientError> {
         let url = build_redis_url(redis_config);
+        println!("Connecting to Redis at: {}", url);
         let connection = Client::open(url)?;
+        tracing::debug!(host = %redis_config.host, port = redis_config.port, tls = redis_config.tls, "connecting to Redis");
 
         let connection_manager = ConnectionManager::new(connection).await?;
+        tracing::info!(
+            host = %redis_config.host, port = redis_config.port, tls = redis_config.tls, "connected to Redis"
+        );
         Ok(Self {
             connection_manager,
             config: redis_config.clone(),
         })
     }
 
+    pub async fn put_json(
+        &mut self,
+        key: &str,
+        value: &(impl serde::Serialize + Send + Sync),
+    ) -> Result<(), ClientError> {
+        let ttl = self.config.ttl.unwrap_or(DEFAULT_TTL) as i64; // default 24h
+
+        let mut pipe = redis::pipe();
+        pipe.atomic()
+            .json_set(key, "$", value)
+            .map_err(ClientError::Redis)?
+            .ignore()
+            .expire(key, ttl)
+            .ignore();
+
+        pipe.query_async::<()>(&mut self.connection_manager)
+            .await
+            .map_err(ClientError::Redis)?;
+
+        Ok(())
+    }
+
+    pub async fn get_json<T: serde::de::DeserializeOwned + Send + Sync + 'static>(
+        &mut self,
+        key: &str,
+    ) -> Result<Option<T>, ClientError> {
+        let result: Option<Json<T>> = self
+            .connection_manager
+            .json_get(key, "$")
+            .await
+            .map_err(ClientError::Redis)?;
+
+        Ok(result.map(|Json(v)| v))
+    }
+
+    /// Sets a JSON value in Redis and adds the key to a sorted set with the given score.
+    /// Optionally sets a TTL for both the key and the sorted set.
     pub async fn put_json_with_zset<T: serde::Serialize + Send + Sync>(
         &mut self,
         zset_key: &str,
@@ -95,10 +139,10 @@ impl RedisClient {
         value: &T,
         ttl: Option<u64>,
     ) -> Result<(), ClientError> {
-        const DEFAULT_TTL: u64 = 3600 * 24; // Default to 24 hours if not specified
         let expiry_seconds = ttl.unwrap_or(self.config.ttl.unwrap_or(DEFAULT_TTL)); // Default to 1 hour if not specified
 
         let _: () = redis::pipe()
+            .atomic()
             .json_set(key, "$", value)?
             .expire(key, expiry_seconds as i64)
             .zadd(zset_key, key, score)
@@ -109,6 +153,102 @@ impl RedisClient {
             .map_err(ClientError::Redis)?;
 
         Ok(())
+    }
+
+    /// Updates a JSON value in Redis using a closure.
+    /// Returns `true` if the key existed and was updated, `false` if the key was not found.
+    pub async fn update_json<T>(
+        &mut self,
+        key: &str,
+        updater: impl FnOnce(&mut T),
+    ) -> Result<bool, ClientError>
+    where
+        T: serde::de::DeserializeOwned + serde::Serialize + Send + Sync + 'static,
+    {
+        let value: Option<Json<T>> = self
+            .connection_manager
+            .json_get(key, "$")
+            .await
+            .map_err(ClientError::Redis)?;
+
+        match value {
+            Some(Json(mut data)) => {
+                updater(&mut data);
+                self.connection_manager
+                    .json_set::<_, _, _, ()>(key, "$", &data)
+                    .await
+                    .map_err(ClientError::Redis)?;
+                Ok(true)
+            }
+            None => Ok(false),
+        }
+    }
+
+    /// Adds a member to a sorted set with a score.
+    pub async fn add_to_zset(
+        &mut self,
+        zset_key: &str,
+        member: &str,
+        score: f64,
+        ttl: Option<u64>,
+    ) -> Result<(), ClientError> {
+        let expiry_seconds = ttl.unwrap_or(self.config.ttl.unwrap_or(DEFAULT_TTL));
+
+        let mut pipe = redis::pipe();
+        pipe.atomic()
+            .zadd(zset_key, member, score)
+            .ignore()
+            .expire(zset_key, expiry_seconds as i64)
+            .ignore();
+
+        pipe.query_async::<()>(&mut self.connection_manager)
+            .await
+            .map_err(ClientError::Redis)?;
+
+        Ok(())
+    }
+
+    /// Removes a member from a sorted set.
+    pub async fn remove_from_zset(
+        &mut self,
+        zset_key: &str,
+        member: &str,
+    ) -> Result<(), ClientError> {
+        self.connection_manager
+            .zrem::<_, _, ()>(zset_key, member)
+            .await
+            .map_err(ClientError::Redis)?;
+        Ok(())
+    }
+
+    pub async fn get_json_by_zset<T>(&mut self, zset_key: &str) -> Result<Vec<T>, ClientError>
+    where
+        T: serde::de::DeserializeOwned + Send + Sync + 'static,
+    {
+        let keys: Vec<String> = self
+            .connection_manager
+            .zrange(zset_key, 0, -1)
+            .await
+            .map_err(ClientError::Redis)?;
+
+        if keys.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let mut pipe = redis::pipe();
+        for key in &keys {
+            pipe.json_get(key, "$").map_err(ClientError::Redis)?;
+        }
+
+        let results: Vec<Option<Json<T>>> = pipe
+            .query_async(&mut self.connection_manager)
+            .await
+            .map_err(ClientError::Redis)?;
+
+        Ok(results
+            .into_iter()
+            .filter_map(|opt| opt.map(|Json(v)| v))
+            .collect())
     }
 
     pub async fn get_entries_between<T: serde::de::DeserializeOwned + Send + Sync + 'static>(
@@ -127,14 +267,20 @@ impl RedisClient {
             return Ok(Vec::new());
         }
 
-        let pipe = redis::pipe();
+        let mut pipe = redis::pipe();
+        for key in &keys {
+            pipe.json_get(key, "$").map_err(ClientError::Redis)?;
+        }
 
-        let results: Vec<Json<T>> = pipe
+        let results: Vec<Option<Json<T>>> = pipe
             .query_async(&mut self.connection_manager)
             .await
             .map_err(ClientError::Redis)?;
 
-        Ok(results.into_iter().map(|Json(v)| v).collect())
+        Ok(results
+            .into_iter()
+            .filter_map(|opt| opt.map(|Json(v)| v))
+            .collect())
     }
 }
 
@@ -162,7 +308,7 @@ mod tests {
             .to_string(),
         ))
         .unwrap();
-        Ok(RedisClient::new(&config).await?)
+        Ok(RedisClient::new_from_config(&config).await?)
     }
 
     #[tokio::test]

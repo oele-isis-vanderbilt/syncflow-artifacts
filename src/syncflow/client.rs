@@ -69,3 +69,11 @@ pub async fn register_device(
         },
     })
 }
+
+/// Deregisters this service as a SyncFlow device so it no longer receives new-session notifications.
+pub async fn deregister_device(
+    client: &ProjectClient,
+    device_id: &str,
+) -> Result<(), ProjectClientError> {
+    client.delete_device(device_id).await.map(|_| ())
+}

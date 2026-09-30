@@ -106,6 +106,7 @@ pub fn random_transcript_artifacts(n: usize) -> Vec<TranscriptArtifact> {
                     participant_id: speakers.choose(&mut rng).unwrap().to_string(),
                     track_id: format!("track_{:04}", rng.random_range(0..10_000)),
                     room_name: rooms.choose(&mut rng).unwrap().to_string(),
+                    session_id: Some(format!("session_{:04}", rng.random_range(0..100))),
                 },
                 audio_start_time: audio_start,
                 audio_end_time: audio_end,
@@ -130,7 +131,7 @@ pub fn random_transcript_artifacts(n: usize) -> Vec<TranscriptArtifact> {
 async fn main() -> Result<(), AppError> {
     dotenv().ok();
     let app_config = AppConfig::build(None)?;
-    let mut redis_client = RedisClient::new(&app_config.redis).await?;
+    let mut redis_client = RedisClient::new_from_config(&app_config.redis).await?;
     let transcripts = random_transcript_artifacts(100);
     println!(
         "Generated {} random transcript artifacts.",

@@ -1,6 +1,7 @@
 use redis_macros::{FromRedisValue, ToRedisArgs};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
+use std::fmt::Display;
 
 #[derive(
     Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash, FromRedisValue, ToRedisArgs, Default,
@@ -9,6 +10,14 @@ use serde::{Deserialize, Deserializer, Serialize};
 pub enum ArtifactKind {
     #[default]
     Transcript,
+}
+
+impl Display for ArtifactKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ArtifactKind::Transcript => write!(f, "transcript"),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRedisValue, ToRedisArgs)]
@@ -163,6 +172,29 @@ pub enum ClaimToken {
 pub struct Claim {
     pub session: NewSyncFlowSession,
     pub token: ClaimToken,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum SessionStatus {
+    Launching,
+    Launched,
+    Running,
+    Stopped,
+    Failed,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionRecord {
+    pub session_id: String,
+    pub status: SessionStatus,
+    pub livekit_server_url: String,
+    pub participant_id: String,
+    pub participant_name: Option<String>,
+    pub launch_mode: String,
+    pub started_at: i64,
+    pub ended_at: Option<i64>,
 }
 
 #[cfg(test)]

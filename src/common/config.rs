@@ -74,6 +74,41 @@ impl RedisConfig {
 
         settings.get::<Self>("redis")
     }
+
+    /// Build RedisConfig from environment variables with REDIS_ prefix.
+    ///
+    /// Expected env vars:
+    /// - REDIS_HOST (required)
+    /// - REDIS_PORT (optional, default: 6379)
+    /// - REDIS_USERNAME (optional)
+    /// - REDIS_PASSWORD (optional)
+    /// - REDIS_TLS (optional, default: false)
+    /// - REDIS_DB (optional)
+    /// - REDIS_TTL (optional)
+    pub fn from_env() -> Result<Self, ConfigError> {
+        let settings = Config::builder()
+            .set_default("port", 6379)?
+            .set_default("tls", false)?
+            .add_source(config::Environment::with_prefix("REDIS"))
+            .build()?;
+
+        settings.try_deserialize()
+    }
+}
+
+impl Default for RedisConfig {
+    fn default() -> Self {
+        Self {
+            username: None,
+            password: None,
+            host: "localhost".to_string(),
+            port: 6379,
+            tls: false,
+            db: None,
+            unix_socket: None,
+            ttl: None,
+        }
+    }
 }
 
 pub fn default_active_sessions_polling_interval() -> NonZeroU32 {
@@ -88,8 +123,27 @@ pub fn default_active_sessions_polling_jitter() -> NonZeroU32 {
     NonZeroU32::new(10).unwrap()
 }
 
+/// Determines how room tasks are launched.
+#[derive(Debug, Clone, Copy, Deserialize, Eq, PartialEq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum LaunchMode {
+    /// Run rooms as in-process tokio tasks (current behavior).
+    /// Best for high throughput, low latency, shared resources.
+    #[default]
+    Dispatcher,
+    /// Spawn rooms as local subprocesses.
+    /// Best for development and testing.
+    Process,
+    /// Launch rooms as ECS Fargate tasks.
+    /// Best for production with isolated, scalable room tasks.
+    Ecs,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct OrchestratorConfig {
+    /// How to launch room tasks. Defaults to "dispatcher" (in-process).
+    #[serde(default)]
+    pub launch_mode: LaunchMode,
     #[serde(default)]
     pub enqueue_active_sessions: bool,
     #[serde(default = "default_active_sessions_polling_interval")]
@@ -103,6 +157,7 @@ pub struct OrchestratorConfig {
 impl Default for OrchestratorConfig {
     fn default() -> Self {
         Self {
+            launch_mode: LaunchMode::default(),
             enqueue_active_sessions: false,
             active_sessions_polling_interval: default_active_sessions_polling_interval(),
             active_sessions_polling_backoff: default_active_sessions_polling_backoff(),

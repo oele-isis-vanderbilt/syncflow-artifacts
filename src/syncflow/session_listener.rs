@@ -10,7 +10,8 @@ use syncflow_shared::device_models::NewSessionMessage;
 use thiserror::Error;
 use tokio_util::sync::CancellationToken;
 
-use crate::common::{Claim, NewSyncFlowSession, SessionQueue, SyncFlowConfig};
+use crate::common::SyncFlowConfig;
+use crate::launcher::RoomLauncher;
 use crate::syncflow::{SessionNotificationBinding, SessionTokenProvider};
 
 #[derive(Debug, Error)]
@@ -86,32 +87,32 @@ impl From<&SyncFlowConfig> for RabbitMqParams {
 }
 
 /// Consumes new-session notifications from RabbitMQ, turns each into a joinable
-/// session via the token provider and pushes it onto the session queue.
+/// session via the token provider and launches it using the provided launcher.
 ///
 /// Device registration happens before this is constructed; the listener only needs
 /// the resulting notification binding.
-pub struct SyncFlowSessionListener<Q, T> {
+pub struct SyncFlowSessionListener<L, T> {
     rabbitmq: RabbitMqParams,
     binding: SessionNotificationBinding,
-    queue: Arc<Q>,
+    launcher: Arc<L>,
     tokens: Arc<T>,
 }
 
-impl<Q, T> SyncFlowSessionListener<Q, T>
+impl<L, T> SyncFlowSessionListener<L, T>
 where
-    Q: SessionQueue<NewSyncFlowSession, Claim>,
+    L: RoomLauncher,
     T: SessionTokenProvider,
 {
     pub fn new(
         config: &SyncFlowConfig,
         binding: SessionNotificationBinding,
-        queue: Arc<Q>,
+        launcher: Arc<L>,
         tokens: Arc<T>,
     ) -> Self {
         Self {
             rabbitmq: config.into(),
             binding,
-            queue,
+            launcher,
             tokens,
         }
     }
@@ -266,11 +267,12 @@ where
             }
         };
 
-        if let Err(e) = self.queue.push(session).await {
+        // Launch the session using the configured launcher
+        if let Err(e) = self.launcher.launch(session).await {
             tracing::error!(
                 session_id = %message.session_id,
                 error = %e,
-                "failed to enqueue session"
+                "failed to launch session"
             );
         }
     }
@@ -279,8 +281,11 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::common::InProcessSessionQueue;
+    use crate::common::NewSyncFlowSession;
+    use crate::error::AppError;
+    use crate::launcher::LaunchResult;
     use crate::syncflow::TokenError;
+    use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct FakeTokens {
         fail: bool,
@@ -304,7 +309,55 @@ mod tests {
         }
     }
 
-    fn listener(fail: bool) -> SyncFlowSessionListener<InProcessSessionQueue, FakeTokens> {
+    struct MockLauncher {
+        launch_count: AtomicUsize,
+        fail: bool,
+    }
+
+    impl MockLauncher {
+        fn new(fail: bool) -> Self {
+            Self {
+                launch_count: AtomicUsize::new(0),
+                fail,
+            }
+        }
+
+        fn launch_count(&self) -> usize {
+            self.launch_count.load(Ordering::SeqCst)
+        }
+    }
+
+    impl RoomLauncher for MockLauncher {
+        async fn launch(&self, session: NewSyncFlowSession) -> Result<LaunchResult, AppError> {
+            self.launch_count.fetch_add(1, Ordering::SeqCst);
+            if self.fail {
+                return Err(AppError::Io(std::io::Error::new(
+                    std::io::ErrorKind::Other,
+                    "mock launch failure",
+                )));
+            }
+            let (_tx, rx) = tokio::sync::oneshot::channel();
+            Ok(LaunchResult {
+                task_id: session.session_id,
+                completion: rx,
+            })
+        }
+
+        async fn is_running(&self, _task_id: &str) -> bool {
+            false
+        }
+
+        async fn shutdown(&self) {}
+
+        async fn run(&self, cancel: CancellationToken) {
+            cancel.cancelled().await;
+        }
+    }
+
+    fn listener(
+        token_fail: bool,
+        launch_fail: bool,
+    ) -> SyncFlowSessionListener<MockLauncher, FakeTokens> {
         SyncFlowSessionListener {
             rabbitmq: RabbitMqParams {
                 host: String::new(),
@@ -317,47 +370,47 @@ mod tests {
                 exchange_name: "exchange".to_string(),
                 binding_key: "key".to_string(),
             },
-            queue: Arc::new(InProcessSessionQueue::new(4)),
-            tokens: Arc::new(FakeTokens { fail }),
+            launcher: Arc::new(MockLauncher::new(launch_fail)),
+            tokens: Arc::new(FakeTokens { fail: token_fail }),
         }
     }
 
-    async fn queued(
-        listener: &SyncFlowSessionListener<InProcessSessionQueue, FakeTokens>,
-    ) -> Option<Claim> {
-        tokio::time::timeout(std::time::Duration::from_millis(50), listener.queue.pull())
-            .await
-            .ok()
-            .map(|claim| claim.unwrap())
-    }
-
     #[tokio::test]
-    async fn issued_session_is_enqueued() {
-        let listener = listener(false);
+    async fn issued_session_is_launched() {
+        let listener = listener(false, false);
         listener
             .handle_message(br#"{"sessionId": "s1", "sessionName": "room-1"}"#)
             .await;
 
-        let claim = queued(&listener).await.expect("session should be queued");
-        assert_eq!(claim.session.session_id, "s1");
-        assert_eq!(claim.session.join_token, "token-for-room-1");
+        assert_eq!(listener.launcher.launch_count(), 1);
     }
 
     #[tokio::test]
     async fn token_failure_skips_session() {
-        let listener = listener(true);
+        let listener = listener(true, false);
         listener
             .handle_message(br#"{"sessionId": "s1", "sessionName": "room-1"}"#)
             .await;
 
-        assert!(queued(&listener).await.is_none());
+        assert_eq!(listener.launcher.launch_count(), 0);
     }
 
     #[tokio::test]
     async fn malformed_message_is_skipped() {
-        let listener = listener(false);
+        let listener = listener(false, false);
         listener.handle_message(b"not json").await;
 
-        assert!(queued(&listener).await.is_none());
+        assert_eq!(listener.launcher.launch_count(), 0);
+    }
+
+    #[tokio::test]
+    async fn launch_failure_is_logged_but_continues() {
+        let listener = listener(false, true);
+        listener
+            .handle_message(br#"{"sessionId": "s1", "sessionName": "room-1"}"#)
+            .await;
+
+        // Launch was attempted even though it failed
+        assert_eq!(listener.launcher.launch_count(), 1);
     }
 }

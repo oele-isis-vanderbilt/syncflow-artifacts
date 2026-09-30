@@ -1,24 +1,76 @@
-use axum::{Router, routing::get};
-use dotenvy::dotenv;
+use std::net::SocketAddr;
 
-use syncflow_artifacts::common::{AppConfig, logging};
+use dotenvy::dotenv;
+use syncflow_artifacts::api::{AppState, run_server};
+use syncflow_artifacts::redis::RedisClient;
+use tokio::signal::unix::{SignalKind, signal};
+
+use syncflow_artifacts::common::{AppConfig, ArtifactsCrud, SessionCrud, logging};
 use syncflow_artifacts::error::AppError;
+use syncflow_artifacts::orchestrator::Orchestrator;
+use syncflow_artifacts::room;
+
+async fn await_shutdown() {
+    // Wait for shutdown signal
+    let mut sigterm = signal(SignalKind::terminate()).expect("failed to register SIGTERM");
+    let mut sigint = signal(SignalKind::interrupt()).expect("failed to register SIGINT");
+
+    tokio::select! {
+        _ = sigterm.recv() => {
+            tracing::info!("received SIGTERM, shutting down");
+        }
+        _ = sigint.recv() => {
+            tracing::info!("received SIGINT, shutting down");
+        }
+    }
+}
 
 #[tokio::main]
 async fn main() -> Result<(), AppError> {
     dotenv().ok();
 
-    let app_config = AppConfig::build(None)?;
+    let args: Vec<String> = std::env::args().collect();
+    let mode = args.get(1).map(|s| s.as_str()).unwrap_or("orchestrator");
+     let app_config = AppConfig::build(None)?;
     logging::init(&app_config.logging)?;
-    // build our application with a single route
-    let app = Router::new().route("/", get(|| async { "Hello, World!" }));
 
-    let address = format!("{}:{}", app_config.host, app_config.port);
+    match mode {
+        "server" => {
+            let redis_client = RedisClient::new_from_config(&app_config.redis).await?;
+            let session_crud = SessionCrud::new(redis_client.clone());
+            let artifacts_crud = ArtifactsCrud::new(redis_client);
 
-    // run our app with hyper, listening globally on port 3000
-    let listener = tokio::net::TcpListener::bind(&address).await?;
-    tracing::info!(%address, "HTTP server listening");
-    axum::serve(listener, app).await?;
+            let app_state = AppState {
+                session_crud,
+                artifacts_crud,
+            };
 
-    Ok(())
+            let ip = app_config.host.parse().expect("Invalid host Ip");
+            let port = app_config.port;
+            let socket_addr = SocketAddr::new(ip, port);
+
+            run_server(app_state, socket_addr).await?;
+            await_shutdown().await;
+            Ok(())
+        }
+        "room" => {
+            // Room mode: minimal setup, run from environment variables
+            let exit_code = room::run().await;
+            std::process::exit(exit_code);
+        }
+        "orchestrator" | _ => {
+            // Orchestrator mode: full config, signal handling, graceful shutdown
+           
+
+            let orchestrator = Orchestrator::new(app_config);
+            orchestrator.start().await?;
+
+            await_shutdown().await;
+
+            orchestrator.stop().await;
+            tracing::info!("shutdown complete");
+
+            Ok(())
+        }
+    }
 }

@@ -1,4 +1,4 @@
-use crate::common::{Artifact, NewSyncFlowSession};
+use crate::common::{Artifact, ArtifactHandler, NewSyncFlowSession};
 use serde::{Deserialize, Serialize};
 use std::future::Future;
 use tokio_util::sync::CancellationToken;
@@ -21,17 +21,18 @@ pub trait RoomRunner: Send + Sync + 'static {
     ) -> impl Future<Output = RoomOutcome> + Send;
 }
 
-pub struct LivekitRoomRunner {
+pub struct LivekitRoomRunner<H: ArtifactHandler> {
     topics: Vec<String>,
+    handler: H
 }
 
-impl LivekitRoomRunner {
-    pub fn new(topics: Vec<String>) -> Self {
-        Self { topics }
+impl<H: ArtifactHandler> LivekitRoomRunner<H> {
+    pub fn new(topics: Vec<String>, handler: H) -> Self {
+        Self { topics, handler }
     }
 }
 
-impl RoomRunner for LivekitRoomRunner {
+impl<H: ArtifactHandler> RoomRunner for LivekitRoomRunner<H>{
     async fn run(&self, session: NewSyncFlowSession, cancel: CancellationToken) -> RoomOutcome {
         // Implement the logic to run the room using LiveKit here.
         // This is a placeholder implementation.
@@ -74,6 +75,9 @@ impl RoomRunner for LivekitRoomRunner {
                                 match serde_json::from_slice::<Artifact>(&payload) {
                                     Ok(mut artifact) => {
                                         artifact.set_session_id(session.session_id.clone());
+                                        if let Err(e) = self.handler.handle(artifact).await {
+                                            tracing::warn!(error = %e, ?topic, "failed to handle artifact");
+                                        }
                                     }
                                     Err(e) => {
                                         tracing::warn!(error = %e, ?topic, "failed to decode artifact payload");

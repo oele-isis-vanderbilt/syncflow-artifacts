@@ -1,7 +1,10 @@
 pub mod common;
 pub mod dispatcher;
 pub mod error;
+pub mod launcher;
 pub mod livekit;
 pub mod orchestrator;
 pub mod redis;
+pub mod room;
 pub mod syncflow;
+pub mod api;

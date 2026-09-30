@@ -22,4 +22,7 @@ pub enum AppError {
 
     #[error(transparent)]
     Token(#[from] crate::syncflow::TokenError),
+
+    #[error("Failed to launch room task: {0}")]
+    Launch(String),
 }

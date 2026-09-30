@@ -1,8 +1,8 @@
 use crate::{
-    common::{AppConfig, Claim, InProcessSessionQueue, NewSyncFlowSession, SessionQueue},
-    dispatcher::Dispatcher,
+    common::{AppConfig, ArtifactsCrud, LaunchMode, NewSyncFlowSession, RedisArtifactHandler, SessionCrud},
     error::AppError,
-    livekit::LivekitRoomRunner,
+    launcher::{DispatcherLauncher, ProcessLauncher, RoomLauncher, TrackedLauncher},
+    redis::RedisClient,
     syncflow::{
         SessionTokenProvider, SyncFlowSessionListener, SyncFlowTokenProvider, register_device,
     },
@@ -17,15 +17,15 @@ use tokio_util::task::TaskTracker;
 use syncflow_shared::device_models::NewSessionMessage;
 use syncflow_shared::project_models::ProjectSessionResponse;
 
-/// Polls the SyncFlow project API for active sessions and enqueues them for processing.
+/// Polls the SyncFlow project API for active sessions and launches them.
 ///
 /// Polls once immediately, then every `polling_interval`. After consecutive fetch failures the delay doubles
 /// per failure, capped at `max_backoff`, and resets on the next successful fetch.
 /// A random jitter in `[0, max_jitter]` is added to every delay so multiple
 /// orchestrators don't poll in lockstep.
-pub async fn enqueue_active_sessions(
+pub async fn launch_active_sessions<L: RoomLauncher>(
     client: &ProjectClient,
-    session_queue: Arc<impl SessionQueue<NewSyncFlowSession, Claim>>,
+    launcher: Arc<L>,
     polling_interval: Duration,
     cancel_token: CancellationToken,
     tokens_issuer: Arc<impl SessionTokenProvider>,
@@ -33,7 +33,7 @@ pub async fn enqueue_active_sessions(
     max_jitter: Duration,
 ) -> Result<(), AppError> {
     let mut consecutive_failures: u32 = 0;
-    let enqueued_sessions = Arc::new(tokio::sync::Mutex::new(
+    let launched_sessions = Arc::new(tokio::sync::Mutex::new(
         std::collections::HashSet::<String>::new(),
     ));
 
@@ -62,14 +62,21 @@ pub async fn enqueue_active_sessions(
                     Ok(sessions) => {
                         consecutive_failures = 0;
                         let active_sessions = sessions.into_iter().filter(|s| s.status == "Started").collect::<Vec<ProjectSessionResponse>>();
-                        println!("Found {} active sessions: {:?}", active_sessions.len(), active_sessions);
+                        tracing::debug!("Found {} active sessions", active_sessions.len());
                         for session in active_sessions {
-                            let mut enqueued_sessions_lock = enqueued_sessions.lock().await;
-                            if enqueued_sessions_lock.contains(&session.id) {
-                                tracing::trace!(session_id = %session.id, "Session already enqueued, skipping");
+                            let mut launched_sessions_lock = launched_sessions.lock().await;
+                            if launched_sessions_lock.contains(&session.id) {
+                                tracing::trace!(session_id = %session.id, "Session already launched, skipping");
                                 continue;
                             }
-                            enqueued_sessions_lock.insert(session.id.clone());
+
+                            // Also check if launcher already has it running
+                            if launcher.is_running(&session.id).await {
+                                tracing::trace!(session_id = %session.id, "Session already running, skipping");
+                                launched_sessions_lock.insert(session.id.clone());
+                                continue;
+                            }
+
                             let token = tokens_issuer.issue(&NewSessionMessage {
                                 session_id: session.id.clone(),
                                 session_name: session.name.clone(),
@@ -85,16 +92,20 @@ pub async fn enqueue_active_sessions(
                                         participant_name: token.participant_name,
                                     };
                                     tracing::info!(session_id = %session.id, "Issued token for active session");
-                                    let result = session_queue.push(new_syncflow_session).await;
-                                    if let Err(e) = result {
-                                        tracing::error!(error = %e, session_id = %session.id, "Failed to enqueue active session");
-                                    } else {
-                                        tracing::info!(session_id = %session.id, "Enqueued active session");
+
+                                    match launcher.launch(new_syncflow_session).await {
+                                        Ok(_) => {
+                                            launched_sessions_lock.insert(session.id.clone());
+                                            tracing::info!(session_id = %session.id, "Launched active session");
+                                        }
+                                        Err(e) => {
+                                            tracing::error!(error = %e, session_id = %session.id, "Failed to launch active session");
+                                        }
                                     }
                                 }
                                 Err(e) => {
                                     tracing::error!(error = %e, session_id = %session.id, "Failed to issue token for active session");
-                                    continue; // Skip to the next session if token issuance fails
+                                    continue;
                                 }
                             }
                         }
@@ -150,7 +161,7 @@ impl Orchestrator {
         }
     }
 
-    /// Registers the device with SyncFlow, then starts the session listener and dispatcher.
+    /// Registers the device with SyncFlow, then starts the session listener and launcher.
     /// Returns an error without starting anything if registration fails.
     pub async fn start(&self) -> Result<(), AppError> {
         let syncflow_config = &self.config.syncflow;
@@ -166,27 +177,103 @@ impl Orchestrator {
             "registered device"
         );
 
-        let queue = Arc::new(InProcessSessionQueue::new(self.config.queue_capacity.get()));
         let tokens = Arc::new(SyncFlowTokenProvider::new(
             &client,
             syncflow_config.participant_identity.clone(),
             syncflow_config.participant_name.clone(),
         ));
 
+        let redis_client = RedisClient::new_from_config(&self.config.redis).await?;
+        let session_crud = SessionCrud::new(redis_client.clone());
+        let artifacts_crud = ArtifactsCrud::new(redis_client);
+
+        // Create the inner launcher based on launch_mode config
+        let launch_mode_str = match orchestrator_config.launch_mode {
+            LaunchMode::Dispatcher => "dispatcher",
+            LaunchMode::Process => "process",
+            LaunchMode::Ecs => "ecs",
+        };
+
+        match orchestrator_config.launch_mode {
+            LaunchMode::Dispatcher => {
+                tracing::info!(
+                    launch_mode = "dispatcher",
+                    "using in-process dispatcher launcher"
+                );
+                let handler = RedisArtifactHandler::new(artifacts_crud);
+                let inner = DispatcherLauncher::new(
+                    self.config.queue_capacity.get(),
+                    self.config.max_concurrent_rooms.get(),
+                    syncflow_config.topics.clone(),
+                    handler,
+                );
+                let launcher = Arc::new(TrackedLauncher::new(inner, session_crud, launch_mode_str));
+                self.start_with_launcher(
+                    launcher,
+                    syncflow_config,
+                    orchestrator_config,
+                    registration.notifications,
+                    tokens,
+                    client,
+                )
+                .await
+            }
+            LaunchMode::Process => {
+                tracing::info!(launch_mode = "process", "using subprocess launcher");
+                let inner = ProcessLauncher::from_current_exe(
+                    self.config.max_concurrent_rooms.get(),
+                    syncflow_config.topics.clone(),
+                )?;
+                let launcher = Arc::new(TrackedLauncher::new(inner, session_crud, launch_mode_str));
+                self.start_with_launcher(
+                    launcher,
+                    syncflow_config,
+                    orchestrator_config,
+                    registration.notifications,
+                    tokens,
+                    client,
+                )
+                .await
+            }
+            LaunchMode::Ecs => {
+                unimplemented!("ECS launch mode not yet implemented");
+            }
+        }
+    }
+
+    /// Generic helper to start the orchestrator with any launcher implementation.
+    async fn start_with_launcher<L: RoomLauncher>(
+        &self,
+        launcher: Arc<L>,
+        syncflow_config: &crate::common::SyncFlowConfig,
+        orchestrator_config: &crate::common::OrchestratorConfig,
+        notifications: crate::syncflow::SessionNotificationBinding,
+        tokens: Arc<SyncFlowTokenProvider>,
+        client: ProjectClient,
+    ) -> Result<(), AppError> {
+        // Run the launcher's background loop
+        let launcher_cancel = self.cancel.clone();
+        let launcher_clone = launcher.clone();
+        self.tracker.spawn(async move {
+            launcher_clone.run(launcher_cancel).await;
+        });
+
+        // Create the session listener with the launcher
         let listener = SyncFlowSessionListener::new(
             syncflow_config,
-            registration.notifications,
-            queue.clone(),
+            notifications,
+            launcher.clone(),
             tokens.clone(),
         );
 
+        // Optionally poll for active sessions
         if orchestrator_config.enqueue_active_sessions {
             tracing::info!(
                 polling_interval = ?&orchestrator_config.active_sessions_polling_interval,
                 "starting active session polling"
             );
             let active_sessions_cancel = self.cancel.clone();
-            let active_sessions_queue = queue.clone();
+            let active_sessions_launcher = launcher.clone();
             let active_sessions_client = client.clone();
             let active_sessions_tokens = tokens.clone();
             let polling_interval = Duration::from_secs(
@@ -208,9 +295,9 @@ impl Orchestrator {
                     .into(),
             );
             self.tracker.spawn(async move {
-                if let Err(e) = enqueue_active_sessions(
+                if let Err(e) = launch_active_sessions(
                     &active_sessions_client,
-                    active_sessions_queue,
+                    active_sessions_launcher,
                     polling_interval,
                     active_sessions_cancel,
                     active_sessions_tokens,
@@ -224,18 +311,8 @@ impl Orchestrator {
             });
         }
 
-        let room_runner = LivekitRoomRunner::new(syncflow_config.topics.clone());
-        let dispatcher = Dispatcher::new(
-            queue,
-            Arc::new(room_runner),
-            self.config.max_concurrent_rooms.get(),
-        );
-
+        // Start the session listener
         self.tracker.spawn(listener.run(self.cancel.clone()));
-
-        let cancel = self.cancel.clone();
-        self.tracker
-            .spawn(async move { dispatcher.run(cancel).await });
 
         Ok(())
     }
