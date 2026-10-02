@@ -1,8 +1,10 @@
-use syncflow_client::{ProjectClient, ProjectClientError};
-use syncflow_shared::device_models::DeviceRegisterRequest;
-use thiserror::Error;
+use syncflow_client::ProjectClient;
+use syncflow_shared::{
+    device_models::DeviceRegisterRequest, project_models::ProjectSessionResponse,
+};
 
 use crate::common::SyncFlowConfig;
+use crate::syncflow::SyncFlowError;
 
 impl From<&SyncFlowConfig> for ProjectClient {
     fn from(config: &SyncFlowConfig) -> Self {
@@ -13,15 +15,6 @@ impl From<&SyncFlowConfig> for ProjectClient {
             &config.api_secret,
         )
     }
-}
-
-#[derive(Debug, Error)]
-pub enum RegistrationError {
-    #[error(transparent)]
-    ProjectClient(#[from] ProjectClientError),
-
-    #[error("Device registration response is missing {0}")]
-    MissingNotificationBinding(&'static str),
 }
 
 /// Where new-session notifications for a registered device are published.
@@ -43,7 +36,7 @@ pub struct DeviceRegistration {
 pub async fn register_device(
     client: &ProjectClient,
     config: &SyncFlowConfig,
-) -> Result<DeviceRegistration, RegistrationError> {
+) -> Result<DeviceRegistration, SyncFlowError> {
     let device = client
         .register_device(&DeviceRegisterRequest {
             name: config.device_name.clone(),
@@ -53,10 +46,10 @@ pub async fn register_device(
         .await?;
 
     let exchange_name = device.session_notification_exchange_name.ok_or(
-        RegistrationError::MissingNotificationBinding("session_notification_exchange_name"),
+        SyncFlowError::MissingNotificationBinding("session_notification_exchange_name"),
     )?;
     let binding_key = device.session_notification_binding_key.ok_or(
-        RegistrationError::MissingNotificationBinding("session_notification_binding_key"),
+        SyncFlowError::MissingNotificationBinding("session_notification_binding_key"),
     )?;
 
     Ok(DeviceRegistration {
@@ -74,6 +67,15 @@ pub async fn register_device(
 pub async fn deregister_device(
     client: &ProjectClient,
     device_id: &str,
-) -> Result<(), ProjectClientError> {
-    client.delete_device(device_id).await.map(|_| ())
+) -> Result<(), SyncFlowError> {
+    client.delete_device(device_id).await?;
+    Ok(())
+}
+
+/// Fetches a session's details from the SyncFlow project API.
+pub async fn get_session_details(
+    client: &ProjectClient,
+    session_id: &str,
+) -> Result<ProjectSessionResponse, SyncFlowError> {
+    Ok(client.get_session(session_id).await?)
 }

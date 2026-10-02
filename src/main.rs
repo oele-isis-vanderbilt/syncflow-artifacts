@@ -9,6 +9,7 @@ use syncflow_artifacts::common::{AppConfig, ArtifactsCrud, SessionCrud, logging}
 use syncflow_artifacts::error::AppError;
 use syncflow_artifacts::orchestrator::Orchestrator;
 use syncflow_artifacts::room;
+use syncflow_client::ProjectClient;
 
 async fn await_shutdown() {
     // Wait for shutdown signal
@@ -39,10 +40,11 @@ async fn main() -> Result<(), AppError> {
             let redis_client = RedisClient::new_from_config(&app_config.redis).await?;
             let session_crud = SessionCrud::new(redis_client.clone());
             let artifacts_crud = ArtifactsCrud::new(redis_client);
-
+            let syncflow_client = ProjectClient::from(&app_config.syncflow);
             let app_state = AppState {
                 session_crud,
                 artifacts_crud,
+                syncflow_client,
             };
 
             let ip = app_config.host.parse().expect("Invalid host Ip");
@@ -54,8 +56,8 @@ async fn main() -> Result<(), AppError> {
             Ok(())
         }
         "room" => {
-            // Room mode: minimal setup, run from environment variables
-            let exit_code = room::run().await;
+            // Room mode: session from environment variables, Redis from config
+            let exit_code = room::run(&app_config.redis).await;
             std::process::exit(exit_code);
         }
         _ => {

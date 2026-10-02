@@ -74,26 +74,6 @@ impl RedisConfig {
 
         settings.get::<Self>("redis")
     }
-
-    /// Build RedisConfig from environment variables with REDIS_ prefix.
-    ///
-    /// Expected env vars:
-    /// - REDIS_HOST (required)
-    /// - REDIS_PORT (optional, default: 6379)
-    /// - REDIS_USERNAME (optional)
-    /// - REDIS_PASSWORD (optional)
-    /// - REDIS_TLS (optional, default: false)
-    /// - REDIS_DB (optional)
-    /// - REDIS_TTL (optional)
-    pub fn from_env() -> Result<Self, ConfigError> {
-        let settings = Config::builder()
-            .set_default("port", 6379)?
-            .set_default("tls", false)?
-            .add_source(config::Environment::with_prefix("REDIS"))
-            .build()?;
-
-        settings.try_deserialize()
-    }
 }
 
 impl Default for RedisConfig {

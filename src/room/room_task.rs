@@ -1,6 +1,5 @@
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_util::sync::CancellationToken;
-use tracing_subscriber::{EnvFilter, fmt};
 
 use crate::{
     common::{ArtifactsCrud, NewSyncFlowSession, RedisArtifactHandler, RedisConfig},
@@ -8,19 +7,11 @@ use crate::{
     redis::RedisClient,
 };
 
-/// Entry point for room task mode. Reads session from environment variables,
-/// connects to LiveKit, and runs until disconnected or SIGTERM.
-pub async fn run() -> i32 {
-    // Initialize logging for the child process
-    // Output to stdout so parent can capture and forward it
-    fmt()
-        .with_env_filter(
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
-        )
-        .with_target(false)
-        .with_ansi(false) // No ANSI colors when output is piped
-        .init();
-
+/// Entry point for room task mode. Reads session from environment variables and
+/// writes Artifacts to the Redis in `redis_config`;
+/// runs until the room disconnects or SIGTERM.
+pub async fn run(redis_config: &RedisConfig) -> i32 {
+    // Logging is initialized by main before dispatching to room mode.
     let session_id = std::env::var("SESSION_ID").expect("SESSION_ID required");
     tracing::info!(session_id = %session_id, "room task starting");
 
@@ -41,15 +32,7 @@ pub async fn run() -> i32 {
         .filter(|s| !s.is_empty())
         .collect::<Vec<_>>();
 
-    // Create Redis handler from environment variables (REDIS_HOST, REDIS_PORT, etc.)
-    let redis_config = match RedisConfig::from_env() {
-        Ok(config) => config,
-        Err(e) => {
-            tracing::error!(error = %e, "failed to load Redis config from environment");
-            return 1;
-        }
-    };
-    let redis_client = match RedisClient::new_from_config(&redis_config).await {
+    let redis_client = match RedisClient::new_from_config(redis_config).await {
         Ok(client) => client,
         Err(e) => {
             tracing::error!(error = %e, "failed to connect to Redis");

@@ -22,7 +22,7 @@
 	const canSubmit = $derived(participantId.trim().length > 0 && !isLoading);
 </script>
 
-<Card class="p-4 sm:p-6">
+<Card size="xl" class="p-4 sm:p-6">
 	<form
 		onsubmit={(e) => {
 			e.preventDefault();
@@ -30,27 +30,32 @@
 		}}
 		class="flex flex-col gap-4"
 	>
-		<FormField
-			id="participant-id"
-			label="Participant ID"
-			bind:value={participantId}
-			placeholder="Enter participant ID"
-			required
-		/>
-
-		<div class="grid gap-4 md:grid-cols-2">
-			<DateTimePicker
-				id="start-time"
-				label="Start Time"
-				bind:value={startDate}
-				helper="Optional: filter from this time"
-			/>
-			<DateTimePicker
-				id="end-time"
-				label="End Time"
-				bind:value={endDate}
-				helper="Optional: filter until this time"
-			/>
+		<div class="flex flex-col gap-4 md:flex-row md:items-start">
+			<div class="flex-1">
+				<FormField
+					id="participant-id"
+					label="Participant ID"
+					bind:value={participantId}
+					placeholder="Enter participant ID"
+					required
+				/>
+			</div>
+			<div class="flex-1">
+				<DateTimePicker
+					id="start-time"
+					label="Start Time"
+					bind:value={startDate}
+					helper="Optional: filter from this time"
+				/>
+			</div>
+			<div class="flex-1">
+				<DateTimePicker
+					id="end-time"
+					label="End Time"
+					bind:value={endDate}
+					helper="Optional: filter until this time"
+				/>
+			</div>
 		</div>
 
 		<div class="flex justify-end">

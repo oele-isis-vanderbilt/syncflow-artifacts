@@ -5,6 +5,8 @@ export type { Artifact } from './bindings/Artifact';
 export type { ArtifactKind } from './bindings/ArtifactKind';
 export type { ArtifactRequest } from './bindings/ArtifactRequest';
 export type { BaseArtifact } from './bindings/BaseArtifact';
+export type { SessionDetails } from './bindings/SessionDetails';
+export type { SessionParticipant } from './bindings/SessionParticipant';
 export type { SessionRecord } from './bindings/SessionRecord';
 export type { SessionStatus } from './bindings/SessionStatus';
 export type { TranscriptArtifact } from './bindings/TranscriptArtifact';

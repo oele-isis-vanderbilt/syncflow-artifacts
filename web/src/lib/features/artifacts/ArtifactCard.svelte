@@ -13,7 +13,7 @@
 	const isTranscript = $derived(artifact.kind === 'transcript');
 </script>
 
-<Card class="p-4 sm:p-6">
+<Card size="xl" class="p-4 sm:p-6">
 	{#if isTranscript}
 		<TranscriptRenderer artifact={artifact as TranscriptArtifact} />
 	{:else}

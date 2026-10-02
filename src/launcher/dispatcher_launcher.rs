@@ -5,9 +5,7 @@ use tokio::sync::{Mutex, oneshot};
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
 
-use crate::common::{
-    ArtifactHandler, InProcessSessionQueue, NewSyncFlowSession, QueueError, SessionQueue,
-};
+use crate::common::{ArtifactHandler, InProcessSessionQueue, NewSyncFlowSession, SessionQueue};
 use crate::dispatcher::Dispatcher;
 use crate::error::AppError;
 use crate::launcher::{LaunchResult, RoomLauncher, SessionOutcome};
@@ -99,13 +97,7 @@ impl<R: RoomRunner> RoomLauncher for DispatcherLauncher<R> {
     async fn launch(&self, session: NewSyncFlowSession) -> Result<LaunchResult, AppError> {
         let session_id = session.session_id.clone();
 
-        self.queue.push(session).await.map_err(|e| match e {
-            QueueError::Closed => AppError::Io(std::io::Error::new(
-                std::io::ErrorKind::BrokenPipe,
-                "session queue closed",
-            )),
-            QueueError::Backend(msg) => AppError::Io(std::io::Error::other(msg)),
-        })?;
+        self.queue.push(session).await?;
 
         tracing::debug!(session_id = %session_id, "session enqueued for dispatch");
 

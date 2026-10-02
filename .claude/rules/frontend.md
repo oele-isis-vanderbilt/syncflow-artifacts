@@ -16,6 +16,7 @@ Built as a static SPA into `web/build/`, served by the Rust server.
 - `pnpm check:design` – design-system violations (also runs via hook)
 - `pnpm test` – Vitest
 - `pnpm build` – production build
+- `pnpm typegen` - Autogenerate types (This runs once before dev/build in api/bindings)
 - Before finishing frontend work: `check`, `lint`, `check:design`, `test` all pass.
 
 ## Project conventions
@@ -26,7 +27,7 @@ Built as a static SPA into `web/build/`, served by the Rust server.
   - `src/routes/` – pages; keep them thin (load data, compose components)
   - `src/lib/components/ui/` – generic wrappers on top of Flowbite
   - `src/lib/features/<feature>/` – feature components and state (sessions, artifacts…)
-  - `src/lib/api/` – `client.ts` (all API calls) and `types.ts` (API types)
+  - `src/lib/api/` – `client.ts` (all API calls) and `types.ts` (API types), the types are not to be handwritten and generated with ts-rs
 
 ## Svelte 5
 - Runes only: `$state`, `$derived`, `$effect`, `$props`, `$bindable`.

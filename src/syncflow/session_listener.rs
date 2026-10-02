@@ -284,7 +284,7 @@ mod tests {
     use crate::common::NewSyncFlowSession;
     use crate::error::AppError;
     use crate::launcher::LaunchResult;
-    use crate::syncflow::TokenError;
+    use crate::syncflow::SyncFlowError;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct FakeTokens {
@@ -295,9 +295,9 @@ mod tests {
         async fn issue(
             &self,
             message: &NewSessionMessage,
-        ) -> Result<NewSyncFlowSession, TokenError> {
+        ) -> Result<NewSyncFlowSession, SyncFlowError> {
             if self.fail {
-                return Err(TokenError::MissingServerUrl(message.session_id.clone()));
+                return Err(SyncFlowError::MissingServerUrl(message.session_id.clone()));
             }
             Ok(NewSyncFlowSession {
                 session_id: message.session_id.clone(),
@@ -331,7 +331,7 @@ mod tests {
         async fn launch(&self, session: NewSyncFlowSession) -> Result<LaunchResult, AppError> {
             self.launch_count.fetch_add(1, Ordering::SeqCst);
             if self.fail {
-                return Err(AppError::Io(std::io::Error::other("mock launch failure")));
+                return Err(AppError::Launch("mock launch failure".to_string()));
             }
             let (_tx, rx) = tokio::sync::oneshot::channel();
             Ok(LaunchResult {

@@ -1,22 +1,12 @@
 use std::future::Future;
 
-use syncflow_client::{ProjectClient, ProjectClientError};
+use crate::common::NewSyncFlowSession;
+use crate::syncflow::SyncFlowError;
+use syncflow_client::ProjectClient;
 use syncflow_shared::{
     device_models::NewSessionMessage,
     livekit_models::{TokenRequest, VideoGrantsWrapper},
 };
-use thiserror::Error;
-
-use crate::common::NewSyncFlowSession;
-
-#[derive(Debug, Error)]
-pub enum TokenError {
-    #[error(transparent)]
-    ProjectClient(#[from] ProjectClientError),
-
-    #[error("Token response for session {0} has no LiveKit server URL")]
-    MissingServerUrl(String),
-}
 
 /// Turns a new-session notification into everything needed to join that session's room.
 ///
@@ -26,7 +16,7 @@ pub trait SessionTokenProvider: Send + Sync + 'static {
     fn issue(
         &self,
         message: &NewSessionMessage,
-    ) -> impl Future<Output = Result<NewSyncFlowSession, TokenError>> + Send;
+    ) -> impl Future<Output = Result<NewSyncFlowSession, SyncFlowError>> + Send;
 }
 
 /// Issues hidden, subscribe-only join tokens through the SyncFlow project API.
@@ -48,7 +38,10 @@ impl SyncFlowTokenProvider {
 }
 
 impl SessionTokenProvider for SyncFlowTokenProvider {
-    async fn issue(&self, message: &NewSessionMessage) -> Result<NewSyncFlowSession, TokenError> {
+    async fn issue(
+        &self,
+        message: &NewSessionMessage,
+    ) -> Result<NewSyncFlowSession, SyncFlowError> {
         let token = self
             .client
             .generate_session_token(
@@ -71,7 +64,7 @@ impl SessionTokenProvider for SyncFlowTokenProvider {
 
         let livekit_server_url = token
             .livekit_server_url
-            .ok_or_else(|| TokenError::MissingServerUrl(message.session_id.clone()))?;
+            .ok_or_else(|| SyncFlowError::MissingServerUrl(message.session_id.clone()))?;
 
         Ok(NewSyncFlowSession {
             join_token: token.token,

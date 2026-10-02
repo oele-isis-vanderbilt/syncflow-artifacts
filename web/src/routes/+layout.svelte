@@ -11,9 +11,11 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<div class="flex min-h-screen flex-col">
+<!-- Viewport-height shell: <main> is the single page scroller, so a page can
+     instead fill its height and scroll one inner region (e.g. the artifact list). -->
+<div class="flex h-dvh flex-col">
 	<AppHeader />
-	<main class="flex-grow">
+	<main class="min-h-0 flex-1 overflow-y-auto">
 		{@render children()}
 	</main>
 	<AppFooter />

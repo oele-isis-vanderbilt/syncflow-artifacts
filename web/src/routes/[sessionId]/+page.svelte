@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { Heading, P, Breadcrumb, BreadcrumbItem } from 'flowbite-svelte';
+	import { Breadcrumb, BreadcrumbItem } from 'flowbite-svelte';
 	import type { Artifact, ArtifactRequest } from '#lib/api/types';
 	import { queryArtifacts, ApiError } from '#lib/api/client';
 	import ArtifactQueryForm from '#lib/features/artifacts/ArtifactQueryForm.svelte';
 	import ArtifactList from '#lib/features/artifacts/ArtifactList.svelte';
+	import SessionDetailsCard from '#lib/features/sessions/SessionDetailsCard.svelte';
 
 	let { data } = $props();
 
@@ -45,18 +46,14 @@
 
 <svelte:head><title>Session {data.sessionId} - SyncFlow Artifacts</title></svelte:head>
 
-<div class="mx-auto flex max-w-screen-xl flex-col gap-6 px-4 py-12">
+<!-- Fills <main>'s height so only the artifact list scrolls (see +layout.svelte). -->
+<div class="mx-auto flex h-full max-w-screen-xl flex-col gap-6 px-4 py-6">
 	<Breadcrumb>
 		<BreadcrumbItem href="/" home>Sessions</BreadcrumbItem>
 		<BreadcrumbItem>{data.sessionId}</BreadcrumbItem>
 	</Breadcrumb>
 
-	<div>
-		<Heading tag="h2" class="text-2xl md:text-3xl">Session: {data.sessionId}</Heading>
-		<P class="mt-2 text-gray-500 dark:text-gray-400">
-			Query artifacts by participant and time range.
-		</P>
-	</div>
+	<SessionDetailsCard sessionId={data.sessionId} details={data.details} />
 
 	<ArtifactQueryForm
 		bind:participantId

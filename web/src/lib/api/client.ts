@@ -23,11 +23,15 @@ export async function apiGet<T>(path: string, fetchFn: typeof fetch = fetch): Pr
 	return (await res.json()) as T;
 }
 
-import type { SessionRecord, Artifact, ArtifactRequest } from './types';
+import type { SessionRecord, SessionDetails, Artifact, ArtifactRequest } from './types';
 
 /** Fetch all sessions */
 export const listSessions = (f?: typeof fetch): Promise<SessionRecord[]> =>
 	apiGet<SessionRecord[]>('/sessions', f);
+
+/** Fetch a session's details from SyncFlow, via the query API */
+export const getSessionDetails = (sessionId: string, f?: typeof fetch): Promise<SessionDetails> =>
+	apiGet<SessionDetails>(`/sessions/${encodeURIComponent(sessionId)}`, f);
 
 /** Query artifacts by session, participant, and optional time range */
 export async function queryArtifacts(

@@ -47,8 +47,8 @@ One binary, three roles selected by subcommand:
 - Test: `cargo test` (integration tests need Redis running)
 - Lint/format: `cargo fmt` and `cargo clippy --all-targets -- -D warnings`
 - Before finishing a task: run fmt, clippy and tests
-- Frontend: `cd web && npm run dev` (proxies /api to the Rust server)
-- Frontend checks: `cd web && npm run check && npm run lint && npm run check:design`
+- Frontend: `cd web && pnpm run dev` (proxies /api to the Rust server)
+- Frontend checks: `cd web && pnpm run check && pnpm run lint && pnpm run check:design`
 
 
 ## Rules

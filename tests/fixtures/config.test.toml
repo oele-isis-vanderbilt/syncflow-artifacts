@@ -12,8 +12,13 @@ ttl = 14400
 
 [syncflow]
 server_url = "https://api-dev.syncflow.live"
-api_key = "Qd3mxvS3gN"
-api_secret = "XEcITy16zNSl2E7H7dHRA73q1DSqJWYw"
+api_key = "TTTT"
+api_secret = "TTT"
 project_id = "34c77433-2b80-4e0b-ab29-ebd8ed7fd5f5"
 rabbitmq_vhost = "syncflow"
-rabbitmq_url = "rmq-dev.syncflow.live"
+rabbitmq_host = "rmq-dev.syncflow.live"
+rabbitmq_port = 5671
+rabbitmq_username = "test-user"
+rabbitmq_password = "test-password"
+device_name = "syncflow-artifacts-test"
+device_group = "artifacts-test"
