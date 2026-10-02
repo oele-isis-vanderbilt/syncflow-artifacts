@@ -104,9 +104,7 @@ impl<R: RoomRunner> RoomLauncher for DispatcherLauncher<R> {
                 std::io::ErrorKind::BrokenPipe,
                 "session queue closed",
             )),
-            QueueError::Backend(msg) => {
-                AppError::Io(std::io::Error::new(std::io::ErrorKind::Other, msg))
-            }
+            QueueError::Backend(msg) => AppError::Io(std::io::Error::other(msg)),
         })?;
 
         tracing::debug!(session_id = %session_id, "session enqueued for dispatch");

@@ -14,7 +14,10 @@ pub struct AppState {
 pub async fn run_server(state: AppState, addr: SocketAddr) -> Result<(), std::io::Error> {
     let app = axum::Router::new()
         .route("/sessions", axum::routing::get(sessions::list_sessions))
-        // .route("/artifacts", axum::routing::get(artifacts::list_artifacts))
+        .route(
+            "/artifacts",
+            axum::routing::post(artifacts::query_artifacts),
+        )
         .with_state(state);
     let listener = TcpListener::bind(addr).await?;
     tracing::info!("API server listening on {}", addr);

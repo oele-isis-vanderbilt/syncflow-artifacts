@@ -331,10 +331,7 @@ mod tests {
         async fn launch(&self, session: NewSyncFlowSession) -> Result<LaunchResult, AppError> {
             self.launch_count.fetch_add(1, Ordering::SeqCst);
             if self.fail {
-                return Err(AppError::Io(std::io::Error::new(
-                    std::io::ErrorKind::Other,
-                    "mock launch failure",
-                )));
+                return Err(AppError::Io(std::io::Error::other("mock launch failure")));
             }
             let (_tx, rx) = tokio::sync::oneshot::channel();
             Ok(LaunchResult {

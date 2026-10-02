@@ -1,15 +1,78 @@
-# SyncFlow artifacts
+# SyncFlow Artifacts
 
-## Motivation
-When a syncflow integrated livekit agent publishes something to its data channel, it is topical and there can be multiple artifact kinds. However, inorder to generate meaningful insights for either an LLM or by a third party service. A queriable layer that persists these artifiacts till the session's lifetime (configurable) is needed. This is where the service comes in. Below is the planned architecture.
+A Rust service that listens to [SyncFlow](https://github.com/oele-isis-vanderbilt/SyncFlow) sessions and persists inference artifacts (transcripts, LLM outputs, vision model results) to Redis for retrieval via a query API.
 
 <p align="center">
 	<img src="images/arch.png" alt="SyncFlow artifacts listener architecture">
 </p>
 
-## Step by step development Guide
-1. Define agent artifacts data models
-2. Develop a redis populiation and query layer
-3. Develop session listener for SyncFlow that utilizes the redis population layer
-4. Develop appropriate routes for querying
-5. Lookup advanced search mechanisms
+## Features
+
+- Real-time artifact capture from LiveKit data channels
+- Multiple launch modes: in-process, child process, or AWS ECS
+- Session lifecycle management with configurable TTL
+- RESTful query API with SvelteKit frontend
+- Configurable topic subscriptions
+
+## Quick Start
+
+```bash
+# Start local Redis
+docker compose -f docker/docker-compose.redis-dev.yaml up -d
+
+# Configure
+cp config.toml.example config.toml
+# Edit config.toml with your SyncFlow credentials
+
+# Run
+cargo run -- server        # API server on :3000
+cargo run -- orchestrator  # Session listener
+```
+
+## Configuration
+
+Key settings in `config.toml`:
+
+| Key | Description |
+|-----|-------------|
+| `host`, `port` | HTTP server bind address |
+| `redis.*` | Redis connection and TTL settings |
+| `syncflow.*` | SyncFlow API and RabbitMQ credentials |
+| `syncflow.topics` | Artifact topics to subscribe to |
+
+Environment variables override config using `APP__` prefix (e.g., `APP__REDIS__HOST`). See [`config.toml.example`](./config.toml.example) for a full list of configuration variables.
+
+## API
+
+```http
+GET  /sessions              # List all sessions
+POST /artifacts             # Query artifacts with filters
+```
+
+## Development
+
+```bash
+# Backend
+cargo build && cargo test
+cargo fmt && cargo clippy --all-targets -- -D warnings
+
+# Frontend
+cd web && pnpm install && pnpm dev
+```
+
+## Project Layout
+
+- `src/api/` — Axum REST endpoints
+- `src/orchestrator.rs` — RabbitMQ consumer + room launcher
+- `src/launcher/` — InProcess, ChildProcess, ECS strategies
+- `src/livekit/` — LiveKit room subscription
+- `src/redis/` — Persistence layer
+- `web/` — SvelteKit frontend
+
+## Acknowledgments
+
+This work is supported by the National Science Foundation under Grant No. DRL-2112635.
+
+## License
+
+See LICENSE file for details.

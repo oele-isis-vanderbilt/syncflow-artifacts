@@ -308,12 +308,12 @@ mod tests {
             .to_string(),
         ))
         .unwrap();
-        Ok(RedisClient::new_from_config(&config).await?)
+        RedisClient::new_from_config(&config).await
     }
 
     #[tokio::test]
     async fn test_redis_client_new() -> Result<(), ClientError> {
-        let client = create_connection().await?;
+        let _client = create_connection().await?;
         Ok(())
     }
 

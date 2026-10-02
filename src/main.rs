@@ -58,7 +58,7 @@ async fn main() -> Result<(), AppError> {
             let exit_code = room::run().await;
             std::process::exit(exit_code);
         }
-        "orchestrator" | _ => {
+        _ => {
             // Orchestrator mode: full config, signal handling, graceful shutdown
 
             let orchestrator = Orchestrator::new(app_config);

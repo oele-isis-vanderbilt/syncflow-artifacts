@@ -2,11 +2,23 @@ use redis_macros::{FromRedisValue, ToRedisArgs};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use std::fmt::Display;
+use ts_rs::TS;
 
 #[derive(
-    Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash, FromRedisValue, ToRedisArgs, Default,
+    Debug,
+    Clone,
+    Serialize,
+    Deserialize,
+    PartialEq,
+    Eq,
+    Hash,
+    FromRedisValue,
+    ToRedisArgs,
+    Default,
+    TS,
 )]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "../web/src/lib/api/bindings/")]
 pub enum ArtifactKind {
     #[default]
     Transcript,
@@ -20,7 +32,8 @@ impl Display for ArtifactKind {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRedisValue, ToRedisArgs)]
+#[derive(Debug, Clone, Serialize, Deserialize, FromRedisValue, ToRedisArgs, TS)]
+#[ts(export, export_to = "../web/src/lib/api/bindings/")]
 pub struct WordInfo {
     pub word: String,
     pub start_time: f64,
@@ -28,7 +41,8 @@ pub struct WordInfo {
     pub confidence: f64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRedisValue, ToRedisArgs)]
+#[derive(Debug, Clone, Serialize, Deserialize, FromRedisValue, ToRedisArgs, TS)]
+#[ts(export, export_to = "../web/src/lib/api/bindings/")]
 pub struct BaseArtifact {
     pub session_id: Option<String>,
     pub topic: String,
@@ -51,9 +65,11 @@ pub trait HasArtifactMeta {
     fn room_name(&self) -> &str;
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRedisValue, ToRedisArgs)]
+#[derive(Debug, Clone, Serialize, Deserialize, FromRedisValue, ToRedisArgs, TS)]
+#[ts(export, export_to = "../web/src/lib/api/bindings/")]
 pub struct TranscriptArtifact {
     #[serde(flatten)]
+    #[ts(flatten)]
     pub base: BaseArtifact,
     pub audio_start_time: f64,
     pub audio_end_time: f64,
@@ -111,8 +127,9 @@ impl HasArtifactMeta for TranscriptArtifact {
 /// Any artifact received on an artifacts topic, dispatched on its `kind` field.
 ///
 /// Serializes transparently as the inner artifact (which already carries `kind`).
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(untagged)]
+#[ts(export, export_to = "../web/src/lib/api/bindings/")]
 pub enum Artifact {
     Transcript(TranscriptArtifact),
 }
@@ -174,8 +191,9 @@ pub struct Claim {
     pub token: ClaimToken,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Eq, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, Eq, PartialEq, TS)]
 #[serde(rename_all = "lowercase")]
+#[ts(export, export_to = "../web/src/lib/api/bindings/")]
 pub enum SessionStatus {
     Launching,
     Launched,
@@ -184,8 +202,9 @@ pub enum SessionStatus {
     Failed,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Eq, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, Eq, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../web/src/lib/api/bindings/")]
 pub struct SessionRecord {
     pub session_id: String,
     pub status: SessionStatus,

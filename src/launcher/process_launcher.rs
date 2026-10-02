@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::io::{Error, ErrorKind};
+use std::io::Error;
 use std::process::Stdio;
 use std::sync::Arc;
 use tokio::io::{AsyncBufReadExt, BufReader};
@@ -81,7 +81,7 @@ impl ProcessLauncher {
             max_concurrent: Arc::new(Semaphore::new(max_concurrent)),
             binary_path,
             mode_arg: Some("room".to_string()),
-            topics: topics,
+            topics,
         })
     }
 
@@ -108,7 +108,7 @@ impl RoomLauncher for ProcessLauncher {
             .clone()
             .acquire_owned()
             .await
-            .map_err(|_| AppError::Io(Error::new(ErrorKind::Other, "semaphore closed")))?;
+            .map_err(|_| AppError::Io(Error::other("semaphore closed")))?;
 
         let session_id = session.session_id.clone();
 

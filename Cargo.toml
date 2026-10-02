@@ -5,7 +5,7 @@ edition = "2024"
 default-run = "syncflow-artifacts"
 
 [dependencies]
-axum = "0.8.9"
+axum = { version = "0.8.9", features = ["macros"] }
 chrono = { version = "0.4.45", features = ["serde"] }
 config = "0.15.25"
 dotenvy = "0.15.7"
@@ -16,6 +16,7 @@ redis-macros = "1.0.1"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 thiserror = "2.0.20"
+ts-rs = { version = "10", features = ["chrono-impl"] }
 tokio = { version = "1.53.1", features = ["full"] }
 syncflow_client = { git = "https://github.com/oele-isis-vanderbilt/SyncFlow.git", branch = "version-fix", package="client" }
 syncflow_shared = { git = "https://github.com/oele-isis-vanderbilt/SyncFlow.git", branch = "version-fix", package="shared" }
