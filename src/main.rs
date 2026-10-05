@@ -60,6 +60,11 @@ async fn main() -> Result<(), AppError> {
             let exit_code = room::run(&app_config.redis).await;
             std::process::exit(exit_code);
         }
+        "stream-worker" => {
+            // Stream worker mode: claims sessions from Redis Stream, processes them
+            let exit_code = room::stream_worker::run(&app_config).await;
+            std::process::exit(exit_code);
+        }
         _ => {
             // Orchestrator mode: full config, signal handling, graceful shutdown
 

@@ -78,15 +78,40 @@ pub struct RedisClient {
 }
 
 impl RedisClient {
+    /// Get a mutable reference to the connection manager.
+    /// Used by stream operations that need direct Redis command access.
+    pub fn connection(&mut self) -> &mut ConnectionManager {
+        &mut self.connection_manager
+    }
+
     pub async fn new_from_config(redis_config: &RedisConfig) -> Result<Self, ClientError> {
+        Self::new_from_config_with_timeout(redis_config, None).await
+    }
+
+    /// Create a new Redis client with a custom response timeout.
+    /// Use this for connections that will perform blocking operations (e.g., XREADGROUP BLOCK).
+    pub async fn new_from_config_with_timeout(
+        redis_config: &RedisConfig,
+        response_timeout: Option<std::time::Duration>,
+    ) -> Result<Self, ClientError> {
         let url = build_redis_url(redis_config);
         println!("Connecting to Redis at: {}", url);
-        let connection = Client::open(url)?;
+        let client = Client::open(url)?;
         tracing::debug!(host = %redis_config.host, port = redis_config.port, tls = redis_config.tls, "connecting to Redis");
 
-        let connection_manager = ConnectionManager::new(connection).await?;
+        // Configure connection manager with custom timeout for blocking operations
+        let connection_manager = if let Some(timeout) = response_timeout {
+            use redis::aio::ConnectionManagerConfig;
+            let config = ConnectionManagerConfig::new().set_response_timeout(Some(timeout));
+            ConnectionManager::new_with_config(client, config).await?
+        } else {
+            ConnectionManager::new(client).await?
+        };
+
         tracing::info!(
-            host = %redis_config.host, port = redis_config.port, tls = redis_config.tls, "connected to Redis"
+            host = %redis_config.host, port = redis_config.port, tls = redis_config.tls,
+            response_timeout = ?response_timeout,
+            "connected to Redis"
         );
         Ok(Self {
             connection_manager,

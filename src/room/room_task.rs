@@ -18,6 +18,7 @@ pub async fn run(redis_config: &RedisConfig) -> i32 {
     let session = NewSyncFlowSession {
         session_id,
         livekit_server_url: std::env::var("LIVEKIT_URL").expect("LIVEKIT_URL required"),
+        livekit_room_name: std::env::var("LIVEKIT_ROOM").expect("LIVEKIT_ROOM required"),
         join_token: std::env::var("LIVEKIT_TOKEN").expect("LIVEKIT_TOKEN required"),
         participant_id: std::env::var("PARTICIPANT_ID").expect("PARTICIPANT_ID required"),
         participant_name: std::env::var("PARTICIPANT_NAME")

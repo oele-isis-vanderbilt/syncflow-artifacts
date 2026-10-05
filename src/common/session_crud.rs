@@ -21,6 +21,25 @@ impl SessionCrud {
         }
     }
 
+    /// Records a session as queued (published to Redis Stream, awaiting worker).
+    /// Used by StreamLauncher when publishing sessions for workers to claim.
+    pub async fn session_queued(&self, record: &SessionRecord) -> Result<(), ClientError> {
+        let key = format!("session:{}", record.session_id);
+        let score = record.started_at as f64;
+
+        let mut client = self.redis_client.lock().await;
+
+        // Add to active sessions (will be updated when worker claims it)
+        client
+            .put_json_with_zset(SESSIONS_ACTIVE_KEY, &key, score, record, None)
+            .await?;
+
+        // Add to all sessions (with TTL for history cleanup)
+        client
+            .add_to_zset(SESSIONS_ALL_KEY, &key, score, None)
+            .await
+    }
+
     /// Records a session as started (launching state).
     /// Adds to both active and all sessions sorted sets.
     pub async fn session_started(&self, record: &SessionRecord) -> Result<(), ClientError> {
@@ -47,6 +66,21 @@ impl SessionCrud {
         client
             .update_json::<SessionRecord>(&key, |record| {
                 record.status = crate::common::SessionStatus::Running;
+            })
+            .await
+    }
+
+    /// Updates session status to a specific value.
+    pub async fn update_status(
+        &self,
+        session_id: &str,
+        status: crate::common::SessionStatus,
+    ) -> Result<bool, ClientError> {
+        let key = format!("session:{}", session_id);
+        let mut client = self.redis_client.lock().await;
+        client
+            .update_json::<SessionRecord>(&key, |record| {
+                record.status = status.clone();
             })
             .await
     }

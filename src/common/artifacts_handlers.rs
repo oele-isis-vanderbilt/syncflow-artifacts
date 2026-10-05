@@ -8,6 +8,7 @@ pub trait ArtifactHandler: Send + Sync + 'static {
     ) -> impl Future<Output = Result<(), ArtifactsCrudError>> + Send;
 }
 
+#[derive(Clone)]
 pub struct RedisArtifactHandler {
     artifacts_crud: ArtifactsCrud,
 }

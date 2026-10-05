@@ -1,14 +1,15 @@
 use std::collections::HashMap;
 use std::process::Stdio;
 use std::sync::Arc;
+use syncflow_shared::device_models::NewSessionMessage;
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::{Mutex, Semaphore, oneshot};
 use tokio_util::sync::CancellationToken;
 
-use crate::common::NewSyncFlowSession;
 use crate::error::AppError;
 use crate::launcher::{LaunchResult, RoomLauncher, SessionOutcome};
+use crate::syncflow::SessionTokenProvider;
 
 /// Send SIGTERM to a process by PID.
 /// Returns Ok(()) if the signal was sent successfully.
@@ -32,6 +33,9 @@ fn send_sigterm(_pid: u32) -> std::io::Result<()> {
 
 /// Launcher that spawns rooms as separate child processes.
 ///
+/// Token generation is handled internally (JIT) - the launcher issues tokens
+/// when sessions are launched, not before.
+///
 /// Use this mode for:
 /// - Development and testing (no ECS required)
 /// - Process isolation between rooms
@@ -39,7 +43,7 @@ fn send_sigterm(_pid: u32) -> std::io::Result<()> {
 ///
 /// Each room runs in its own process, receiving session data via environment variables.
 /// Graceful shutdown sends SIGTERM, followed by SIGKILL after a timeout.
-pub struct ProcessLauncher {
+pub struct ProcessLauncher<T: SessionTokenProvider> {
     /// Track running processes: session_id -> PID
     running: Arc<Mutex<HashMap<String, u32>>>,
     /// Limit concurrent processes
@@ -48,19 +52,26 @@ pub struct ProcessLauncher {
     binary_path: String,
     /// Optional mode argument (e.g., "room" for unified binary)
     mode_arg: Option<String>,
-
+    /// Token provider for issuing session join tokens.
+    token_provider: Arc<T>,
     /// Topics to pass to the room process
     topics: Vec<String>,
 }
 
-impl ProcessLauncher {
+impl<T: SessionTokenProvider> ProcessLauncher<T> {
     /// Create a new ProcessLauncher with an explicit binary path.
-    pub fn new(binary_path: String, max_concurrent: usize, topics: Vec<String>) -> Self {
+    pub fn new(
+        binary_path: String,
+        max_concurrent: usize,
+        topics: Vec<String>,
+        token_provider: Arc<T>,
+    ) -> Self {
         Self {
             running: Arc::new(Mutex::new(HashMap::new())),
             max_concurrent: Arc::new(Semaphore::new(max_concurrent)),
             binary_path,
             mode_arg: None,
+            token_provider,
             topics,
         }
     }
@@ -69,7 +80,11 @@ impl ProcessLauncher {
     ///
     /// This is useful when using a unified binary that handles both orchestrator
     /// and room task modes based on a command-line argument.
-    pub fn from_current_exe(max_concurrent: usize, topics: Vec<String>) -> Result<Self, AppError> {
+    pub fn from_current_exe(
+        max_concurrent: usize,
+        topics: Vec<String>,
+        token_provider: Arc<T>,
+    ) -> Result<Self, AppError> {
         let binary_path = std::env::current_exe()
             .map_err(AppError::Io)?
             .to_string_lossy()
@@ -80,6 +95,7 @@ impl ProcessLauncher {
             max_concurrent: Arc::new(Semaphore::new(max_concurrent)),
             binary_path,
             mode_arg: Some("room".to_string()),
+            token_provider,
             topics,
         })
     }
@@ -90,17 +106,35 @@ impl ProcessLauncher {
     }
 }
 
-impl RoomLauncher for ProcessLauncher {
-    async fn launch(&self, session: NewSyncFlowSession) -> Result<LaunchResult, AppError> {
+impl<T: SessionTokenProvider> RoomLauncher for ProcessLauncher<T> {
+    async fn launch(&self, message: NewSessionMessage) -> Result<LaunchResult, AppError> {
+        let session_id = message.session_id.clone();
+
         // If already running, return a dummy completion channel that never fires
-        if self.is_running(&session.session_id).await {
+        if self.is_running(&session_id).await {
             let (_tx, rx) = oneshot::channel();
             // Note: tx is dropped, so rx will error - caller should check is_running first
             return Ok(LaunchResult {
-                task_id: session.session_id.clone(),
+                task_id: session_id,
                 completion: rx,
             });
         }
+
+        // Issue the join token (JIT token generation)
+        let session = self.token_provider.issue(&message).await.map_err(|e| {
+            tracing::error!(
+                session_id = %session_id,
+                error = %e,
+                "failed to issue token for session"
+            );
+            AppError::SyncFlow(e)
+        })?;
+
+        tracing::debug!(
+            session_id = %session_id,
+            "token issued, spawning process"
+        );
+
         // Acquire semaphore permit to limit concurrency
         let permit = self
             .max_concurrent
@@ -108,8 +142,6 @@ impl RoomLauncher for ProcessLauncher {
             .acquire_owned()
             .await
             .map_err(|_| AppError::Launch("process semaphore closed".to_string()))?;
-
-        let session_id = session.session_id.clone();
 
         // Build the command
         let mut cmd = Command::new(&self.binary_path);
@@ -123,6 +155,7 @@ impl RoomLauncher for ProcessLauncher {
         let mut child = cmd
             .env("SESSION_ID", &session.session_id)
             .env("LIVEKIT_URL", &session.livekit_server_url)
+            .env("LIVEKIT_ROOM", &session.livekit_room_name)
             .env("LIVEKIT_TOKEN", &session.join_token)
             .env("PARTICIPANT_ID", &session.participant_id)
             .env(
@@ -298,16 +331,41 @@ impl RoomLauncher for ProcessLauncher {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::common::NewSyncFlowSession;
+    use crate::syncflow::SyncFlowError;
+
+    struct MockTokenProvider;
+
+    impl SessionTokenProvider for MockTokenProvider {
+        async fn issue(
+            &self,
+            message: &NewSessionMessage,
+        ) -> Result<NewSyncFlowSession, SyncFlowError> {
+            Ok(NewSyncFlowSession {
+                session_id: message.session_id.clone(),
+                livekit_server_url: "wss://test.livekit.cloud".to_string(),
+                livekit_room_name: message.session_name.clone(),
+                join_token: format!("token-for-{}", message.session_name),
+                participant_id: "test-bot".to_string(),
+                participant_name: Some("Test Bot".to_string()),
+            })
+        }
+    }
 
     #[tokio::test]
     async fn test_new_creates_launcher() {
-        let launcher = ProcessLauncher::new("/bin/echo".to_string(), 5, vec![]);
+        let launcher = ProcessLauncher::new(
+            "/bin/echo".to_string(),
+            5,
+            vec![],
+            Arc::new(MockTokenProvider),
+        );
         assert_eq!(launcher.running_count().await, 0);
     }
 
     #[tokio::test]
     async fn test_from_current_exe() {
-        let launcher = ProcessLauncher::from_current_exe(5, vec![]);
+        let launcher = ProcessLauncher::from_current_exe(5, vec![], Arc::new(MockTokenProvider));
         assert!(launcher.is_ok());
         let launcher = launcher.unwrap();
         assert!(launcher.mode_arg.is_some());
@@ -317,17 +375,19 @@ mod tests {
     #[tokio::test]
     async fn test_launch_and_track() {
         // Use /bin/echo which exits immediately after printing
-        let launcher = ProcessLauncher::new("/bin/echo".to_string(), 5, vec![]);
+        let launcher = ProcessLauncher::new(
+            "/bin/echo".to_string(),
+            5,
+            vec![],
+            Arc::new(MockTokenProvider),
+        );
 
-        let session = NewSyncFlowSession {
+        let message = NewSessionMessage {
             session_id: "test-123".to_string(),
-            livekit_server_url: "wss://test.livekit.cloud".to_string(),
-            join_token: "fake-token".to_string(),
-            participant_id: "bot".to_string(),
-            participant_name: None,
+            session_name: "room-123".to_string(),
         };
 
-        let result = launcher.launch(session).await;
+        let result = launcher.launch(message).await;
 
         assert!(result.is_ok());
         assert_eq!(result.unwrap().task_id, "test-123");
@@ -336,7 +396,12 @@ mod tests {
     #[tokio::test]
     async fn test_shutdown_sends_sigterm() {
         // This test verifies shutdown completes without error
-        let launcher = ProcessLauncher::new("/bin/echo".to_string(), 5, vec![]);
+        let launcher = ProcessLauncher::new(
+            "/bin/echo".to_string(),
+            5,
+            vec![],
+            Arc::new(MockTokenProvider),
+        );
         launcher.shutdown().await;
         // Should complete without panic
     }

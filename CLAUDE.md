@@ -14,36 +14,77 @@ Listens to SyncFlow sessions and stores the inference Artifacts they publish (tr
 - **Artifact**: a topical message published by an inference model in the session (transcript, LLM result, vision output). Not a file or build output, published to the LiveKit room's datachannel.
 - **Topic subscription**: the set of Artifact topics a Room Task records.
 - **Launch mode**: how the orchestrator runs a Room Task:
-  `InProcess` (tokio task), `ChildProcess` (spawns this binary as
-  `room-task`), or `ECS` (runs it as an ECS task **Status: planned / in progress**).
+  - `Dispatcher` (default): in-process tokio tasks, high throughput
+  - `Process`: spawns this binary as subprocess (`room` mode)
+  - `Stream`: publishes to Redis Stream for workers to claim
+  - `ECS`: runs as ECS Fargate task (**planned**)
 - API payload types are defined in Rust and exported to `web/src/lib/api/types.ts`; never hand-write them on the frontend.
 
 ## Binary
-One binary, three roles selected by subcommand:
+One binary, four roles selected by subcommand:
 - `<bin> server`: query API
 - `<bin> orchestrator`: RabbitMQ consumer + Room Task launcher
-- `<bin> room-task`: a single room listener (used by ChildProcess and ECS)
+- `<bin> room`: a single room listener (used by Process mode)
+- `<bin> stream-worker`: long-lived worker that claims from Redis Stream
 
 ## Layout
-- `src/main.rs` – CLI entry; subcommands `server`, `orchestrator`, `room`
+- `src/main.rs` – CLI entry; subcommands `server`, `orchestrator`, `room`, `stream-worker`
 - `src/orchestrator` - The main orchestrator, sets up necessary resources/connections and waits to execute room tasks until cancelled
 - `src/errors.rs` - Main application errors, consolidated via thiserror.
 - `tests/` - The test fixtures.
 - `src/dispatcher.rs` - In process queue based dispatcher (Used by DispatcherLauncher) for in process room launches
 - `src/common` - Data models, CRUD utilities for sessions and artifacts, logging, in process queue for session messages
 - `src/syncflow/` – SyncFlow Session Listener(RabbitMQ consumer) and API Client Utilities
-- `src/launcher/` – InProcess / ChildProcess / ECS, behind the `Launcher` trait
+- `src/launcher/` – Dispatcher / Process / Stream / ECS, behind the `RoomLauncher` trait
 - `src/livekit/` – LiveKit client; topic subscriptions → Artifacts
-- `src/redis/` – Redis; owns redis connection
+- `src/redis/` – Redis client, streams (session distribution), CRUD operations
+- `src/room/` – Room task runners (`room_task.rs` for subprocess, `stream_worker.rs` for stream mode)
 - `src/api` - Axum Query API for artifacts and sessions
-- `web/` – - `web/` – SvelteKit SPA over the query API; built to `web/build/` and served by `src/api`. Frontend rules load from `.claude/rules/frontend.md`.
+- `web/` – SvelteKit SPA over the query API; built to `web/build/` and served by `src/api`. Frontend rules load from `.claude/rules/frontend.md`.
 - `docker/` – local Redis
 - Config: edit `config.toml.example`; `config.toml` is local and untracked
+
+## Stream Mode Architecture
+When `launch_mode = "stream"`, sessions are distributed via Redis Streams:
+
+```
+Orchestrator                    Redis Stream                Stream Workers
+    │                               │                            │
+    │ ──XADD session──────────────► │                            │
+    │   (status: Queued)            │                            │
+    │                               │ ◄──XREADGROUP BLOCK─────── │
+    │                               │ ───session────────────────►│
+    │                               │                            │ (status: Launching)
+    │                               │                            │ issue token
+    │                               │                            │ (status: Running)
+    │                               │                            │ process room
+    │                               │                            │ (status: Stopped)
+    │                               │ ◄──XACK───────────────────  │
+```
+
+**Session Status Flow:**
+- `Queued`: Published to stream, waiting for worker
+- `Launching`: Worker claimed, issuing token
+- `Running`: Processing artifacts
+- `Stopped/Failed`: Session complete
+
+**Stream Worker Environment Variables:**
+- `SYNCFLOW_SERVER_URL`: SyncFlow API URL (required)
+- `SYNCFLOW_PROJECT_ID`: Project ID (required)
+- `SYNCFLOW_API_KEY`: API key (required)
+- `SYNCFLOW_API_SECRET`: API secret (required)
+- `SYNCFLOW_PARTICIPANT_IDENTITY`: LiveKit identity (required)
+- `SYNCFLOW_PARTICIPANT_NAME`: Display name (optional, defaults to identity)
+- `ROOM_TOPICS`: Comma-separated artifact topics (optional, uses config)
 
 ## Commands
 - Start local deps: `docker compose -f docker/docker-compose.redis-dev.yaml up -d` (Redis)
 - Build: `cargo build`
-- Run: `cargo run -- server` | `cargo run -- orchestrator` | `cargo run -- room-task <args?>`
+- Run modes:
+  - `cargo run -- server`: Start query API server
+  - `cargo run -- orchestrator`: Start session listener (uses `launch_mode` from config)
+  - `cargo run -- room`: Single room task (reads session from env vars)
+  - `cargo run -- stream-worker`: Long-lived worker for stream mode
 - Test: `cargo test` (integration tests need Redis running)
 - Lint/format: `cargo fmt` and `cargo clippy --all-targets -- -D warnings`
 - Before finishing a task: run fmt, clippy and tests
@@ -54,4 +95,5 @@ One binary, three roles selected by subcommand:
 ## Rules
 - Errors: add variants to `src/errors.rs`; no `unwrap()`/`expect()` outside tests.
 - New Artifact topics are provided from config.toml
-- Launch modes: implement the `Launcher` trait; don't special-case modes elsewhere.
+- Launch modes: implement the `RoomLauncher` trait; don't special-case modes elsewhere.
+- **Config changes**: When adding new fields to `AppConfig` or its nested structs in `src/common/config.rs`, always update `config.toml.example` with the new option, its default value, and a comment explaining its purpose.

@@ -175,6 +175,7 @@ pub struct TranscriptArtifactRequest {
 pub struct NewSyncFlowSession {
     pub session_id: String,
     pub livekit_server_url: String,
+    pub livekit_room_name: String,
     pub join_token: String,
     pub participant_id: String,
     pub participant_name: Option<String>,
@@ -195,10 +196,17 @@ pub struct Claim {
 #[serde(rename_all = "lowercase")]
 #[ts(export, export_to = "../web/src/lib/api/bindings/")]
 pub enum SessionStatus {
+    /// Session published to Redis Stream, waiting for worker to claim.
+    Queued,
+    /// Worker claimed session, connecting to LiveKit.
     Launching,
+    /// Connected to LiveKit room.
     Launched,
+    /// Actively processing artifacts.
     Running,
+    /// Session ended normally.
     Stopped,
+    /// Session ended with error.
     Failed,
 }
 

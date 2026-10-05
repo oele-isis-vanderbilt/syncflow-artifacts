@@ -91,6 +91,42 @@ impl Default for RedisConfig {
     }
 }
 
+/// Configuration for Redis Streams session distribution.
+#[derive(Debug, Clone, Deserialize)]
+pub struct StreamConfig {
+    /// Redis stream key for sessions.
+    #[serde(default = "default_stream_key")]
+    pub stream_key: String,
+    /// Consumer group name.
+    #[serde(default = "default_consumer_group")]
+    pub consumer_group: String,
+    /// Block timeout when claiming sessions (ms).
+    #[serde(default = "default_block_timeout")]
+    pub block_timeout_ms: u64,
+}
+
+fn default_stream_key() -> String {
+    "sessions:stream".to_string()
+}
+
+fn default_consumer_group() -> String {
+    "stream-workers".to_string()
+}
+
+fn default_block_timeout() -> u64 {
+    30_000
+}
+
+impl Default for StreamConfig {
+    fn default() -> Self {
+        Self {
+            stream_key: default_stream_key(),
+            consumer_group: default_consumer_group(),
+            block_timeout_ms: default_block_timeout(),
+        }
+    }
+}
+
 pub fn default_active_sessions_polling_interval() -> NonZeroU32 {
     NonZeroU32::new(60).unwrap()
 }
@@ -117,6 +153,9 @@ pub enum LaunchMode {
     /// Launch rooms as ECS Fargate tasks.
     /// Best for production with isolated, scalable room tasks.
     Ecs,
+    /// Publish sessions to Redis Stream for workers to claim.
+    /// Best for scaling workers independently (ECS, Kubernetes).
+    Stream,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -185,6 +224,9 @@ pub struct AppConfig {
     pub logging: LoggingConfig,
     #[serde(default)]
     pub orchestrator: OrchestratorConfig,
+    /// Redis Streams configuration for stream-based launching.
+    #[serde(default)]
+    pub stream: StreamConfig,
 }
 
 fn default_queue_capacity() -> NonZeroUsize {
