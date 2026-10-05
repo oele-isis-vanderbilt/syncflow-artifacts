@@ -23,3 +23,6 @@
 ## Style
 - Prefer small modules; keep main.rs and subcommand entry points thin.
 - Public items get a one-line doc comment.
+
+## Documentation
+- Any changes to the architecture should update the architecture diagram in `docs/architecture.excalidraw` and the architecture section of `README.md`.

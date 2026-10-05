@@ -1,23 +1,20 @@
 use crate::{
-    common::{
-        AppConfig, ArtifactsCrud, LaunchMode, NewSyncFlowSession, RedisArtifactHandler, SessionCrud,
-    },
+    common::{AppConfig, ArtifactsCrud, LaunchMode, RedisArtifactHandler, SessionCrud},
     error::AppError,
-    launcher::{DispatcherLauncher, ProcessLauncher, RoomLauncher, TrackedLauncher},
-    redis::RedisClient,
-    syncflow::{
-        SessionTokenProvider, SyncFlowSessionListener, SyncFlowTokenProvider, register_device,
+    launcher::{
+        DispatcherLauncher, ProcessLauncher, RoomLauncher, StreamLauncher, TrackedLauncher,
     },
+    redis::RedisClient,
+    syncflow::{SyncFlowSessionListener, SyncFlowTokenProvider, register_device},
 };
 use rand::RngExt;
 use std::sync::Arc;
 use std::time::Duration;
 use syncflow_client::ProjectClient;
-use tokio_util::sync::CancellationToken;
-use tokio_util::task::TaskTracker;
-
 use syncflow_shared::device_models::NewSessionMessage;
 use syncflow_shared::project_models::ProjectSessionResponse;
+use tokio_util::sync::CancellationToken;
+use tokio_util::task::TaskTracker;
 
 /// Polls the SyncFlow project API for active sessions and launches them.
 ///
@@ -25,12 +22,13 @@ use syncflow_shared::project_models::ProjectSessionResponse;
 /// per failure, capped at `max_backoff`, and resets on the next successful fetch.
 /// A random jitter in `[0, max_jitter]` is added to every delay so multiple
 /// orchestrators don't poll in lockstep.
+///
+/// The launcher handles token generation internally (JIT token generation).
 pub async fn launch_active_sessions<L: RoomLauncher>(
     client: &ProjectClient,
     launcher: Arc<L>,
     polling_interval: Duration,
     cancel_token: CancellationToken,
-    tokens_issuer: Arc<impl SessionTokenProvider>,
     max_backoff: Duration,
     max_jitter: Duration,
 ) -> Result<(), AppError> {
@@ -79,35 +77,19 @@ pub async fn launch_active_sessions<L: RoomLauncher>(
                                 continue;
                             }
 
-                            let token = tokens_issuer.issue(&NewSessionMessage {
+                            // Create message for the launcher (which handles token generation)
+                            let message = NewSessionMessage {
                                 session_id: session.id.clone(),
                                 session_name: session.name.clone(),
-                            }).await;
+                            };
 
-                            match token {
-                                Ok(token) => {
-                                    let new_syncflow_session = NewSyncFlowSession {
-                                        session_id: session.id.clone(),
-                                        livekit_server_url: token.livekit_server_url,
-                                        join_token: token.join_token,
-                                        participant_id: token.participant_id,
-                                        participant_name: token.participant_name,
-                                    };
-                                    tracing::info!(session_id = %session.id, "Issued token for active session");
-
-                                    match launcher.launch(new_syncflow_session).await {
-                                        Ok(_) => {
-                                            launched_sessions_lock.insert(session.id.clone());
-                                            tracing::info!(session_id = %session.id, "Launched active session");
-                                        }
-                                        Err(e) => {
-                                            tracing::error!(error = %e, session_id = %session.id, "Failed to launch active session");
-                                        }
-                                    }
+                            match launcher.launch(message).await {
+                                Ok(_) => {
+                                    launched_sessions_lock.insert(session.id.clone());
+                                    tracing::info!(session_id = %session.id, "Launched active session");
                                 }
                                 Err(e) => {
-                                    tracing::error!(error = %e, session_id = %session.id, "Failed to issue token for active session");
-                                    continue;
+                                    tracing::error!(error = %e, session_id = %session.id, "Failed to launch active session");
                                 }
                             }
                         }
@@ -179,6 +161,7 @@ impl Orchestrator {
             "registered device"
         );
 
+        // Token provider is passed to launchers that need it (JIT token generation)
         let tokens = Arc::new(SyncFlowTokenProvider::new(
             &client,
             syncflow_config.participant_identity.clone(),
@@ -194,6 +177,7 @@ impl Orchestrator {
             LaunchMode::Dispatcher => "dispatcher",
             LaunchMode::Process => "process",
             LaunchMode::Ecs => "ecs",
+            LaunchMode::Stream => "stream",
         };
 
         match orchestrator_config.launch_mode {
@@ -203,11 +187,13 @@ impl Orchestrator {
                     "using in-process dispatcher launcher"
                 );
                 let handler = RedisArtifactHandler::new(artifacts_crud);
+                // Pass token provider to launcher (JIT token generation)
                 let inner = DispatcherLauncher::new(
                     self.config.queue_capacity.get(),
                     self.config.max_concurrent_rooms.get(),
                     syncflow_config.topics.clone(),
                     handler,
+                    tokens,
                 );
                 let launcher = Arc::new(TrackedLauncher::new(inner, session_crud, launch_mode_str));
                 self.start_with_launcher(
@@ -215,16 +201,17 @@ impl Orchestrator {
                     syncflow_config,
                     orchestrator_config,
                     registration.notifications,
-                    tokens,
                     client,
                 )
                 .await
             }
             LaunchMode::Process => {
                 tracing::info!(launch_mode = "process", "using subprocess launcher");
+                // Pass token provider to launcher (JIT token generation)
                 let inner = ProcessLauncher::from_current_exe(
                     self.config.max_concurrent_rooms.get(),
                     syncflow_config.topics.clone(),
+                    tokens,
                 )?;
                 let launcher = Arc::new(TrackedLauncher::new(inner, session_crud, launch_mode_str));
                 self.start_with_launcher(
@@ -232,7 +219,6 @@ impl Orchestrator {
                     syncflow_config,
                     orchestrator_config,
                     registration.notifications,
-                    tokens,
                     client,
                 )
                 .await
@@ -240,17 +226,43 @@ impl Orchestrator {
             LaunchMode::Ecs => {
                 unimplemented!("ECS launch mode not yet implemented");
             }
+            LaunchMode::Stream => {
+                tracing::info!(
+                    launch_mode = "stream",
+                    stream_key = %self.config.stream.stream_key,
+                    "using Redis Stream launcher"
+                );
+                // StreamLauncher doesn't need token provider - workers issue tokens
+                let stream_redis = RedisClient::new_from_config(&self.config.redis).await?;
+                let launcher = Arc::new(StreamLauncher::new(
+                    stream_redis,
+                    &self.config.stream,
+                    session_crud,
+                ));
+                // Ensure consumer group exists
+                launcher.ensure_group().await?;
+                self.start_with_launcher(
+                    launcher,
+                    syncflow_config,
+                    orchestrator_config,
+                    registration.notifications,
+                    client,
+                )
+                .await
+            }
         }
     }
 
     /// Generic helper to start the orchestrator with any launcher implementation.
+    ///
+    /// The launcher handles token generation internally (JIT), so no token provider
+    /// is passed here.
     async fn start_with_launcher<L: RoomLauncher>(
         &self,
         launcher: Arc<L>,
         syncflow_config: &crate::common::SyncFlowConfig,
         orchestrator_config: &crate::common::OrchestratorConfig,
         notifications: crate::syncflow::SessionNotificationBinding,
-        tokens: Arc<SyncFlowTokenProvider>,
         client: ProjectClient,
     ) -> Result<(), AppError> {
         // Run the launcher's background loop
@@ -261,12 +273,9 @@ impl Orchestrator {
         });
 
         // Create the session listener with the launcher
-        let listener = SyncFlowSessionListener::new(
-            syncflow_config,
-            notifications,
-            launcher.clone(),
-            tokens.clone(),
-        );
+        // Note: Token generation is handled by the launcher, not the listener
+        let listener =
+            SyncFlowSessionListener::new(syncflow_config, notifications, launcher.clone());
 
         // Optionally poll for active sessions
         if orchestrator_config.enqueue_active_sessions {
@@ -277,7 +286,6 @@ impl Orchestrator {
             let active_sessions_cancel = self.cancel.clone();
             let active_sessions_launcher = launcher.clone();
             let active_sessions_client = client.clone();
-            let active_sessions_tokens = tokens.clone();
             let polling_interval = Duration::from_secs(
                 orchestrator_config
                     .active_sessions_polling_interval
@@ -302,7 +310,6 @@ impl Orchestrator {
                     active_sessions_launcher,
                     polling_interval,
                     active_sessions_cancel,
-                    active_sessions_tokens,
                     max_backoff,
                     max_jitter,
                 )

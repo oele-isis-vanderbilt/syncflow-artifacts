@@ -8,7 +8,8 @@
 
 	let { status }: Props = $props();
 
-	const colorMap: Record<SessionStatus, 'yellow' | 'green' | 'red' | 'primary'> = {
+	const colorMap: Record<SessionStatus, 'yellow' | 'green' | 'red' | 'primary' | 'purple'> = {
+		queued: 'purple',
 		launching: 'yellow',
 		launched: 'yellow',
 		running: 'green',

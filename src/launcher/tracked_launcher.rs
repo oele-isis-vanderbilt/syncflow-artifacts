@@ -1,8 +1,9 @@
 use std::sync::Arc;
+use syncflow_shared::device_models::NewSessionMessage;
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
 
-use crate::common::{NewSyncFlowSession, SessionCrud, SessionRecord, SessionStatus};
+use crate::common::{SessionCrud, SessionRecord, SessionStatus};
 use crate::error::AppError;
 use crate::launcher::{LaunchResult, RoomLauncher, SessionOutcome};
 
@@ -12,6 +13,10 @@ use crate::launcher::{LaunchResult, RoomLauncher, SessionOutcome};
 /// - Records session as "launching" before launch
 /// - Updates to "running" after successful launch
 /// - Updates to "stopped"/"failed" when session completes
+///
+/// Note: When wrapped, the inner launcher handles token generation.
+/// The initial session record uses placeholder values for livekit_server_url
+/// and participant_id since tokens are issued after recording "launching" status.
 pub struct TrackedLauncher<L> {
     inner: Arc<L>,
     session_crud: SessionCrud,
@@ -27,14 +32,17 @@ impl<L: RoomLauncher> TrackedLauncher<L> {
         }
     }
 
-    /// Creates a SessionRecord from the session info.
-    fn create_record(&self, session: &NewSyncFlowSession) -> SessionRecord {
+    /// Creates a SessionRecord from the session message.
+    ///
+    /// Note: livekit_server_url and participant_id are empty because
+    /// the inner launcher issues tokens (JIT token generation).
+    fn create_record(&self, message: &NewSessionMessage) -> SessionRecord {
         SessionRecord {
-            session_id: session.session_id.clone(),
+            session_id: message.session_id.clone(),
             status: SessionStatus::Launching,
-            livekit_server_url: session.livekit_server_url.clone(),
-            participant_id: session.participant_id.clone(),
-            participant_name: session.participant_name.clone(),
+            livekit_server_url: String::new(), // Filled when token is issued
+            participant_id: String::new(),     // Filled when token is issued
+            participant_name: None,
             launch_mode: self.launch_mode.clone(),
             started_at: chrono::Utc::now().timestamp_millis(),
             ended_at: None,
@@ -43,9 +51,9 @@ impl<L: RoomLauncher> TrackedLauncher<L> {
 }
 
 impl<L: RoomLauncher> RoomLauncher for TrackedLauncher<L> {
-    async fn launch(&self, session: NewSyncFlowSession) -> Result<LaunchResult, AppError> {
-        let session_id = session.session_id.clone();
-        let record = self.create_record(&session);
+    async fn launch(&self, message: NewSessionMessage) -> Result<LaunchResult, AppError> {
+        let session_id = message.session_id.clone();
+        let record = self.create_record(&message);
 
         // 1. Record session as launching
         if let Err(e) = self.session_crud.session_started(&record).await {
@@ -53,8 +61,8 @@ impl<L: RoomLauncher> RoomLauncher for TrackedLauncher<L> {
             // Continue anyway - Redis failure shouldn't block launching
         }
 
-        // 2. Launch via inner launcher
-        let result = self.inner.launch(session).await?;
+        // 2. Launch via inner launcher (which handles token generation)
+        let result = self.inner.launch(message).await?;
 
         // 3. Update to running
         if let Err(e) = self.session_crud.session_running(&session_id).await {

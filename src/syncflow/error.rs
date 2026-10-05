@@ -12,4 +12,7 @@ pub enum SyncFlowError {
 
     #[error("Token response for session {0} has no LiveKit server URL")]
     MissingServerUrl(String),
+
+    #[error("Missing required environment variable: {0}")]
+    MissingEnvVar(&'static str),
 }

@@ -12,7 +12,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::common::SyncFlowConfig;
 use crate::launcher::RoomLauncher;
-use crate::syncflow::{SessionNotificationBinding, SessionTokenProvider};
+use crate::syncflow::SessionNotificationBinding;
 
 #[derive(Debug, Error)]
 pub enum SyncFlowSessionListenerError {
@@ -86,34 +86,35 @@ impl From<&SyncFlowConfig> for RabbitMqParams {
     }
 }
 
-/// Consumes new-session notifications from RabbitMQ, turns each into a joinable
-/// session via the token provider and launches it using the provided launcher.
+/// Consumes new-session notifications from RabbitMQ and launches them using the
+/// provided launcher.
+///
+/// Token generation is handled by the launcher (JIT token generation), not by the
+/// listener. This allows different launchers to handle tokens differently:
+/// - DispatcherLauncher/ProcessLauncher: Issue token, then launch
+/// - StreamLauncher: Publish to stream without token (workers issue tokens)
 ///
 /// Device registration happens before this is constructed; the listener only needs
 /// the resulting notification binding.
-pub struct SyncFlowSessionListener<L, T> {
+pub struct SyncFlowSessionListener<L> {
     rabbitmq: RabbitMqParams,
     binding: SessionNotificationBinding,
     launcher: Arc<L>,
-    tokens: Arc<T>,
 }
 
-impl<L, T> SyncFlowSessionListener<L, T>
+impl<L> SyncFlowSessionListener<L>
 where
     L: RoomLauncher,
-    T: SessionTokenProvider,
 {
     pub fn new(
         config: &SyncFlowConfig,
         binding: SessionNotificationBinding,
         launcher: Arc<L>,
-        tokens: Arc<T>,
     ) -> Self {
         Self {
             rabbitmq: config.into(),
             binding,
             launcher,
-            tokens,
         }
     }
 
@@ -255,22 +256,10 @@ where
 
         tracing::info!(session_id = %message.session_id, "received new session");
 
-        let session = match self.tokens.issue(&message).await {
-            Ok(session) => session,
-            Err(e) => {
-                tracing::error!(
-                    session_id = %message.session_id,
-                    error = %e,
-                    "failed to issue session token, skipping session"
-                );
-                return;
-            }
-        };
-
         // Launch the session using the configured launcher
-        if let Err(e) = self.launcher.launch(session).await {
+        // The launcher handles token generation internally (JIT)
+        if let Err(e) = self.launcher.launch(message).await {
             tracing::error!(
-                session_id = %message.session_id,
                 error = %e,
                 "failed to launch session"
             );
@@ -281,33 +270,9 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::common::NewSyncFlowSession;
     use crate::error::AppError;
     use crate::launcher::LaunchResult;
-    use crate::syncflow::SyncFlowError;
     use std::sync::atomic::{AtomicUsize, Ordering};
-
-    struct FakeTokens {
-        fail: bool,
-    }
-
-    impl SessionTokenProvider for FakeTokens {
-        async fn issue(
-            &self,
-            message: &NewSessionMessage,
-        ) -> Result<NewSyncFlowSession, SyncFlowError> {
-            if self.fail {
-                return Err(SyncFlowError::MissingServerUrl(message.session_id.clone()));
-            }
-            Ok(NewSyncFlowSession {
-                session_id: message.session_id.clone(),
-                livekit_server_url: "wss://livekit.invalid".to_string(),
-                join_token: format!("token-for-{}", message.session_name),
-                participant_id: "listener".to_string(),
-                participant_name: None,
-            })
-        }
-    }
 
     struct MockLauncher {
         launch_count: AtomicUsize,
@@ -328,14 +293,14 @@ mod tests {
     }
 
     impl RoomLauncher for MockLauncher {
-        async fn launch(&self, session: NewSyncFlowSession) -> Result<LaunchResult, AppError> {
+        async fn launch(&self, message: NewSessionMessage) -> Result<LaunchResult, AppError> {
             self.launch_count.fetch_add(1, Ordering::SeqCst);
             if self.fail {
                 return Err(AppError::Launch("mock launch failure".to_string()));
             }
             let (_tx, rx) = tokio::sync::oneshot::channel();
             Ok(LaunchResult {
-                task_id: session.session_id,
+                task_id: message.session_id,
                 completion: rx,
             })
         }
@@ -351,10 +316,7 @@ mod tests {
         }
     }
 
-    fn listener(
-        token_fail: bool,
-        launch_fail: bool,
-    ) -> SyncFlowSessionListener<MockLauncher, FakeTokens> {
+    fn listener(launch_fail: bool) -> SyncFlowSessionListener<MockLauncher> {
         SyncFlowSessionListener {
             rabbitmq: RabbitMqParams {
                 host: String::new(),
@@ -368,13 +330,12 @@ mod tests {
                 binding_key: "key".to_string(),
             },
             launcher: Arc::new(MockLauncher::new(launch_fail)),
-            tokens: Arc::new(FakeTokens { fail: token_fail }),
         }
     }
 
     #[tokio::test]
-    async fn issued_session_is_launched() {
-        let listener = listener(false, false);
+    async fn session_message_is_launched() {
+        let listener = listener(false);
         listener
             .handle_message(br#"{"sessionId": "s1", "sessionName": "room-1"}"#)
             .await;
@@ -383,18 +344,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn token_failure_skips_session() {
-        let listener = listener(true, false);
-        listener
-            .handle_message(br#"{"sessionId": "s1", "sessionName": "room-1"}"#)
-            .await;
-
-        assert_eq!(listener.launcher.launch_count(), 0);
-    }
-
-    #[tokio::test]
     async fn malformed_message_is_skipped() {
-        let listener = listener(false, false);
+        let listener = listener(false);
         listener.handle_message(b"not json").await;
 
         assert_eq!(listener.launcher.launch_count(), 0);
@@ -402,7 +353,7 @@ mod tests {
 
     #[tokio::test]
     async fn launch_failure_is_logged_but_continues() {
-        let listener = listener(false, true);
+        let listener = listener(true);
         listener
             .handle_message(br#"{"sessionId": "s1", "sessionName": "room-1"}"#)
             .await;

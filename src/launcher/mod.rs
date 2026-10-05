@@ -1,14 +1,16 @@
 mod dispatcher_launcher;
 mod process_launcher;
+mod stream_launcher;
 mod tracked_launcher;
 
 pub use dispatcher_launcher::DispatcherLauncher;
 pub use process_launcher::ProcessLauncher;
+pub use stream_launcher::StreamLauncher;
 pub use tracked_launcher::TrackedLauncher;
 
-use crate::common::NewSyncFlowSession;
 use crate::error::AppError;
 use std::future::Future;
+use syncflow_shared::device_models::NewSessionMessage;
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
 
@@ -37,14 +39,24 @@ pub struct LaunchResult {
 /// Implementations determine WHERE the room runs:
 /// - `DispatcherLauncher`: in-process tokio tasks (current behavior)
 /// - `ProcessLauncher`: local subprocess (dev/test)
+/// - `StreamLauncher`: publish to Redis Stream for workers
 /// - `EcsLauncher`: ECS Fargate tasks (production)
+///
+/// Each launcher is responsible for:
+/// - Issuing join tokens (if needed) - JIT token generation
+/// - Recording session state in Redis
+/// - Launching or delegating the actual room processing
 pub trait RoomLauncher: Send + Sync + 'static {
-    /// Launch a room task for the given session.
+    /// Launch a room task for the given session message.
+    ///
+    /// The launcher handles token generation internally:
+    /// - `DispatcherLauncher`/`ProcessLauncher`: Issue token, then launch
+    /// - `StreamLauncher`: Publish to stream without token (workers issue tokens)
     ///
     /// Returns immediately after the task is launched (does not wait for completion).
     fn launch(
         &self,
-        session: NewSyncFlowSession,
+        message: NewSessionMessage,
     ) -> impl Future<Output = Result<LaunchResult, AppError>> + Send;
 
     /// Check if a task is still running.

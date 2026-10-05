@@ -27,8 +27,15 @@ level = "info"
 format = "json"
 
 [orchestrator]
+# Optional, default "dispatcher". How room tasks are launched:
+#   - dispatcher: in-process tokio tasks (high throughput, shared memory)
+#   - process: spawns subprocess per room (isolation, dev/test)
+#   - stream: publishes to Redis Stream for workers to claim (scalable, ECS/K8s)
+#   - ecs: ECS Fargate tasks (planned)
+launch_mode = "dispatcher"
 # Optional, default false. Periodically poll SyncFlow for the project's active sessions
-# and enqueue them, in addition to RabbitMQ notifications.
+# and enqueue them, in addition to RabbitMQ notifications. Safe with all launch modes;
+# duplicates are filtered by session status.
 enqueue_active_sessions = false
 # Optional, default 60, must be > 0. Seconds between active-session polls.
 active_sessions_polling_interval = 60
@@ -36,6 +43,15 @@ active_sessions_polling_interval = 60
 active_sessions_polling_backoff = 60
 # Optional, default 10, must be > 0.
 active_sessions_polling_jitter = 10
+
+[stream]
+# Configuration for launch_mode = "stream". Ignored for other modes.
+# Optional, default "sessions:stream". Redis Stream key for session distribution.
+stream_key = "sessions:stream"
+# Optional, default "stream-workers". Consumer group name for workers.
+consumer_group = "stream-workers"
+# Optional, default 30000. Block timeout in ms when workers claim sessions.
+block_timeout_ms = 30000
 
 [redis]
 # Required. Redis host name.

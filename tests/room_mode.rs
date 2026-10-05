@@ -20,6 +20,7 @@ fn room_mode_does_not_panic_on_logging_init() {
         .current_dir(&dir)
         .env("SESSION_ID", "test-session")
         .env("LIVEKIT_URL", "wss://example.invalid")
+        .env("LIVEKIT_ROOM", "test-room")
         .env("LIVEKIT_TOKEN", "fake-token")
         .env("PARTICIPANT_ID", "bot")
         .env("APP__REDIS__HOST", "127.0.0.1")
