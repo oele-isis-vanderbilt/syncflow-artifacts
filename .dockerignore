@@ -1,0 +1,27 @@
+# Build artifacts
+target/
+web/build/
+web/.svelte-kit/
+web/node_modules/
+
+# Config (user-provided at runtime)
+config.toml
+
+# Development files
+.git/
+.github/
+.vscode/
+.idea/
+*.md
+!README.md
+
+# Docker files (don't copy into context)
+docker/docker-compose*.yaml
+
+# Graphify output
+graphify-out/
+
+# Misc
+*.log
+.DS_Store
+.env*
