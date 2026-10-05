@@ -13,7 +13,10 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			// SPA build into web/build/; index.html is the fallback for client-side routes.
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: 'index.html', precompress: true }),
+			paths: {
+				base: '/web'
+			}
 		})
 	],
 	server: {
@@ -21,8 +24,7 @@ export default defineConfig({
 		proxy: {
 			'/api': {
 				target: process.env.API_PROXY_TARGET ?? 'http://localhost:3000',
-				changeOrigin: true,
-				rewrite: (path) => path.replace(/^\/api/, '')
+				changeOrigin: true
 			}
 		}
 	},

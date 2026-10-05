@@ -10,12 +10,19 @@
 	import type { SessionRecord } from '#lib/api/types';
 	import StatusBadge from '#lib/components/ui/StatusBadge.svelte';
 	import { formatTimestamp, isActiveSession } from './session-utils';
+	import { resolve } from '$app/paths';
 
 	interface Props {
 		sessions: SessionRecord[];
 	}
 
 	let { sessions }: Props = $props();
+
+	function getSessionLink(sessionId: string): string {
+		let resolved = resolve(`/${sessionId}`);
+		console.log(`Resolved session link for ${sessionId}: ${resolved}`);
+		return resolved;
+	}
 </script>
 
 <Table striped>
@@ -32,7 +39,7 @@
 				<TableBodyCell>
 					{#if isActiveSession(session.status)}
 						<a
-							href="/{session.sessionId}"
+							href={getSessionLink(session.sessionId)}
 							class="text-primary-600 hover:underline dark:text-primary-400"
 						>
 							{session.sessionId}

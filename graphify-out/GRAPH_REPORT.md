@@ -1,16 +1,16 @@
 # Graph Report - syncflow-artifacts  (2026-10-05)
 
 ## Corpus Check
-- 95 files · ~26,770 words
+- 105 files · ~35,111 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 795 nodes · 1305 edges · 56 communities (48 shown, 8 thin omitted)
+- 858 nodes · 1358 edges · 66 communities (55 shown, 11 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `516502e5`
+- Built from commit: `43ab1fe6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -58,6 +58,16 @@
 - [[_COMMUNITY_Community 40|Community 40]]
 - [[_COMMUNITY_Community 42|Community 42]]
 - [[_COMMUNITY_Community 43|Community 43]]
+- [[_COMMUNITY_Community 56|Community 56]]
+- [[_COMMUNITY_Community 57|Community 57]]
+- [[_COMMUNITY_Community 58|Community 58]]
+- [[_COMMUNITY_Community 59|Community 59]]
+- [[_COMMUNITY_Community 60|Community 60]]
+- [[_COMMUNITY_Community 61|Community 61]]
+- [[_COMMUNITY_Community 62|Community 62]]
+- [[_COMMUNITY_Community 63|Community 63]]
+- [[_COMMUNITY_Community 64|Community 64]]
+- [[_COMMUNITY_Community 65|Community 65]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `TranscriptArtifact` - 17 edges
@@ -102,7 +112,7 @@
 - 1-file cycle: `src/syncflow/client.rs -> src/syncflow/client.rs`
 - 1-file cycle: `src/syncflow/session_listener.rs -> src/syncflow/session_listener.rs`
 
-## Communities (56 total, 8 thin omitted)
+## Communities (66 total, 11 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
@@ -154,7 +164,7 @@ Nodes (25): get_session_details_syncflow(), list_sessions(), Path, SessionDetail
 
 ### Community 12 - "Community 12"
 Cohesion: 0.13
-Nodes (18): ./ArtifactCard.svelte, #lib/features/artifacts/ArtifactList.svelte, #lib/features/artifacts/ArtifactQueryForm.svelte, #lib/api/client, #lib/api/types, #lib/assets/favicon.svg, ./artifact-utils, ./session-utils (+10 more)
+Nodes (19): ./ArtifactCard.svelte, #lib/features/artifacts/ArtifactList.svelte, #lib/features/artifacts/ArtifactQueryForm.svelte, #lib/api/client, #lib/api/types, #lib/assets/favicon.svg, ./artifact-utils, ./session-utils (+11 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.15
@@ -217,8 +227,8 @@ Cohesion: 0.20
 Nodes (9): Acknowledgments, API, Configuration, Development, Features, License, Project Layout, Quick Start (+1 more)
 
 ### Community 28 - "Community 28"
-Cohesion: 0.22
-Nodes (8): Binary, Commands, How it works, Layout, Rules, Stream Mode Architecture, Syncflow Artifacts, Terms
+Cohesion: 0.20
+Nodes (9): Binary, Commands, graphify, How it works, Layout, Rules, Stream Mode Architecture, Syncflow Artifacts (+1 more)
 
 ### Community 29 - "Community 29"
 Cohesion: 0.22
@@ -244,22 +254,50 @@ Nodes (4): permissions, allow, ask, deny
 Cohesion: 0.50
 Nodes (4): generate_worker_id(), run(), AppConfig, String
 
+### Community 35 - "Community 35"
+Cohesion: 0.50
+Nodes (3): hooks, PostToolUse, PreToolUse
+
+### Community 56 - "Community 56"
+Cohesion: 0.08
+Nodes (23): For /graphify add and --watch, For /graphify query, For the commit hook and native CLAUDE.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Interpreter guard for subcommands, Part A - Structural extraction for code files (+15 more)
+
+### Community 57 - "Community 57"
+Cohesion: 0.25
+Nodes (7): graphify reference: extra exports and benchmark, Step 6b - Wiki (only if --wiki flag), Step 7 - Neo4j export (only if --neo4j or --neo4j-push flag), Step 7b - SVG export (only if --svg flag), Step 7c - GraphML export (only if --graphml flag), Step 7d - MCP server (only if --mcp flag), Step 8 - Token reduction benchmark (only if total_words > 5000)
+
+### Community 58 - "Community 58"
+Cohesion: 0.33
+Nodes (5): For /graphify explain, For /graphify path, graphify reference: query, path, explain, Step 0 — Constrained query expansion (REQUIRED before traversal), Step 1 — Traversal
+
+### Community 59 - "Community 59"
+Cohesion: 0.50
+Nodes (3): For /graphify add, For --watch, graphify reference: add a URL and watch a folder
+
+### Community 60 - "Community 60"
+Cohesion: 0.50
+Nodes (3): For git commit hook, For native CLAUDE.md integration, graphify reference: commit hook and native CLAUDE.md integration
+
+### Community 61 - "Community 61"
+Cohesion: 0.50
+Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphify reference: incremental update and cluster-only
+
 ## Knowledge Gaps
-- **217 isolated node(s):** `PostToolUse`, `allow`, `deny`, `ask`, `String` (+212 more)
+- **259 isolated node(s):** `PostToolUse`, `PreToolUse`, `allow`, `deny`, `ask` (+254 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `devDependencies` connect `Community 1` to `Community 12`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+  _High betweenness centrality (0.010) - this node is a cross-community bridge._
 - **Why does `Deserialize` connect `Community 22` to `Community 0`, `Community 6`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **Why does `flowbite-svelte` connect `Community 12` to `Community 1`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
-- **What connects `PostToolUse`, `allow`, `deny` to the rest of the system?**
-  _217 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+- **What connects `PostToolUse`, `PreToolUse`, `allow` to the rest of the system?**
+  _259 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.07171717171717172 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**

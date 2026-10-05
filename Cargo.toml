@@ -27,6 +27,7 @@ livekit = "0.9.1"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["json", "env-filter"] }
 uuid = { version = "1.26.1", features = ["serde"] }
+tower-http = { version = "0.7.1", features = ["fs"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
