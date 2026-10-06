@@ -1,0 +1,59 @@
+x-syncflow-base: &syncflow-base
+  image: syncflow-artifacts:latest
+  restart: unless-stopped
+  volumes:
+    - ../config.dev.toml:/app/config.toml
+  depends_on:
+    - syncflow-artifacts-dev-redis
+
+services:
+  syncflow-artifacts-dev-redis:
+    image: redis/redis-stack-server:latest
+    container_name: syncflow-artifacts-dev-redis
+    restart: unless-stopped
+    ports:
+      - "6377:6379"
+    volumes:
+      - redis-data-dev:/data
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+    command: ["redis-stack-server", "/usr/local/etc/redis/redis.conf"]
+    environment:
+      - TZ=America/Chicago
+
+  syncflow-artifacts-dev-redisinsight:
+    image: redis/redisinsight:latest
+    container_name: syncflow-artifacts-dev-redisinsight
+    restart: unless-stopped
+    ports:
+      - "5541:5540"
+    volumes:
+      - redisinsight-data-dev:/data
+    depends_on:
+      - syncflow-artifacts-dev-redis
+
+  syncflow-artifacts-dev-server:
+    <<: *syncflow-base
+    build:
+      dockerfile: docker/Dockerfile
+      context: .
+    container_name: syncflow-artifacts-server
+    ports:
+      - "3001:3000"
+    command: ["syncflow-artifacts", "server"]
+
+  syncflow-artifacts-dev-orchestrator:
+    <<: *syncflow-base
+    container_name: syncflow-artifacts-orchestrator
+    command: ["syncflow-artifacts", "orchestrator"]
+    pull_policy: never
+
+  syncflow-artifacts-dev-stream-worker:
+    <<: *syncflow-base
+    container_name: syncflow-artifacts-worker
+    command: ["syncflow-artifacts", "stream-worker"]
+    pull_policy: never
+
+volumes:
+  redis-data-dev:
+  redisinsight-data-dev:
+  
