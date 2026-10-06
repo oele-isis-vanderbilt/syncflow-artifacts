@@ -1,0 +1,30 @@
+{
+    "topic": "agent-artifacts",
+    "kind": "transcript",
+    "provider": "aws-transcribe",
+    "timestamp_utc": "2026-09-23T18:12:06.178707Z",
+    "participant_id": "umesh",
+    "track_id": "TR_AMAzbWHo6mkApq",
+    "room_name": "SyncFlowListener9",
+    "audio_start_time": 291.7507433414459,
+    "audio_end_time": 292.0507433414459,
+    "track_timestamp_start": 291750743,
+    "track_timestamp_end": 292050743,
+    "track_timestamp_start_utc": "2026-09-23T18:12:05.903214Z",
+    "track_timestamp_end_utc": "2026-09-23T18:12:06.203214Z",
+    "transcript": "I",
+    "confidence": 0.0342,
+    "is_final": true,
+    "language_code": "en-US",
+    "detected_language": null,
+    "speaker_label": "1",
+    "channel": null,
+    "words": [
+        {
+            "word": "I",
+            "start_time": 290.86600166893004,
+            "end_time": 291.3260016689301,
+            "confidence": 0.0342
+        }
+    ]
+}

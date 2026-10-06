@@ -154,7 +154,7 @@ pub async fn run(config: &AppConfig) -> i32 {
                     ClientError::Redis(ref e) if e.is_timeout() => {
                         tracing::debug!(error = %e, "timeout while claiming session, retrying");
                     }
-                    ClientError::Redis(e) => {
+                    e => {
                         tracing::error!(error = %e, "failed to claim session, retrying");
                     }
                 }

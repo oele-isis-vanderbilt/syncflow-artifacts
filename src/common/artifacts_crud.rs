@@ -1,6 +1,6 @@
 use crate::{
     common::Artifact,
-    redis::{ClientError, RedisClient},
+    redis::{ClientError, RedisClient, keys},
 };
 use std::sync::Arc;
 use thiserror::Error;
@@ -37,23 +37,14 @@ impl ArtifactsCrud {
             .ok_or_else(|| ArtifactsCrudError::MissingField("session_id".to_owned()))?;
         let timestamp_ms = base.timestamp_utc.timestamp_millis();
 
-        let key = format!(
-            "artifact:{}:{}:{}:{}",
-            base.kind, session_id, base.participant_id, artifact_id
-        );
-        let index_key = format!(
-            "idx:artifact:{}:{}:{}",
-            base.kind, session_id, base.participant_id
-        );
+        let kind = base.kind.to_string();
+        let key = keys::artifact_key(session_id, &kind, &base.participant_id, &artifact_id)?;
+        let index_key = keys::artifact_index_key(session_id, &kind, &base.participant_id)?;
 
+        // One transaction: the artifact and its index entry share the session's hash tag.
         let mut client = self.redis_client.lock().await;
-
-        // Store the artifact in Redis as JSON
-        client.put_json(&key, artifact).await?;
-
-        // Add the full key to sorted set for indexing by timestamp
         client
-            .add_to_zset(&index_key, &key, timestamp_ms as f64, None)
+            .put_json_indexed(&key, &index_key, timestamp_ms as f64, artifact, None)
             .await?;
 
         Ok(artifact_id)
@@ -70,10 +61,80 @@ impl ArtifactsCrud {
         let start = start_ts.unwrap_or(0) as f64;
         let end = end_ts.map(|t| t as f64).unwrap_or(f64::INFINITY);
 
-        let index_key = format!("idx:artifact:{}:{}:{}", kind, session_id, participant_id);
+        let index_key = keys::artifact_index_key(session_id, kind, participant_id)?;
         let mut client = self.redis_client.lock().await;
         let artifacts = client.get_entries_between(&index_key, start, end).await?;
 
         Ok(artifacts)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::common::RedisConfig;
+
+    const TRANSCRIPT_FIXTURE: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/transcript_artifact.json"
+    ));
+
+    async fn crud() -> ArtifactsCrud {
+        let config = RedisConfig::build(Some(
+            concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/tests/fixtures/config.test.toml"
+            )
+            .to_string(),
+        ))
+        .unwrap();
+        ArtifactsCrud::new(RedisClient::new_from_config(&config).await.unwrap())
+    }
+
+    fn transcript(session_id: &str, timestamp_ms: i64) -> Artifact {
+        let mut artifact: Artifact = serde_json::from_str(TRANSCRIPT_FIXTURE).unwrap();
+        artifact.set_session_id(session_id.to_string());
+        let Artifact::Transcript(t) = &mut artifact;
+        t.base.timestamp_utc = chrono::DateTime::from_timestamp_millis(timestamp_ms).unwrap();
+        artifact
+    }
+
+    #[tokio::test]
+    async fn stores_and_reads_artifacts_by_time_range() {
+        let crud = crud().await;
+        let session_id = Uuid::new_v4().to_string();
+        for ts in [1_000, 2_000, 3_000, 4_000] {
+            crud.store_artifact(&transcript(&session_id, ts))
+                .await
+                .unwrap();
+        }
+
+        let all = crud
+            .get_participant_artifacts("transcript", &session_id, "umesh", None, None)
+            .await
+            .unwrap();
+        assert_eq!(all.len(), 4);
+
+        let ranged = crud
+            .get_participant_artifacts("transcript", &session_id, "umesh", Some(2_000), Some(3_000))
+            .await
+            .unwrap();
+        let stamps: Vec<i64> = ranged
+            .iter()
+            .map(|a| a.base().timestamp_utc.timestamp_millis())
+            .collect();
+        assert_eq!(stamps, vec![2_000, 3_000]);
+    }
+
+    #[tokio::test]
+    async fn rejects_session_id_that_breaks_hash_tag() {
+        let crud = crud().await;
+        let result = crud.store_artifact(&transcript("bad}id", 1_000)).await;
+        assert!(matches!(
+            result,
+            Err(ArtifactsCrudError::RedisClient(
+                ClientError::InvalidKeyComponent { .. }
+            ))
+        ));
     }
 }
