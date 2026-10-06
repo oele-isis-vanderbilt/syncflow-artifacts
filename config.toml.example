@@ -58,14 +58,16 @@ block_timeout_ms = 30000
 host = "localhost"
 # Required. Redis port.
 port = 6379
-# Required. true connects with rediss:// (TLS).
+# Required. true connects with rediss:// (TLS). Must be true for ElastiCache Serverless.
 tls = false
 # Optional. ACL username and password.
 username = "appuser"
 password = "change-me"
 # Optional. Database index; Redis default (0) when omitted.
+# Cluster-mode Redis/Valkey (including ElastiCache Serverless) only has db 0: omit it or use 0.
 db = 0
 # Optional. Path to a Unix socket; when set, it is used in place of host/port/tls.
+# Not applicable to cluster-mode or ElastiCache Serverless endpoints.
 # unix_socket = "/var/run/redis/redis.sock"
 # Optional, default 86400 (24 hours). Key time-to-live in seconds.
 ttl = 14400

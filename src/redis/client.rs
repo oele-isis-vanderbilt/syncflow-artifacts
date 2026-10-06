@@ -3,6 +3,7 @@ use redis_macros::Json;
 use thiserror::Error;
 
 use crate::common::RedisConfig;
+use crate::redis::keys;
 
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 
@@ -69,6 +70,14 @@ const DEFAULT_TTL: u64 = 3600 * 24; // Default to 24 hours if not specified
 pub enum ClientError {
     #[error("Redis error: {0}")]
     Redis(#[from] redis::RedisError),
+
+    /// A key component would break the key's hash tag (empty, or contains `{`/`}`).
+    #[error("Invalid {field} for a Redis key")]
+    InvalidKeyComponent { field: &'static str },
+
+    /// Keys written in one transaction don't share a hash tag, so a cluster would reject them.
+    #[error("Keys in one transaction must share a hash tag")]
+    CrossSlot,
 }
 
 #[derive(Debug, Clone)]
@@ -154,26 +163,34 @@ impl RedisClient {
         Ok(result.map(|Json(v)| v))
     }
 
-    /// Sets a JSON value in Redis and adds the key to a sorted set with the given score.
-    /// Optionally sets a TTL for both the key and the sorted set.
-    pub async fn put_json_with_zset<T: serde::Serialize + Send + Sync>(
+    /// Atomically sets a JSON value and adds its key to a sorted-set index with the given score.
+    /// Both keys get the TTL (or the configured default). They must share a hash tag,
+    /// since cluster mode rejects a `MULTI` across slots; otherwise returns `CrossSlot`.
+    pub async fn put_json_indexed<T: serde::Serialize + Send + Sync>(
         &mut self,
-        zset_key: &str,
         key: &str,
+        index_key: &str,
         score: f64,
         value: &T,
         ttl: Option<u64>,
     ) -> Result<(), ClientError> {
-        let expiry_seconds = ttl.unwrap_or(self.config.ttl.unwrap_or(DEFAULT_TTL)); // Default to 1 hour if not specified
+        if keys::hash_tag(key).is_none() || keys::hash_tag(key) != keys::hash_tag(index_key) {
+            return Err(ClientError::CrossSlot);
+        }
+        let expiry_seconds = ttl.unwrap_or(self.config.ttl.unwrap_or(DEFAULT_TTL)) as i64;
 
-        let _: () = redis::pipe()
-            .atomic()
+        let mut pipe = redis::pipe();
+        pipe.atomic()
             .json_set(key, "$", value)?
-            .expire(key, expiry_seconds as i64)
-            .zadd(zset_key, key, score)
-            .expire(zset_key, expiry_seconds as i64)
             .ignore()
-            .query_async(&mut self.connection_manager)
+            .expire(key, expiry_seconds)
+            .ignore()
+            .zadd(index_key, key, score)
+            .ignore()
+            .expire(index_key, expiry_seconds)
+            .ignore();
+
+        pipe.query_async::<()>(&mut self.connection_manager)
             .await
             .map_err(ClientError::Redis)?;
 
@@ -343,8 +360,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_put_and_get_json_with_zset() -> Result<(), ClientError> {
+    async fn test_put_json_indexed_and_get_entries_between() -> Result<(), ClientError> {
         let mut client = create_connection().await?;
+        let tag = format!("{{test:{}}}", uuid::Uuid::new_v4());
+        let index_key = format!("{tag}:idx");
 
         let data = (0..10)
             .map(|i| TestData {
@@ -356,9 +375,9 @@ mod tests {
 
         for item in &data {
             client
-                .put_json_with_zset(
-                    "test_zset",
-                    &format!("item:{}", item.id),
+                .put_json_indexed(
+                    &format!("{tag}:item:{}", item.id),
+                    &index_key,
                     item.value,
                     item,
                     Some(60),
@@ -367,12 +386,38 @@ mod tests {
         }
 
         let items_returned: Vec<TestData> =
-            client.get_entries_between("test_zset", 30.0, 81.0).await?;
+            client.get_entries_between(&index_key, 30.0, 81.0).await?;
 
         assert_eq!(items_returned.len(), 6);
 
         assert_eq!(items_returned[0].id, 3);
         assert_eq!(items_returned[5].id, 8);
+
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn test_put_json_indexed_rejects_cross_slot_keys() -> Result<(), ClientError> {
+        let mut client = create_connection().await?;
+        let id = uuid::Uuid::new_v4();
+        let item = TestData {
+            id: 1,
+            name: "Item 1".to_string(),
+            value: 1.0,
+        };
+
+        // Untagged keys, and keys tagged with different tags, must never reach Redis.
+        let cases = [
+            (format!("test:{id}:item"), format!("test:{id}:idx")),
+            (format!("{{a:{id}}}:item"), format!("{{b:{id}}}:idx")),
+        ];
+        for (key, index_key) in &cases {
+            let result = client
+                .put_json_indexed(key, index_key, 1.0, &item, Some(60))
+                .await;
+            assert!(matches!(result, Err(ClientError::CrossSlot)), "{key}");
+            assert!(client.get_json::<TestData>(key).await?.is_none(), "{key}");
+        }
 
         Ok(())
     }

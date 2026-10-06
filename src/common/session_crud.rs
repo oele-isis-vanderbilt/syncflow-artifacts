@@ -3,11 +3,11 @@ use tokio::sync::Mutex;
 
 use crate::{
     common::SessionRecord,
-    redis::{ClientError, RedisClient},
+    redis::{
+        ClientError, RedisClient,
+        keys::{self, SESSIONS_ACTIVE_KEY, SESSIONS_ALL_KEY},
+    },
 };
-
-const SESSIONS_ACTIVE_KEY: &str = "sessions:active";
-const SESSIONS_ALL_KEY: &str = "sessions:all";
 
 #[derive(Clone)]
 pub struct SessionCrud {
@@ -24,36 +24,29 @@ impl SessionCrud {
     /// Records a session as queued (published to Redis Stream, awaiting worker).
     /// Used by StreamLauncher when publishing sessions for workers to claim.
     pub async fn session_queued(&self, record: &SessionRecord) -> Result<(), ClientError> {
-        let key = format!("session:{}", record.session_id);
-        let score = record.started_at as f64;
-
-        let mut client = self.redis_client.lock().await;
-
-        // Add to active sessions (will be updated when worker claims it)
-        client
-            .put_json_with_zset(SESSIONS_ACTIVE_KEY, &key, score, record, None)
-            .await?;
-
-        // Add to all sessions (with TTL for history cleanup)
-        client
-            .add_to_zset(SESSIONS_ALL_KEY, &key, score, None)
-            .await
+        self.record_session(record).await
     }
 
     /// Records a session as started (launching state).
     /// Adds to both active and all sessions sorted sets.
     pub async fn session_started(&self, record: &SessionRecord) -> Result<(), ClientError> {
-        let key = format!("session:{}", record.session_id);
+        self.record_session(record).await
+    }
+
+    /// Writes the session record, then adds it to the active and all-sessions indexes.
+    ///
+    /// Not atomic: the global indexes live in a different cluster slot than the
+    /// `{session:<sid>}` record, so they can't share a `MULTI`. The record is written
+    /// first so an index never points at a record that doesn't exist yet.
+    async fn record_session(&self, record: &SessionRecord) -> Result<(), ClientError> {
+        let key = keys::session_key(&record.session_id)?;
         let score = record.started_at as f64;
 
         let mut client = self.redis_client.lock().await;
-
-        // Add to active sessions (no TTL - removed when stopped)
+        client.put_json(&key, record).await?;
         client
-            .put_json_with_zset(SESSIONS_ACTIVE_KEY, &key, score, record, None)
+            .add_to_zset(SESSIONS_ACTIVE_KEY, &key, score, None)
             .await?;
-
-        // Add to all sessions (with TTL for history cleanup)
         client
             .add_to_zset(SESSIONS_ALL_KEY, &key, score, None)
             .await
@@ -61,7 +54,7 @@ impl SessionCrud {
 
     /// Updates session status to running.
     pub async fn session_running(&self, session_id: &str) -> Result<bool, ClientError> {
-        let key = format!("session:{}", session_id);
+        let key = keys::session_key(session_id)?;
         let mut client = self.redis_client.lock().await;
         client
             .update_json::<SessionRecord>(&key, |record| {
@@ -76,7 +69,7 @@ impl SessionCrud {
         session_id: &str,
         status: crate::common::SessionStatus,
     ) -> Result<bool, ClientError> {
-        let key = format!("session:{}", session_id);
+        let key = keys::session_key(session_id)?;
         let mut client = self.redis_client.lock().await;
         client
             .update_json::<SessionRecord>(&key, |record| {
@@ -91,7 +84,7 @@ impl SessionCrud {
         session_id: &str,
         failed: bool,
     ) -> Result<bool, ClientError> {
-        let key = format!("session:{}", session_id);
+        let key = keys::session_key(session_id)?;
         let now = chrono::Utc::now().timestamp_millis();
 
         let mut client = self.redis_client.lock().await;
@@ -120,7 +113,7 @@ impl SessionCrud {
         &self,
         session_id: &str,
     ) -> Result<Option<SessionRecord>, ClientError> {
-        let key = format!("session:{}", session_id);
+        let key = keys::session_key(session_id)?;
         let mut client = self.redis_client.lock().await;
         client.get_json(&key).await
     }
@@ -135,5 +128,71 @@ impl SessionCrud {
     pub async fn list_all_sessions(&self) -> Result<Vec<SessionRecord>, ClientError> {
         let mut client = self.redis_client.lock().await;
         client.get_json_by_zset(SESSIONS_ALL_KEY).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::common::{RedisConfig, SessionStatus};
+
+    async fn crud() -> SessionCrud {
+        let config = RedisConfig::build(Some(
+            concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/tests/fixtures/config.test.toml"
+            )
+            .to_string(),
+        ))
+        .unwrap();
+        SessionCrud::new(RedisClient::new_from_config(&config).await.unwrap())
+    }
+
+    fn record(session_id: &str) -> SessionRecord {
+        SessionRecord {
+            session_id: session_id.to_string(),
+            status: SessionStatus::Queued,
+            livekit_server_url: "wss://livekit.test".to_string(),
+            participant_id: "listener".to_string(),
+            participant_name: None,
+            launch_mode: "stream".to_string(),
+            started_at: chrono::Utc::now().timestamp_millis(),
+            ended_at: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn queued_session_is_listed_and_stopped_session_leaves_active() {
+        let crud = crud().await;
+        let session_id = uuid::Uuid::new_v4().to_string();
+        crud.session_queued(&record(&session_id)).await.unwrap();
+
+        let stored = crud.get_session(&session_id).await.unwrap().unwrap();
+        assert_eq!(stored.status, SessionStatus::Queued);
+        let in_list = |list: &[SessionRecord]| list.iter().any(|r| r.session_id == session_id);
+        assert!(in_list(&crud.list_active_sessions().await.unwrap()));
+        assert!(in_list(&crud.list_all_sessions().await.unwrap()));
+
+        assert!(crud.session_running(&session_id).await.unwrap());
+        assert!(crud.session_stopped(&session_id, false).await.unwrap());
+
+        let stored = crud.get_session(&session_id).await.unwrap().unwrap();
+        assert_eq!(stored.status, SessionStatus::Stopped);
+        assert!(stored.ended_at.is_some());
+        assert!(!in_list(&crud.list_active_sessions().await.unwrap()));
+        assert!(in_list(&crud.list_all_sessions().await.unwrap()));
+    }
+
+    #[tokio::test]
+    async fn rejects_session_id_that_breaks_hash_tag() {
+        let crud = crud().await;
+        assert!(matches!(
+            crud.session_started(&record("bad{id")).await,
+            Err(ClientError::InvalidKeyComponent { .. })
+        ));
+        assert!(matches!(
+            crud.get_session("bad}id").await,
+            Err(ClientError::InvalidKeyComponent { .. })
+        ));
     }
 }

@@ -42,6 +42,22 @@ Key settings in `config.toml`:
 
 Environment variables override config using `APP__` prefix (e.g., `APP__REDIS__HOST`). See [`config.toml.example`](./config.toml.example) for a full list of configuration variables.
 
+### Redis key layout
+
+Keys are cluster-safe: everything for one session shares the `{session:<sid>}` hash tag, so it lives in one cluster slot and can be written in a single `MULTI` (ElastiCache Serverless and other cluster-mode Redis/Valkey reject cross-slot transactions).
+
+Keys are built only in `src/redis/keys.rs`.
+
+| Key | Type | Purpose |
+|-----|------|---------|
+| `{session:<sid>}:meta` | JSON | Session record |
+| `{session:<sid>}:artifact:<kind>:<pid>:<uuid>` | JSON | One artifact |
+| `{session:<sid>}:idx:<kind>:<pid>` | ZSET | Artifact keys for a participant, scored by timestamp (ms) |
+| `sessions:active`, `sessions:all` | ZSET | Session keys, scored by start time (global, untagged) |
+| `sessions:stream` | Stream | Session distribution in stream mode (global, untagged) |
+
+Global keys never share a `MULTI` with session keys. Session IDs containing `{` or `}` are rejected.
+
 ## API
 
 ```http

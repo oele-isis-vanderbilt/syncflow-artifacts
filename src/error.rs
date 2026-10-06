@@ -48,7 +48,11 @@ impl AppError {
     /// HTTP status for this error when it is returned from an API handler.
     pub fn status(&self) -> StatusCode {
         match self {
-            AppError::Artifacts(ArtifactsCrudError::MissingField(_)) => StatusCode::BAD_REQUEST,
+            AppError::Artifacts(ArtifactsCrudError::MissingField(_))
+            | AppError::Redis(ClientError::InvalidKeyComponent { .. })
+            | AppError::Artifacts(ArtifactsCrudError::RedisClient(
+                ClientError::InvalidKeyComponent { .. },
+            )) => StatusCode::BAD_REQUEST,
             AppError::SyncFlow(SyncFlowError::Api(ProjectClientError::ReqwestError(e)))
                 if e.status().map(|s| s.as_u16()) == Some(404) =>
             {
@@ -92,6 +96,19 @@ mod tests {
     fn missing_field_is_bad_request() {
         let err: AppError = ArtifactsCrudError::MissingField("session_id".to_string()).into();
         assert_eq!(err.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[test]
+    fn invalid_key_component_is_bad_request() {
+        let invalid = || ClientError::InvalidKeyComponent {
+            field: "session_id",
+        };
+        let err: AppError = invalid().into();
+        assert_eq!(err.status(), StatusCode::BAD_REQUEST);
+        let err: AppError = ArtifactsCrudError::RedisClient(invalid()).into();
+        assert_eq!(err.status(), StatusCode::BAD_REQUEST);
+        let err: AppError = ClientError::CrossSlot.into();
+        assert_eq!(err.status(), StatusCode::INTERNAL_SERVER_ERROR);
     }
 
     #[test]
