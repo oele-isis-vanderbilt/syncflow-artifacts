@@ -4,6 +4,11 @@
 	import { queryArtifacts, ApiError } from '#lib/api/client';
 	import ArtifactQueryForm from '#lib/features/artifacts/ArtifactQueryForm.svelte';
 	import ArtifactList from '#lib/features/artifacts/ArtifactList.svelte';
+	import {
+		artifactsFilename,
+		downloadJson,
+		newestFirst
+	} from '#lib/features/artifacts/artifact-utils';
 	import SessionDetailsCard from '#lib/features/sessions/SessionDetailsCard.svelte';
 
 	let { data } = $props();
@@ -18,6 +23,8 @@
 	let error = $state<string | null>(null);
 	let artifacts = $state<Artifact[]>([]);
 	let hasQueried = $state(false);
+	// The request behind `artifacts`, so the export is named after the query that produced it.
+	let lastRequest = $state<ArtifactRequest | null>(null);
 
 	async function handleQuery() {
 		if (!participantId.trim()) return;
@@ -35,12 +42,19 @@
 				end_ts: endDate ? BigInt(endDate.getTime()) : null
 			};
 			artifacts = await queryArtifacts(request);
+			lastRequest = request;
 		} catch (e) {
 			error = e instanceof ApiError ? e.message : 'Failed to fetch artifacts';
 			artifacts = [];
+			lastRequest = null;
 		} finally {
 			isLoading = false;
 		}
+	}
+
+	function handleDownload() {
+		if (!lastRequest) return;
+		downloadJson(artifactsFilename(lastRequest), newestFirst(artifacts));
 	}
 </script>
 
@@ -63,5 +77,5 @@
 		onquery={handleQuery}
 	/>
 
-	<ArtifactList {artifacts} {isLoading} {error} {hasQueried} />
+	<ArtifactList {artifacts} {isLoading} {error} {hasQueried} ondownload={handleDownload} />
 </div>
