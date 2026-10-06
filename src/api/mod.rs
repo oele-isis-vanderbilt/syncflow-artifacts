@@ -26,7 +26,10 @@ pub async fn run_server(state: AppState, addr: SocketAddr) -> Result<(), std::io
             "/api/artifacts",
             axum::routing::post(artifacts::query_artifacts),
         )
-        .nest_service("/web", ServeDir::new("web/build").not_found_service(ServeFile::new("web/build/index.html")))
+        .nest_service(
+            "/web",
+            ServeDir::new("web/build").not_found_service(ServeFile::new("web/build/index.html")),
+        )
         .with_state(state);
     let listener = TcpListener::bind(addr).await?;
     tracing::info!("API server listening on {}", addr);

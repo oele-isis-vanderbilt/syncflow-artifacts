@@ -12,15 +12,30 @@
 # Stage 1: Rust Builder
 # - Builds the release binary
 # -----------------------------------------------------------------------------
-FROM rust:1.87-bookworm AS rust-builder
+FROM rust:1.98-bookworm AS rust-builder
 
 WORKDIR /app
 
-# Install build dependencies
+# Install build dependencies; 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     pkg-config \
     libssl-dev \
-    && rm -rf /var/lib/apt/lists/*
+    build-essential \ 
+    lsb-release wget software-properties-common gnupg \
+    && rm -rf /var/lib/apt/lists/* 
+
+ARG LLVM_VERSION=22
+
+# clang++ is needed for webrtc builds
+RUN wget https://apt.llvm.org/llvm.sh \
+    && chmod +x llvm.sh \
+    && ./llvm.sh ${LLVM_VERSION} \
+    && rm llvm.sh \
+    && clang++-${LLVM_VERSION} --version
+
+ENV CC=clang-22 \
+    CXX=clang++-22 \
+    LIBCLANG_PATH=/usr/lib/llvm-22/lib
 
 # Copy Cargo files first for dependency caching
 COPY Cargo.toml Cargo.lock ./
