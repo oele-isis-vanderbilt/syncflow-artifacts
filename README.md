@@ -3,7 +3,7 @@
 A Rust service that listens to [SyncFlow](https://github.com/oele-isis-vanderbilt/SyncFlow) sessions and persists inference artifacts (transcripts, LLM outputs, vision model results) to Redis for retrieval via a query API.
 
 <p align="center">
-	<img src="images/arch.png" alt="SyncFlow artifacts listener architecture">
+	<img src="docs/architecture.png" alt="SyncFlow artifacts listener architecture">
 </p>
 
 ## Features
