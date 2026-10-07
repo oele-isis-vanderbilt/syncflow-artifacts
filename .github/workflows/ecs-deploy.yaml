@@ -43,11 +43,32 @@ jobs:
                 cache-from: type=gha
                 cache-to: type=gha,mode=max
             
+            # taskdef.json is a shared template; derive one task definition per role
+            # (family, container name, subcommand, log prefix). The render action
+            # can't do this itself: it ignores task-definition-family when a file is
+            # given, and splits `command` on spaces, which breaks the sh -c wrapper.
+            - name: Prepare ECS task definitions
+              run: |
+                prepare() {
+                  role="$1" family="$2"
+                  jq --arg role "$role" --arg family "$family" '
+                    .family = $family
+                    | .containerDefinitions[0].name = $role
+                    | .containerDefinitions[0].command[0] |= sub("syncflow-artifacts server$"; "syncflow-artifacts \($role)")
+                    | .containerDefinitions[0].logConfiguration.options["awslogs-stream-prefix"] = $role
+                    | if $role == "server" then . else del(.containerDefinitions[0].portMappings) end
+                  ' .aws/ecs/taskdef.json > "$RUNNER_TEMP/taskdef-$role.json"
+                }
+                prepare server syncflow-artifacts-staging-http-api
+                prepare orchestrator syncflow-artifacts-staging-orchestrator
+                prepare stream-worker syncflow-artifacts-staging-stream-worker
+                jq '.containerDefinitions[0] | {name, command}' "$RUNNER_TEMP"/taskdef-*.json
+
             - name: Render ECS task definition for server
-              id: render-task-def
+              id: render-task-def-server
               uses: aws-actions/amazon-ecs-render-task-definition@v1
               with:
-                task-definition: .aws/ecs/taskdef-server.json
+                task-definition: ${{ runner.temp }}/taskdef-server.json
                 container-name: server
                 image: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:sha-${{ github.sha }}
                 execution-role-arn: ${{ vars.EXECUTION_ROLE_ARN }}
@@ -55,9 +76,50 @@ jobs:
                 secrets: |
                   CONFIG_TOML=${{ vars.CONFIG_ARN }}
 
-            - name: Deploy to Amazon ECS(server)
+            - name: Deploy to Amazon ECS (server)
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2
               with:
-                service: http-api-listeners
+                service: app-http
                 cluster: ${{ vars.ECS_CLUSTER }}
-                task-definition: ${{ steps.render-task-def.outputs.task-definition }}
+                task-definition: ${{ steps.render-task-def-server.outputs.task-definition }}
+                desired-count: 2
+
+            - name: Render ECS task definition for orchestrator
+              id: render-task-def-orchestrator
+              uses: aws-actions/amazon-ecs-render-task-definition@v1
+              with:
+                task-definition: ${{ runner.temp }}/taskdef-orchestrator.json
+                container-name: orchestrator
+                image: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:sha-${{ github.sha }}
+                execution-role-arn: ${{ vars.EXECUTION_ROLE_ARN }}
+                task-role-arn: ${{ vars.TASK_ROLE_ARN }}
+                secrets: |
+                  CONFIG_TOML=${{ vars.CONFIG_ARN }}
+
+            - name: Deploy to Amazon ECS (orchestrator)
+              uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+              with:
+                service: app-orchestrator
+                cluster: ${{ vars.ECS_CLUSTER }}
+                task-definition: ${{ steps.render-task-def-orchestrator.outputs.task-definition }}
+                desired-count: 1
+
+            - name: Render ECS task definition for stream worker
+              id: render-task-def-stream-worker
+              uses: aws-actions/amazon-ecs-render-task-definition@v1
+              with:
+                task-definition: ${{ runner.temp }}/taskdef-stream-worker.json
+                container-name: stream-worker
+                image: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:sha-${{ github.sha }}
+                execution-role-arn: ${{ vars.EXECUTION_ROLE_ARN }}
+                task-role-arn: ${{ vars.TASK_ROLE_ARN }}
+                secrets: |
+                  CONFIG_TOML=${{ vars.CONFIG_ARN }}
+
+            - name: Deploy to Amazon ECS (stream worker)
+              uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+              with:
+                service: app-stream-worker
+                cluster: ${{ vars.ECS_CLUSTER }}
+                task-definition: ${{ steps.render-task-def-stream-worker.outputs.task-definition }}
+                desired-count: 2
