@@ -5,10 +5,13 @@ use crate::{
         DispatcherLauncher, ProcessLauncher, RoomLauncher, StreamLauncher, TrackedLauncher,
     },
     redis::RedisClient,
-    syncflow::{SyncFlowSessionListener, SyncFlowTokenProvider, register_device},
+    syncflow::{
+        DeviceRegistration, SyncFlowSessionListener, SyncFlowTokenProvider, deregister_device,
+        register_device,
+    },
 };
 use rand::RngExt;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 use syncflow_client::ProjectClient;
 use syncflow_shared::device_models::NewSessionMessage;
@@ -134,6 +137,8 @@ pub struct Orchestrator {
     config: AppConfig,
     cancel: CancellationToken,
     tracker: TaskTracker,
+    // Set once registration succeeds; deregistered on stop.
+    device_id: OnceLock<String>,
 }
 
 impl Orchestrator {
@@ -142,17 +147,17 @@ impl Orchestrator {
             config,
             cancel: CancellationToken::new(),
             tracker: TaskTracker::new(),
+            device_id: OnceLock::new(),
         }
     }
 
     /// Registers the device with SyncFlow, then starts the session listener and launcher.
-    /// Returns an error without starting anything if registration fails.
+    /// Returns an error without starting anything if registration fails; if a later
+    /// startup step fails, the device is deregistered before the error is returned.
     pub async fn start(&self) -> Result<(), AppError> {
-        let syncflow_config = &self.config.syncflow;
-        let orchestrator_config = &self.config.orchestrator;
-        let client: ProjectClient = syncflow_config.into();
+        let client: ProjectClient = (&self.config.syncflow).into();
 
-        let registration = register_device(&client, syncflow_config).await?;
+        let registration = register_device(&client, &self.config.syncflow).await?;
         tracing::info!(
             device_id = %registration.id,
             device_name = %registration.name,
@@ -160,6 +165,24 @@ impl Orchestrator {
             exchange = %registration.notifications.exchange_name,
             "registered device"
         );
+        // `start` is called once per orchestrator; a second call keeps the first id.
+        let _ = self.device_id.set(registration.id.clone());
+
+        if let Err(e) = self.start_registered(client, registration).await {
+            self.deregister().await;
+            return Err(e);
+        }
+        Ok(())
+    }
+
+    /// Starts the session listener and launcher for an already registered device.
+    async fn start_registered(
+        &self,
+        client: ProjectClient,
+        registration: DeviceRegistration,
+    ) -> Result<(), AppError> {
+        let syncflow_config = &self.config.syncflow;
+        let orchestrator_config = &self.config.orchestrator;
 
         // Token provider is passed to launchers that need it (JIT token generation)
         let tokens = Arc::new(SyncFlowTokenProvider::new(
@@ -326,10 +349,27 @@ impl Orchestrator {
         Ok(())
     }
 
+    /// Cancels all tasks, waits for them to finish, then deregisters the device.
     pub async fn stop(&self) {
         self.cancel.cancel();
         self.tracker.close();
         self.tracker.wait().await;
+        self.deregister().await;
+    }
+
+    /// Deregisters the device if one was registered. Failures are logged, not
+    /// returned, so shutdown always completes.
+    async fn deregister(&self) {
+        let Some(device_id) = self.device_id.get() else {
+            return;
+        };
+        let client: ProjectClient = (&self.config.syncflow).into();
+        match deregister_device(&client, device_id).await {
+            Ok(()) => tracing::info!(device_id = %device_id, "deregistered device"),
+            Err(e) => {
+                tracing::error!(error = %e, device_id = %device_id, "failed to deregister device")
+            }
+        }
     }
 }
 
