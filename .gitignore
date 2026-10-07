@@ -2,3 +2,12 @@
 config.toml
 config.dev.toml
 .env*
+
+# graphify: commit graph.json, graph.html, GRAPH_REPORT.md, labels and the
+# content-addressed cache; everything below is machine-local state.
+graphify-out/manifest.json
+graphify-out/cache/stat-index.json
+graphify-out/.graphify_*
+!graphify-out/.graphify_labels.json
+!graphify-out/.graphify_labels.json.sig
+graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/

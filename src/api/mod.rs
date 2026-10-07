@@ -1,4 +1,5 @@
 mod artifacts;
+mod health;
 pub mod models;
 mod sessions;
 use syncflow_client::ProjectClient;
@@ -17,6 +18,7 @@ pub struct AppState {
 
 pub async fn run_server(state: AppState, addr: SocketAddr) -> Result<(), std::io::Error> {
     let app = axum::Router::new()
+        .route("/health", axum::routing::get(health::health))
         .route("/api/sessions", axum::routing::get(sessions::list_sessions))
         .route(
             "/api/sessions/{session_id}",

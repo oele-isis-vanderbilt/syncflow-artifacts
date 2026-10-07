@@ -121,7 +121,7 @@
       "source_location": "L4"
     },
     {
-      "id": "web_src_lib_components_ui_statusbadge_props",
+      "id": "web_src_lib_components_ui_formfield_props",
       "label": "Props",
       "_callable": true,
       "_callable_class": true,
@@ -130,8 +130,8 @@
       "community_name": "flowbite-svelte",
       "file_type": "code",
       "norm_label": "props",
-      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
-      "source_location": "L5"
+      "source_file": "web/src/lib/components/ui/FormField.svelte",
+      "source_location": "L6"
     },
     {
       "id": "web_src_lib_features_artifacts_artifactqueryform_props",
@@ -145,19 +145,6 @@
       "norm_label": "props",
       "source_file": "web/src/lib/features/artifacts/ArtifactQueryForm.svelte",
       "source_location": "L6"
-    },
-    {
-      "id": "web_src_lib_features_artifacts_renderers_fallbackrenderer_props",
-      "label": "Props",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "flowbite-svelte",
-      "file_type": "code",
-      "norm_label": "props",
-      "source_file": "web/src/lib/features/artifacts/renderers/FallbackRenderer.svelte",
-      "source_location": "L5"
     },
     {
       "id": "web_src_lib_features_sessions_sessiondetailscard_props",
@@ -225,17 +212,17 @@
       "source_location": "L7"
     },
     {
-      "id": "web_src_lib_components_ui_formfield_props",
+      "id": "web_src_lib_features_artifacts_renderers_fallbackrenderer_props",
       "label": "Props",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
+      "community": 31,
+      "community_name": "TranscriptRenderer.svelte",
       "file_type": "code",
       "norm_label": "props",
-      "source_file": "web/src/lib/components/ui/FormField.svelte",
-      "source_location": "L6"
+      "source_file": "web/src/lib/features/artifacts/renderers/FallbackRenderer.svelte",
+      "source_location": "L5"
     },
     {
       "id": "web_src_lib_features_artifacts_renderers_transcriptrenderer_props",
@@ -275,6 +262,19 @@
       "norm_label": "apierror",
       "source_file": "web/src/lib/api/client.ts",
       "source_location": "L9"
+    },
+    {
+      "id": "web_src_lib_components_ui_statusbadge_props",
+      "label": "Props",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 55,
+      "community_name": "StatusBadge.svelte",
+      "file_type": "code",
+      "norm_label": "props",
+      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
+      "source_location": "L5"
     },
     {
       "id": "web_scripts_check_design_check",
@@ -397,6 +397,18 @@
       "source_location": "L21"
     },
     {
+      "id": "web_src_lib_vitest_examples_greet_greet",
+      "label": "greet()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 16,
+      "community_name": "SessionsTable.svelte",
+      "file_type": "code",
+      "norm_label": "greet()",
+      "source_file": "web/src/lib/vitest-examples/greet.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "web_src_lib_features_artifacts_artifact_utils_newestfirst",
       "label": "newestFirst()",
       "_callable": true,
@@ -431,18 +443,6 @@
       "norm_label": "getrenderer()",
       "source_file": "web/src/lib/features/artifacts/renderers/index.ts",
       "source_location": "L16"
-    },
-    {
-      "id": "web_src_lib_vitest_examples_greet_greet",
-      "label": "greet()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "greet()",
-      "source_file": "web/src/lib/vitest-examples/greet.ts",
-      "source_location": "L1"
     },
     {
       "id": "web_src_lib_api_client_apierror_constructor",
@@ -697,18 +697,6 @@
       "source_location": "L337"
     },
     {
-      "id": "src_orchestrator_orchestrator",
-      "label": "Orchestrator",
-      "_origin": "ast",
-      "_rust_declaration_count": 1,
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "orchestrator",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L133"
-    },
-    {
       "id": "src_syncflow_client_deviceregistration",
       "label": "DeviceRegistration",
       "_origin": "ast",
@@ -755,18 +743,6 @@
       "norm_label": "rabbitmqparams",
       "source_file": "src/syncflow/session_listener.rs",
       "source_location": "L69"
-    },
-    {
-      "id": "src_syncflow_session_listener_syncflowsessionlistener",
-      "label": "SyncFlowSessionListener",
-      "_origin": "ast",
-      "_rust_declaration_count": 1,
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "syncflowsessionlistener",
-      "source_file": "src/syncflow/session_listener.rs",
-      "source_location": "L99"
     },
     {
       "id": "src_syncflow_tokens_sessiontokenprovider",
@@ -822,7 +798,7 @@
       "_origin": "ast",
       "_rust_declaration_count": 1,
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": "sessiondetails",
       "source_file": "src/api/models.rs",
@@ -834,7 +810,7 @@
       "_origin": "ast",
       "_rust_declaration_count": 1,
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": "sessionparticipant",
       "source_file": "src/api/models.rs",
@@ -913,18 +889,6 @@
       "source_location": "L19"
     },
     {
-      "id": "src_syncflow_session_listener_consumerexit",
-      "label": "ConsumerExit",
-      "_origin": "ast",
-      "_rust_declaration_count": 1,
-      "community": 2,
-      "community_name": ".run_once",
-      "file_type": "code",
-      "norm_label": "consumerexit",
-      "source_file": "src/syncflow/session_listener.rs",
-      "source_location": "L30"
-    },
-    {
       "id": "src_syncflow_session_listener_syncflowsessionlistenererror",
       "label": "SyncFlowSessionListenerError",
       "_origin": "ast",
@@ -990,23 +954,23 @@
       "_origin": "ast",
       "_rust_declaration_count": 1,
       "community": 25,
-      "community_name": "main.rs",
+      "community_name": "crate",
       "file_type": "code",
       "norm_label": "artifactrequest",
       "source_file": "src/api/artifacts.rs",
       "source_location": "L9"
     },
     {
-      "id": "src_api_mod_appstate",
-      "label": "AppState",
+      "id": "src_syncflow_session_listener_syncflowsessionlistener",
+      "label": "SyncFlowSessionListener",
       "_origin": "ast",
       "_rust_declaration_count": 1,
-      "community": 25,
-      "community_name": "main.rs",
+      "community": 26,
+      "community_name": "session_listener.rs",
       "file_type": "code",
-      "norm_label": "appstate",
-      "source_file": "src/api/mod.rs",
-      "source_location": "L12"
+      "norm_label": "syncflowsessionlistener",
+      "source_file": "src/syncflow/session_listener.rs",
+      "source_location": "L99"
     },
     {
       "id": "src_launcher_dispatcher_launcher_dispatcherlauncher",
@@ -1165,6 +1129,30 @@
       "source_location": "L18"
     },
     {
+      "id": "src_api_mod_appstate",
+      "label": "AppState",
+      "_origin": "ast",
+      "_rust_declaration_count": 1,
+      "community": 51,
+      "community_name": "AppState",
+      "file_type": "code",
+      "norm_label": "appstate",
+      "source_file": "src/api/mod.rs",
+      "source_location": "L13"
+    },
+    {
+      "id": "src_syncflow_session_listener_consumerexit",
+      "label": "ConsumerExit",
+      "_origin": "ast",
+      "_rust_declaration_count": 1,
+      "community": 57,
+      "community_name": "ConsumerExit",
+      "file_type": "code",
+      "norm_label": "consumerexit",
+      "source_file": "src/syncflow/session_listener.rs",
+      "source_location": "L30"
+    },
+    {
       "id": "src_common_config_appconfig",
       "label": "AppConfig",
       "_origin": "ast",
@@ -1237,16 +1225,16 @@
       "source_location": "L189"
     },
     {
-      "id": "src_common_config_streamconfig",
-      "label": "StreamConfig",
+      "id": "src_orchestrator_orchestrator",
+      "label": "Orchestrator",
       "_origin": "ast",
       "_rust_declaration_count": 1,
       "community": 6,
       "community_name": "common/config.rs",
       "file_type": "code",
-      "norm_label": "streamconfig",
-      "source_file": "src/common/config.rs",
-      "source_location": "L96"
+      "norm_label": "orchestrator",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L133"
     },
     {
       "id": "src_launcher_process_launcher_processlauncher",
@@ -1271,6 +1259,18 @@
       "norm_label": "redisconfig",
       "source_file": "src/common/config.rs",
       "source_location": "L7"
+    },
+    {
+      "id": "src_common_config_streamconfig",
+      "label": "StreamConfig",
+      "_origin": "ast",
+      "_rust_declaration_count": 1,
+      "community": 8,
+      "community_name": "ClientError",
+      "file_type": "code",
+      "norm_label": "streamconfig",
+      "source_file": "src/common/config.rs",
+      "source_location": "L96"
     },
     {
       "id": "src_redis_client_clienterror",
@@ -2356,6 +2356,17 @@
       "source_file": "flowbite-svelte"
     },
     {
+      "id": "flowbite_svelte_icons",
+      "label": "flowbite-svelte-icons",
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "flowbite-svelte",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "norm_label": "flowbite-svelte-icons",
+      "source_file": "flowbite-svelte-icons"
+    },
+    {
       "id": "web_src_lib_components_ui_appfooter",
       "label": "AppFooter.svelte",
       "_origin": "ast",
@@ -2411,48 +2422,48 @@
       "source_location": "L14"
     },
     {
-      "id": "web_src_lib_components_ui_statusbadge",
-      "label": "StatusBadge.svelte",
+      "id": "web_src_lib_components_ui_formfield",
+      "label": "FormField.svelte",
       "_origin": "ast",
       "community": 12,
       "community_name": "flowbite-svelte",
       "file_type": "code",
-      "norm_label": "statusbadge.svelte",
-      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
+      "norm_label": "formfield.svelte",
+      "source_file": "web/src/lib/components/ui/FormField.svelte",
       "source_location": "L1"
     },
     {
-      "id": "web_src_lib_components_ui_statusbadge_color",
+      "id": "web_src_lib_components_ui_formfield_color",
       "label": "color",
       "_origin": "ast",
       "community": 12,
       "community_name": "flowbite-svelte",
       "file_type": "code",
       "norm_label": "color",
-      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
-      "source_location": "L20"
+      "source_file": "web/src/lib/components/ui/FormField.svelte",
+      "source_location": "L30"
     },
     {
-      "id": "web_src_lib_components_ui_statusbadge_colormap",
-      "label": "colorMap",
+      "id": "web_src_lib_components_ui_formfield_describedby",
+      "label": "describedBy",
       "_origin": "ast",
       "community": 12,
       "community_name": "flowbite-svelte",
       "file_type": "code",
-      "norm_label": "colormap",
-      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
-      "source_location": "L11"
+      "norm_label": "describedby",
+      "source_file": "web/src/lib/components/ui/FormField.svelte",
+      "source_location": "L31"
     },
     {
-      "id": "web_src_lib_components_ui_statusbadge_status",
-      "label": "{ status }",
+      "id": "web_src_lib_components_ui_formfield_id_label_value_bindable_type_text_placeholder_required_false_disabled_false_helper_error",
+      "label": "{\n\t\tid,\n\t\tlabel,\n\t\tvalue = $bindable(''),\n\t\ttype = 'text',\n\t\tplaceholder,\n\t\trequired = false,\n\t\tdisabled = false,\n\t\thelper,\n\t\terror\n\t}",
       "_origin": "ast",
       "community": 12,
       "community_name": "flowbite-svelte",
       "file_type": "code",
-      "norm_label": "{ status }",
-      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
-      "source_location": "L9"
+      "norm_label": "{\n\t\tid,\n\t\tlabel,\n\t\tvalue = $bindable(''),\n\t\ttype = 'text',\n\t\tplaceholder,\n\t\trequired = false,\n\t\tdisabled = false,\n\t\thelper,\n\t\terror\n\t}",
+      "source_file": "web/src/lib/components/ui/FormField.svelte",
+      "source_location": "L18"
     },
     {
       "id": "web_src_lib_features_artifacts_artifactqueryform",
@@ -2488,26 +2499,48 @@
       "source_location": "L14"
     },
     {
-      "id": "web_src_lib_features_artifacts_renderers_fallbackrenderer",
-      "label": "FallbackRenderer.svelte",
+      "id": "web_src_routes_design_page",
+      "label": "design/+page.svelte",
       "_origin": "ast",
       "community": 12,
       "community_name": "flowbite-svelte",
       "file_type": "code",
-      "norm_label": "fallbackrenderer.svelte",
-      "source_file": "web/src/lib/features/artifacts/renderers/FallbackRenderer.svelte",
+      "norm_label": "design/+page.svelte",
+      "source_file": "web/src/routes/design/+page.svelte",
       "source_location": "L1"
     },
     {
-      "id": "web_src_lib_features_artifacts_renderers_fallbackrenderer_artifact",
-      "label": "{ artifact }",
+      "id": "web_src_routes_design_page_email",
+      "label": "email",
       "_origin": "ast",
       "community": 12,
       "community_name": "flowbite-svelte",
       "file_type": "code",
-      "norm_label": "{ artifact }",
-      "source_file": "web/src/lib/features/artifacts/renderers/FallbackRenderer.svelte",
-      "source_location": "L9"
+      "norm_label": "email",
+      "source_file": "web/src/routes/design/+page.svelte",
+      "source_location": "L60"
+    },
+    {
+      "id": "web_src_routes_design_page_shades",
+      "label": "shades",
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "flowbite-svelte",
+      "file_type": "code",
+      "norm_label": "shades",
+      "source_file": "web/src/routes/design/+page.svelte",
+      "source_location": "L16"
+    },
+    {
+      "id": "web_src_routes_design_page_swatches",
+      "label": "swatches",
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "flowbite-svelte",
+      "file_type": "code",
+      "norm_label": "swatches",
+      "source_file": "web/src/routes/design/+page.svelte",
+      "source_location": "L18"
     },
     {
       "id": "web_src_routes_layout_children",
@@ -2576,6 +2609,105 @@
       "source_location": "L31"
     },
     {
+      "id": "ref_flowbite_svelte_icons",
+      "label": "flowbite-svelte-icons",
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "flowbite-svelte",
+      "file_type": "concept",
+      "norm_label": "flowbite-svelte-icons",
+      "source_file": "web/package.json",
+      "source_location": "L32"
+    },
+    {
+      "id": "projectclienterror",
+      "label": "ProjectClientError",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "projectclienterror",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_error",
+      "label": "src/error.rs",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "src/error.rs",
+      "source_file": "src/error.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_error_invalid_key_component_is_bad_request",
+      "label": "invalid_key_component_is_bad_request()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "invalid_key_component_is_bad_request()",
+      "source_file": "src/error.rs",
+      "source_location": "L102"
+    },
+    {
+      "id": "src_error_missing_field_is_bad_request",
+      "label": "missing_field_is_bad_request()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "missing_field_is_bad_request()",
+      "source_file": "src/error.rs",
+      "source_location": "L96"
+    },
+    {
+      "id": "src_error_queue_errors_are_internal",
+      "label": "queue_errors_are_internal()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "queue_errors_are_internal()",
+      "source_file": "src/error.rs",
+      "source_location": "L121"
+    },
+    {
+      "id": "src_error_rs_configerror",
+      "label": "ConfigError",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "configerror",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_error_syncflow_errors_convert_with_question_mark",
+      "label": "syncflow_errors_convert_with_question_mark()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "syncflow_errors_convert_with_question_mark()",
+      "source_file": "src/error.rs",
+      "source_location": "L127"
+    },
+    {
+      "id": "src_error_syncflow_response_errors_are_bad_gateway",
+      "label": "syncflow_response_errors_are_bad_gateway()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "syncflow_response_errors_are_bad_gateway()",
+      "source_file": "src/error.rs",
+      "source_location": "L115"
+    },
+    {
       "id": "src_launcher_dispatcher_launcher_mocktokenprovider_issue",
       "label": ".issue()",
       "_origin": "ast",
@@ -2598,169 +2730,15 @@
       "source_location": "L340"
     },
     {
-      "id": "src_orchestrator",
-      "label": "orchestrator.rs",
+      "id": "src_redis_mod",
+      "label": "redis/mod.rs",
       "_origin": "ast",
       "community": 13,
       "community_name": "SyncFlowError",
       "file_type": "code",
-      "norm_label": "orchestrator.rs",
-      "source_file": "src/orchestrator.rs",
+      "norm_label": "redis/mod.rs",
+      "source_file": "src/redis/mod.rs",
       "source_location": "L1"
-    },
-    {
-      "id": "src_orchestrator_backoff_doubles_and_caps",
-      "label": "backoff_doubles_and_caps()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "backoff_doubles_and_caps()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L349"
-    },
-    {
-      "id": "src_orchestrator_jitter_stays_within_bounds",
-      "label": "jitter_stays_within_bounds()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "jitter_stays_within_bounds()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L365"
-    },
-    {
-      "id": "src_orchestrator_launch_active_sessions",
-      "label": "launch_active_sessions()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "launch_active_sessions()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L27"
-    },
-    {
-      "id": "src_orchestrator_max_backoff_below_interval_keeps_interval",
-      "label": "max_backoff_below_interval_keeps_interval()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "max_backoff_below_interval_keeps_interval()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L360"
-    },
-    {
-      "id": "src_orchestrator_no_failures_uses_polling_interval",
-      "label": "no_failures_uses_polling_interval()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "no_failures_uses_polling_interval()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L344"
-    },
-    {
-      "id": "src_orchestrator_orchestrator_new",
-      "label": ".new()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": ".new()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L140"
-    },
-    {
-      "id": "src_orchestrator_orchestrator_start",
-      "label": ".start()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": ".start()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L150"
-    },
-    {
-      "id": "src_orchestrator_orchestrator_start_with_launcher",
-      "label": ".start_with_launcher()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": ".start_with_launcher()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L260"
-    },
-    {
-      "id": "src_orchestrator_orchestrator_stop",
-      "label": ".stop()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": ".stop()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L329"
-    },
-    {
-      "id": "src_orchestrator_poll_delay",
-      "label": "poll_delay()",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "poll_delay()",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L114"
-    },
-    {
-      "id": "src_orchestrator_rs_cancellationtoken",
-      "label": "CancellationToken",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "cancellationtoken",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "src_orchestrator_rs_l",
-      "label": "L",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "l",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "src_orchestrator_rs_tasktracker",
-      "label": "TaskTracker",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "tasktracker",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "src_orchestrator_sec",
-      "label": "SEC",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "SyncFlowError",
-      "file_type": "code",
-      "norm_label": "sec",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L341"
     },
     {
       "id": "src_syncflow_client",
@@ -2840,6 +2818,17 @@
       "source_location": ""
     },
     {
+      "id": "src_syncflow_error",
+      "label": "syncflow/error.rs",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "syncflow/error.rs",
+      "source_file": "src/syncflow/error.rs",
+      "source_location": "L1"
+    },
+    {
       "id": "src_syncflow_error_syncflowerror_api",
       "label": "Api",
       "_origin": "ast",
@@ -2882,6 +2871,17 @@
       "norm_label": "missingserverurl",
       "source_file": "src/syncflow/error.rs",
       "source_location": "L14"
+    },
+    {
+      "id": "src_syncflow_mod",
+      "label": "syncflow/mod.rs",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "syncflow/mod.rs",
+      "source_file": "src/syncflow/mod.rs",
+      "source_location": "L1"
     },
     {
       "id": "src_syncflow_session_listener_rabbitmqparams_from",
@@ -3401,13 +3401,46 @@
       "source_location": "L19"
     },
     {
-      "id": "projectclienterror",
-      "label": "ProjectClientError",
+      "id": "web_src_lib_vitest_examples_greet",
+      "label": "greet.ts",
+      "_origin": "ast",
+      "community": 16,
+      "community_name": "SessionsTable.svelte",
+      "file_type": "code",
+      "norm_label": "greet.ts",
+      "source_file": "web/src/lib/vitest-examples/greet.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "web_src_lib_vitest_examples_greet_spec",
+      "label": "greet.spec.ts",
+      "_origin": "ast",
+      "community": 16,
+      "community_name": "SessionsTable.svelte",
+      "file_type": "code",
+      "norm_label": "greet.spec.ts",
+      "source_file": "web/src/lib/vitest-examples/greet.spec.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_vitest",
+      "label": "vitest",
+      "_origin": "ast",
+      "community": 16,
+      "community_name": "SessionsTable.svelte",
+      "file_type": "concept",
+      "norm_label": "vitest",
+      "source_file": "web/package.json",
+      "source_location": "L43"
+    },
+    {
+      "id": "serialize",
+      "label": "Serialize",
       "_origin": "ast",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
-      "norm_label": "projectclienterror",
+      "norm_label": "serialize",
       "source_file": "",
       "source_location": ""
     },
@@ -3416,7 +3449,7 @@
       "label": "SessionParticipantResponse",
       "_origin": "ast",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": "sessionparticipantresponse",
       "source_file": "",
@@ -3427,7 +3460,7 @@
       "label": "api/models.rs",
       "_origin": "ast",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": "api/models.rs",
       "source_file": "src/api/models.rs",
@@ -3438,7 +3471,7 @@
       "label": "MILLIS_PER_SEC",
       "_origin": "ast",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": "millis_per_sec",
       "source_file": "src/api/models.rs",
@@ -3449,7 +3482,7 @@
       "label": "NANOS_PER_MILLI",
       "_origin": "ast",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": "nanos_per_milli",
       "source_file": "src/api/models.rs",
@@ -3460,7 +3493,7 @@
       "label": "normalizes_timestamps_to_millis()",
       "_origin": "ast",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": "normalizes_timestamps_to_millis()",
       "source_file": "src/api/models.rs",
@@ -3471,7 +3504,7 @@
       "label": "ProjectSessionResponse",
       "_origin": "ast",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": "projectsessionresponse",
       "source_file": "",
@@ -3482,7 +3515,7 @@
       "label": ".from()",
       "_origin": "ast",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": ".from()",
       "source_file": "src/api/models.rs",
@@ -3493,121 +3526,11 @@
       "label": ".from()",
       "_origin": "ast",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "file_type": "code",
       "norm_label": ".from()",
       "source_file": "src/api/models.rs",
       "source_location": "L64"
-    },
-    {
-      "id": "src_error",
-      "label": "src/error.rs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "src/error.rs",
-      "source_file": "src/error.rs",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_error_invalid_key_component_is_bad_request",
-      "label": "invalid_key_component_is_bad_request()",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "invalid_key_component_is_bad_request()",
-      "source_file": "src/error.rs",
-      "source_location": "L102"
-    },
-    {
-      "id": "src_error_missing_field_is_bad_request",
-      "label": "missing_field_is_bad_request()",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "missing_field_is_bad_request()",
-      "source_file": "src/error.rs",
-      "source_location": "L96"
-    },
-    {
-      "id": "src_error_queue_errors_are_internal",
-      "label": "queue_errors_are_internal()",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "queue_errors_are_internal()",
-      "source_file": "src/error.rs",
-      "source_location": "L121"
-    },
-    {
-      "id": "src_error_rs_configerror",
-      "label": "ConfigError",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "configerror",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "src_error_syncflow_errors_convert_with_question_mark",
-      "label": "syncflow_errors_convert_with_question_mark()",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "syncflow_errors_convert_with_question_mark()",
-      "source_file": "src/error.rs",
-      "source_location": "L127"
-    },
-    {
-      "id": "src_error_syncflow_response_errors_are_bad_gateway",
-      "label": "syncflow_response_errors_are_bad_gateway()",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "syncflow_response_errors_are_bad_gateway()",
-      "source_file": "src/error.rs",
-      "source_location": "L115"
-    },
-    {
-      "id": "src_redis_mod",
-      "label": "redis/mod.rs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "redis/mod.rs",
-      "source_file": "src/redis/mod.rs",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_syncflow_error",
-      "label": "syncflow/error.rs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "syncflow/error.rs",
-      "source_file": "src/syncflow/error.rs",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_syncflow_mod",
-      "label": "syncflow/mod.rs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "file_type": "code",
-      "norm_label": "syncflow/mod.rs",
-      "source_file": "src/syncflow/mod.rs",
-      "source_location": "L1"
     },
     {
       "id": "src_common_artifacts_crud",
@@ -3841,6 +3764,149 @@
       "source_location": "L1"
     },
     {
+      "id": "tests_config",
+      "label": "tests/config.rs",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "tests/config.rs",
+      "source_file": "tests/config.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "tests_config_defaults_apply_without_optional_sections",
+      "label": "defaults_apply_without_optional_sections()",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "defaults_apply_without_optional_sections()",
+      "source_file": "tests/config.rs",
+      "source_location": "L42"
+    },
+    {
+      "id": "tests_config_device_comments_default_and_override",
+      "label": "device_comments_default_and_override()",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "device_comments_default_and_override()",
+      "source_file": "tests/config.rs",
+      "source_location": "L51"
+    },
+    {
+      "id": "tests_config_example_config_is_complete_and_valid",
+      "label": "example_config_is_complete_and_valid()",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "example_config_is_complete_and_valid()",
+      "source_file": "tests/config.rs",
+      "source_location": "L123"
+    },
+    {
+      "id": "tests_config_invalid_log_format_is_rejected",
+      "label": "invalid_log_format_is_rejected()",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "invalid_log_format_is_rejected()",
+      "source_file": "tests/config.rs",
+      "source_location": "L112"
+    },
+    {
+      "id": "tests_config_logging_section_is_read",
+      "label": "logging_section_is_read()",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "logging_section_is_read()",
+      "source_file": "tests/config.rs",
+      "source_location": "L98"
+    },
+    {
+      "id": "tests_config_parse",
+      "label": "parse()",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "parse()",
+      "source_file": "tests/config.rs",
+      "source_location": "L31"
+    },
+    {
+      "id": "tests_config_partial_logging_section_uses_defaults",
+      "label": "partial_logging_section_uses_defaults()",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "partial_logging_section_uses_defaults()",
+      "source_file": "tests/config.rs",
+      "source_location": "L105"
+    },
+    {
+      "id": "tests_config_participant_identity_default_and_override",
+      "label": "participant_identity_default_and_override()",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "participant_identity_default_and_override()",
+      "source_file": "tests/config.rs",
+      "source_location": "L74"
+    },
+    {
+      "id": "tests_config_root",
+      "label": "ROOT",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "root",
+      "source_file": "tests/config.rs",
+      "source_location": "L4"
+    },
+    {
+      "id": "tests_config_rs_configerror",
+      "label": "ConfigError",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "configerror",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "tests_config_tables",
+      "label": "TABLES",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "tables",
+      "source_file": "tests/config.rs",
+      "source_location": "L11"
+    },
+    {
+      "id": "tests_config_zero_limits_are_rejected",
+      "label": "zero_limits_are_rejected()",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "artifacts_crud.rs",
+      "file_type": "code",
+      "norm_label": "zero_limits_are_rejected()",
+      "source_file": "tests/config.rs",
+      "source_location": "L117"
+    },
+    {
       "id": "src_launcher_mod",
       "label": "launcher/mod.rs",
       "_origin": "ast",
@@ -3927,28 +3993,6 @@
       "norm_label": "connection",
       "source_file": "",
       "source_location": ""
-    },
-    {
-      "id": "src_syncflow_session_listener_consumerexit_cancelledbyuser",
-      "label": "CancelledByUser",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": ".run_once",
-      "file_type": "code",
-      "norm_label": "cancelledbyuser",
-      "source_file": "src/syncflow/session_listener.rs",
-      "source_location": "L31"
-    },
-    {
-      "id": "src_syncflow_session_listener_consumerexit_streamended",
-      "label": "StreamEnded",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": ".run_once",
-      "file_type": "code",
-      "norm_label": "streamended",
-      "source_file": "src/syncflow/session_listener.rs",
-      "source_location": "L32"
     },
     {
       "id": "src_syncflow_session_listener_mocklauncher_new",
@@ -4524,297 +4568,220 @@
       "source_location": "L65"
     },
     {
-      "id": "flowbite_svelte_icons",
-      "label": "flowbite-svelte-icons",
+      "id": "web_package_scripts",
+      "label": "scripts",
       "_origin": "ast",
       "community": 23,
-      "community_name": "FormField.svelte",
-      "confidence": "EXTRACTED",
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "flowbite-svelte-icons",
-      "source_file": "flowbite-svelte-icons"
-    },
-    {
-      "id": "web_src_lib_components_ui_formfield",
-      "label": "FormField.svelte",
-      "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
-      "file_type": "code",
-      "norm_label": "formfield.svelte",
-      "source_file": "web/src/lib/components/ui/FormField.svelte",
-      "source_location": "L1"
-    },
-    {
-      "id": "web_src_lib_components_ui_formfield_color",
-      "label": "color",
-      "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
-      "file_type": "code",
-      "norm_label": "color",
-      "source_file": "web/src/lib/components/ui/FormField.svelte",
-      "source_location": "L30"
-    },
-    {
-      "id": "web_src_lib_components_ui_formfield_describedby",
-      "label": "describedBy",
-      "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
-      "file_type": "code",
-      "norm_label": "describedby",
-      "source_file": "web/src/lib/components/ui/FormField.svelte",
-      "source_location": "L31"
-    },
-    {
-      "id": "web_src_lib_components_ui_formfield_id_label_value_bindable_type_text_placeholder_required_false_disabled_false_helper_error",
-      "label": "{\n\t\tid,\n\t\tlabel,\n\t\tvalue = $bindable(''),\n\t\ttype = 'text',\n\t\tplaceholder,\n\t\trequired = false,\n\t\tdisabled = false,\n\t\thelper,\n\t\terror\n\t}",
-      "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
-      "file_type": "code",
-      "norm_label": "{\n\t\tid,\n\t\tlabel,\n\t\tvalue = $bindable(''),\n\t\ttype = 'text',\n\t\tplaceholder,\n\t\trequired = false,\n\t\tdisabled = false,\n\t\thelper,\n\t\terror\n\t}",
-      "source_file": "web/src/lib/components/ui/FormField.svelte",
-      "source_location": "L18"
-    },
-    {
-      "id": "web_src_routes_design_page",
-      "label": "design/+page.svelte",
-      "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
-      "file_type": "code",
-      "norm_label": "design/+page.svelte",
-      "source_file": "web/src/routes/design/+page.svelte",
-      "source_location": "L1"
-    },
-    {
-      "id": "web_src_routes_design_page_email",
-      "label": "email",
-      "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
-      "file_type": "code",
-      "norm_label": "email",
-      "source_file": "web/src/routes/design/+page.svelte",
-      "source_location": "L60"
-    },
-    {
-      "id": "web_src_routes_design_page_shades",
-      "label": "shades",
-      "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
-      "file_type": "code",
-      "norm_label": "shades",
-      "source_file": "web/src/routes/design/+page.svelte",
-      "source_location": "L16"
-    },
-    {
-      "id": "web_src_routes_design_page_swatches",
-      "label": "swatches",
-      "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
-      "file_type": "code",
-      "norm_label": "swatches",
-      "source_file": "web/src/routes/design/+page.svelte",
-      "source_location": "L18"
-    },
-    {
-      "id": "ref_flowbite_svelte_icons",
-      "label": "flowbite-svelte-icons",
-      "_origin": "ast",
-      "community": 23,
-      "community_name": "FormField.svelte",
-      "file_type": "concept",
-      "norm_label": "flowbite-svelte-icons",
+      "norm_label": "scripts",
       "source_file": "web/package.json",
-      "source_location": "L32"
+      "source_location": "L6"
     },
     {
-      "id": "tests_config",
-      "label": "tests/config.rs",
+      "id": "web_package_scripts_build",
+      "label": "build",
       "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
+      "community": 23,
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "tests/config.rs",
-      "source_file": "tests/config.rs",
-      "source_location": "L1"
+      "norm_label": "build",
+      "source_file": "web/package.json",
+      "source_location": "L9"
     },
     {
-      "id": "tests_config_defaults_apply_without_optional_sections",
-      "label": "defaults_apply_without_optional_sections()",
+      "id": "web_package_scripts_check",
+      "label": "check",
       "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
+      "community": 23,
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "defaults_apply_without_optional_sections()",
-      "source_file": "tests/config.rs",
-      "source_location": "L42"
+      "norm_label": "check",
+      "source_file": "web/package.json",
+      "source_location": "L12"
     },
     {
-      "id": "tests_config_device_comments_default_and_override",
-      "label": "device_comments_default_and_override()",
+      "id": "web_package_scripts_check_design",
+      "label": "check:design",
       "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
+      "community": 23,
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "device_comments_default_and_override()",
-      "source_file": "tests/config.rs",
-      "source_location": "L51"
+      "norm_label": "check:design",
+      "source_file": "web/package.json",
+      "source_location": "L18"
     },
     {
-      "id": "tests_config_example_config_is_complete_and_valid",
-      "label": "example_config_is_complete_and_valid()",
+      "id": "web_package_scripts_check_watch",
+      "label": "check:watch",
       "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
+      "community": 23,
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "example_config_is_complete_and_valid()",
-      "source_file": "tests/config.rs",
-      "source_location": "L123"
+      "norm_label": "check:watch",
+      "source_file": "web/package.json",
+      "source_location": "L13"
     },
     {
-      "id": "tests_config_invalid_log_format_is_rejected",
-      "label": "invalid_log_format_is_rejected()",
+      "id": "web_package_scripts_dev",
+      "label": "dev",
       "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
+      "community": 23,
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "invalid_log_format_is_rejected()",
-      "source_file": "tests/config.rs",
-      "source_location": "L112"
+      "norm_label": "dev",
+      "source_file": "web/package.json",
+      "source_location": "L8"
     },
     {
-      "id": "tests_config_logging_section_is_read",
-      "label": "logging_section_is_read()",
+      "id": "web_package_scripts_format",
+      "label": "format",
       "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
+      "community": 23,
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "logging_section_is_read()",
-      "source_file": "tests/config.rs",
-      "source_location": "L98"
+      "norm_label": "format",
+      "source_file": "web/package.json",
+      "source_location": "L15"
     },
     {
-      "id": "tests_config_parse",
-      "label": "parse()",
+      "id": "web_package_scripts_lint",
+      "label": "lint",
       "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
+      "community": 23,
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "parse()",
-      "source_file": "tests/config.rs",
-      "source_location": "L31"
+      "norm_label": "lint",
+      "source_file": "web/package.json",
+      "source_location": "L14"
     },
     {
-      "id": "tests_config_partial_logging_section_uses_defaults",
-      "label": "partial_logging_section_uses_defaults()",
+      "id": "web_package_scripts_prepare",
+      "label": "prepare",
       "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
+      "community": 23,
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "partial_logging_section_uses_defaults()",
-      "source_file": "tests/config.rs",
-      "source_location": "L105"
-    },
-    {
-      "id": "tests_config_participant_identity_default_and_override",
-      "label": "participant_identity_default_and_override()",
-      "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
-      "file_type": "code",
-      "norm_label": "participant_identity_default_and_override()",
-      "source_file": "tests/config.rs",
-      "source_location": "L74"
-    },
-    {
-      "id": "tests_config_root",
-      "label": "ROOT",
-      "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
-      "file_type": "code",
-      "norm_label": "root",
-      "source_file": "tests/config.rs",
-      "source_location": "L4"
-    },
-    {
-      "id": "tests_config_rs_configerror",
-      "label": "ConfigError",
-      "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
-      "file_type": "code",
-      "norm_label": "configerror",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "tests_config_tables",
-      "label": "TABLES",
-      "_origin": "ast",
-      "community": 24,
-      "community_name": "tests/config.rs",
-      "file_type": "code",
-      "norm_label": "tables",
-      "source_file": "tests/config.rs",
+      "norm_label": "prepare",
+      "source_file": "web/package.json",
       "source_location": "L11"
     },
     {
-      "id": "tests_config_zero_limits_are_rejected",
-      "label": "zero_limits_are_rejected()",
+      "id": "web_package_scripts_preview",
+      "label": "preview",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "preview",
+      "source_file": "web/package.json",
+      "source_location": "L10"
+    },
+    {
+      "id": "web_package_scripts_test",
+      "label": "test",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "test",
+      "source_file": "web/package.json",
+      "source_location": "L17"
+    },
+    {
+      "id": "web_package_scripts_test_unit",
+      "label": "test:unit",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "test:unit",
+      "source_file": "web/package.json",
+      "source_location": "L16"
+    },
+    {
+      "id": "web_package_scripts_typegen",
+      "label": "typegen",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "typegen",
+      "source_file": "web/package.json",
+      "source_location": "L7"
+    },
+    {
+      "id": "src_room_mod",
+      "label": "room/mod.rs",
       "_origin": "ast",
       "community": 24,
-      "community_name": "tests/config.rs",
+      "community_name": "stream_worker.rs",
       "file_type": "code",
-      "norm_label": "zero_limits_are_rejected()",
-      "source_file": "tests/config.rs",
-      "source_location": "L117"
+      "norm_label": "room/mod.rs",
+      "source_file": "src/room/mod.rs",
+      "source_location": "L1"
     },
     {
-      "id": "response",
-      "label": "Response",
+      "id": "src_room_room_task",
+      "label": "room_task.rs",
       "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
+      "community": 24,
+      "community_name": "stream_worker.rs",
       "file_type": "code",
-      "norm_label": "response",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "room_task.rs",
+      "source_file": "src/room/room_task.rs",
+      "source_location": "L1"
     },
     {
-      "id": "sessiondetails",
-      "label": "SessionDetails",
+      "id": "src_room_room_task_run",
+      "label": "run()",
       "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
+      "community": 24,
+      "community_name": "stream_worker.rs",
       "file_type": "code",
-      "norm_label": "sessiondetails",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "run()",
+      "source_file": "src/room/room_task.rs",
+      "source_location": "L13"
     },
     {
-      "id": "socketaddr",
-      "label": "SocketAddr",
+      "id": "src_room_stream_worker",
+      "label": "stream_worker.rs",
       "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
+      "community": 24,
+      "community_name": "stream_worker.rs",
       "file_type": "code",
-      "norm_label": "socketaddr",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "stream_worker.rs",
+      "source_file": "src/room/stream_worker.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_room_stream_worker_generate_worker_id",
+      "label": "generate_worker_id()",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "stream_worker.rs",
+      "file_type": "code",
+      "norm_label": "generate_worker_id()",
+      "source_file": "src/room/stream_worker.rs",
+      "source_location": "L13"
+    },
+    {
+      "id": "src_room_stream_worker_run",
+      "label": "run()",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "stream_worker.rs",
+      "file_type": "code",
+      "norm_label": "run()",
+      "source_file": "src/room/stream_worker.rs",
+      "source_location": "L26"
     },
     {
       "id": "src_api_artifacts",
       "label": "artifacts.rs",
       "_origin": "ast",
       "community": 25,
-      "community_name": "main.rs",
+      "community_name": "crate",
       "file_type": "code",
       "norm_label": "artifacts.rs",
       "source_file": "src/api/artifacts.rs",
@@ -4825,7 +4792,7 @@
       "label": "query_artifacts()",
       "_origin": "ast",
       "community": 25,
-      "community_name": "main.rs",
+      "community_name": "crate",
       "file_type": "code",
       "norm_label": "query_artifacts()",
       "source_file": "src/api/artifacts.rs",
@@ -4836,7 +4803,7 @@
       "label": "Artifact",
       "_origin": "ast",
       "community": 25,
-      "community_name": "main.rs",
+      "community_name": "crate",
       "file_type": "code",
       "norm_label": "artifact",
       "source_file": "",
@@ -4847,242 +4814,22 @@
       "label": "State",
       "_origin": "ast",
       "community": 25,
-      "community_name": "main.rs",
+      "community_name": "crate",
       "file_type": "code",
       "norm_label": "state",
       "source_file": "",
       "source_location": ""
-    },
-    {
-      "id": "src_api_mod",
-      "label": "api/mod.rs",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "api/mod.rs",
-      "source_file": "src/api/mod.rs",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_api_mod_run_server",
-      "label": "run_server()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "run_server()",
-      "source_file": "src/api/mod.rs",
-      "source_location": "L18"
     },
     {
       "id": "src_api_sessions",
       "label": "sessions.rs",
       "_origin": "ast",
       "community": 25,
-      "community_name": "main.rs",
+      "community_name": "crate",
       "file_type": "code",
       "norm_label": "sessions.rs",
       "source_file": "src/api/sessions.rs",
       "source_location": "L1"
-    },
-    {
-      "id": "src_api_sessions_get_session_details_syncflow",
-      "label": "get_session_details_syncflow()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "get_session_details_syncflow()",
-      "source_file": "src/api/sessions.rs",
-      "source_location": "L21"
-    },
-    {
-      "id": "src_api_sessions_list_sessions",
-      "label": "list_sessions()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "list_sessions()",
-      "source_file": "src/api/sessions.rs",
-      "source_location": "L13"
-    },
-    {
-      "id": "src_api_sessions_rs_sessionrecord",
-      "label": "SessionRecord",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "sessionrecord",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "src_api_sessions_rs_state",
-      "label": "State",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "state",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "src_common_config_logformat_json",
-      "label": "Json",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "json",
-      "source_file": "src/common/config.rs",
-      "source_location": "L243"
-    },
-    {
-      "id": "src_error_apperror_into_response",
-      "label": ".into_response()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": ".into_response()",
-      "source_file": "src/error.rs",
-      "source_location": "L74"
-    },
-    {
-      "id": "src_error_apperror_status",
-      "label": ".status()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": ".status()",
-      "source_file": "src/error.rs",
-      "source_location": "L49"
-    },
-    {
-      "id": "src_error_server_errors_hide_details",
-      "label": "server_errors_hide_details()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "server_errors_hide_details()",
-      "source_file": "src/error.rs",
-      "source_location": "L136"
-    },
-    {
-      "id": "src_main",
-      "label": "main.rs",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "main.rs",
-      "source_file": "src/main.rs",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_main_await_shutdown",
-      "label": "await_shutdown()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "await_shutdown()",
-      "source_file": "src/main.rs",
-      "source_location": "L14"
-    },
-    {
-      "id": "src_main_main",
-      "label": "main()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "main()",
-      "source_file": "src/main.rs",
-      "source_location": "L30"
-    },
-    {
-      "id": "src_room_mod",
-      "label": "room/mod.rs",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "room/mod.rs",
-      "source_file": "src/room/mod.rs",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_room_room_task",
-      "label": "room_task.rs",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "room_task.rs",
-      "source_file": "src/room/room_task.rs",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_room_room_task_run",
-      "label": "run()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "run()",
-      "source_file": "src/room/room_task.rs",
-      "source_location": "L13"
-    },
-    {
-      "id": "src_room_stream_worker",
-      "label": "stream_worker.rs",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "stream_worker.rs",
-      "source_file": "src/room/stream_worker.rs",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_room_stream_worker_generate_worker_id",
-      "label": "generate_worker_id()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "generate_worker_id()",
-      "source_file": "src/room/stream_worker.rs",
-      "source_location": "L13"
-    },
-    {
-      "id": "src_room_stream_worker_run",
-      "label": "run()",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "run()",
-      "source_file": "src/room/stream_worker.rs",
-      "source_location": "L26"
-    },
-    {
-      "id": "statuscode",
-      "label": "StatusCode",
-      "_origin": "ast",
-      "community": 25,
-      "community_name": "main.rs",
-      "file_type": "code",
-      "norm_label": "statuscode",
-      "source_file": "",
-      "source_location": ""
     },
     {
       "id": "src_syncflow_session_listener",
@@ -5183,7 +4930,7 @@
       "node_kind": "heading",
       "norm_label": "acknowledgments",
       "source_file": "README.md",
-      "source_location": "L89"
+      "source_location": "L88"
     },
     {
       "id": "readme_api",
@@ -5195,7 +4942,7 @@
       "node_kind": "heading",
       "norm_label": "api",
       "source_file": "README.md",
-      "source_location": "L62"
+      "source_location": "L61"
     },
     {
       "id": "readme_configuration",
@@ -5219,7 +4966,7 @@
       "node_kind": "heading",
       "norm_label": "development",
       "source_file": "README.md",
-      "source_location": "L69"
+      "source_location": "L68"
     },
     {
       "id": "readme_features",
@@ -5243,7 +4990,7 @@
       "node_kind": "heading",
       "norm_label": "license",
       "source_file": "README.md",
-      "source_location": "L93"
+      "source_location": "L92"
     },
     {
       "id": "readme_project_layout",
@@ -5255,7 +5002,7 @@
       "node_kind": "heading",
       "norm_label": "project layout",
       "source_file": "README.md",
-      "source_location": "L80"
+      "source_location": "L79"
     },
     {
       "id": "readme_quick_start",
@@ -6018,6 +5765,28 @@
       "source_location": "L77"
     },
     {
+      "id": "web_src_lib_features_artifacts_renderers_fallbackrenderer",
+      "label": "FallbackRenderer.svelte",
+      "_origin": "ast",
+      "community": 31,
+      "community_name": "TranscriptRenderer.svelte",
+      "file_type": "code",
+      "norm_label": "fallbackrenderer.svelte",
+      "source_file": "web/src/lib/features/artifacts/renderers/FallbackRenderer.svelte",
+      "source_location": "L1"
+    },
+    {
+      "id": "web_src_lib_features_artifacts_renderers_fallbackrenderer_artifact",
+      "label": "{ artifact }",
+      "_origin": "ast",
+      "community": 31,
+      "community_name": "TranscriptRenderer.svelte",
+      "file_type": "code",
+      "norm_label": "{ artifact }",
+      "source_file": "web/src/lib/features/artifacts/renderers/FallbackRenderer.svelte",
+      "source_location": "L9"
+    },
+    {
       "id": "web_src_lib_features_artifacts_renderers_index",
       "label": "renderers/index.ts",
       "_origin": "ast",
@@ -6756,28 +6525,6 @@
       "source_file": "web/src/lib/assets/favicon.svg"
     },
     {
-      "id": "web_eslint_config",
-      "label": "eslint.config.js",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "eslint.config.js",
-      "source_file": "web/eslint.config.js",
-      "source_location": "L1"
-    },
-    {
-      "id": "web_eslint_config_gitignorepath",
-      "label": "gitignorePath",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "gitignorepath",
-      "source_file": "web/eslint.config.js",
-      "source_location": "L9"
-    },
-    {
       "id": "web_package",
       "label": "package.json",
       "_origin": "ast",
@@ -6787,28 +6534,6 @@
       "norm_label": "package.json",
       "source_file": "web/package.json",
       "source_location": "L1"
-    },
-    {
-      "id": "web_package_imports",
-      "label": "imports",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "imports",
-      "source_file": "web/package.json",
-      "source_location": "L45"
-    },
-    {
-      "id": "web_package_imports_lib",
-      "label": "#lib",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "#lib",
-      "source_file": "web/package.json",
-      "source_location": "L46"
     },
     {
       "id": "web_package_name",
@@ -6833,149 +6558,6 @@
       "source_location": "L3"
     },
     {
-      "id": "web_package_scripts",
-      "label": "scripts",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "scripts",
-      "source_file": "web/package.json",
-      "source_location": "L6"
-    },
-    {
-      "id": "web_package_scripts_build",
-      "label": "build",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "build",
-      "source_file": "web/package.json",
-      "source_location": "L9"
-    },
-    {
-      "id": "web_package_scripts_check",
-      "label": "check",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "check",
-      "source_file": "web/package.json",
-      "source_location": "L12"
-    },
-    {
-      "id": "web_package_scripts_check_design",
-      "label": "check:design",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "check:design",
-      "source_file": "web/package.json",
-      "source_location": "L18"
-    },
-    {
-      "id": "web_package_scripts_check_watch",
-      "label": "check:watch",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "check:watch",
-      "source_file": "web/package.json",
-      "source_location": "L13"
-    },
-    {
-      "id": "web_package_scripts_dev",
-      "label": "dev",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "dev",
-      "source_file": "web/package.json",
-      "source_location": "L8"
-    },
-    {
-      "id": "web_package_scripts_format",
-      "label": "format",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "format",
-      "source_file": "web/package.json",
-      "source_location": "L15"
-    },
-    {
-      "id": "web_package_scripts_lint",
-      "label": "lint",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "lint",
-      "source_file": "web/package.json",
-      "source_location": "L14"
-    },
-    {
-      "id": "web_package_scripts_prepare",
-      "label": "prepare",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "prepare",
-      "source_file": "web/package.json",
-      "source_location": "L11"
-    },
-    {
-      "id": "web_package_scripts_preview",
-      "label": "preview",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "preview",
-      "source_file": "web/package.json",
-      "source_location": "L10"
-    },
-    {
-      "id": "web_package_scripts_test",
-      "label": "test",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "test",
-      "source_file": "web/package.json",
-      "source_location": "L17"
-    },
-    {
-      "id": "web_package_scripts_test_unit",
-      "label": "test:unit",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "test:unit",
-      "source_file": "web/package.json",
-      "source_location": "L16"
-    },
-    {
-      "id": "web_package_scripts_typegen",
-      "label": "typegen",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "typegen",
-      "source_file": "web/package.json",
-      "source_location": "L7"
-    },
-    {
       "id": "web_package_type",
       "label": "type",
       "_origin": "ast",
@@ -6998,28 +6580,6 @@
       "source_location": "L4"
     },
     {
-      "id": "web_src_lib_vitest_examples_greet",
-      "label": "greet.ts",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "greet.ts",
-      "source_file": "web/src/lib/vitest-examples/greet.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "web_src_lib_vitest_examples_greet_spec",
-      "label": "greet.spec.ts",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "greet.spec.ts",
-      "source_file": "web/src/lib/vitest-examples/greet.spec.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "web_vite_config",
       "label": "vite.config.ts",
       "_origin": "ast",
@@ -7031,50 +6591,6 @@
       "source_location": "L1"
     },
     {
-      "id": "ref_eslint",
-      "label": "eslint",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "eslint",
-      "source_file": "web/package.json",
-      "source_location": "L27"
-    },
-    {
-      "id": "ref_eslint_config_prettier",
-      "label": "eslint-config-prettier",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "eslint-config-prettier",
-      "source_file": "web/package.json",
-      "source_location": "L28"
-    },
-    {
-      "id": "ref_eslint_js",
-      "label": "@eslint/js",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "@eslint/js",
-      "source_file": "web/package.json",
-      "source_location": "L21"
-    },
-    {
-      "id": "ref_eslint_plugin_svelte",
-      "label": "eslint-plugin-svelte",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "eslint-plugin-svelte",
-      "source_file": "web/package.json",
-      "source_location": "L29"
-    },
-    {
       "id": "ref_flowbite",
       "label": "flowbite",
       "_origin": "ast",
@@ -7084,17 +6600,6 @@
       "norm_label": "flowbite",
       "source_file": "web/package.json",
       "source_location": "L30"
-    },
-    {
-      "id": "ref_globals",
-      "label": "globals",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "globals",
-      "source_file": "web/package.json",
-      "source_location": "L33"
     },
     {
       "id": "ref_prettier",
@@ -7218,17 +6723,6 @@
       "source_location": "L40"
     },
     {
-      "id": "ref_typescript_eslint",
-      "label": "typescript-eslint",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "typescript-eslint",
-      "source_file": "web/package.json",
-      "source_location": "L41"
-    },
-    {
       "id": "ref_vite",
       "label": "vite",
       "_origin": "ast",
@@ -7238,17 +6732,6 @@
       "norm_label": "vite",
       "source_file": "web/package.json",
       "source_location": "L42"
-    },
-    {
-      "id": "ref_vitest",
-      "label": "vitest",
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "vitest",
-      "source_file": "web/package.json",
-      "source_location": "L43"
     },
     {
       "id": "prettier",
@@ -7340,6 +6823,94 @@
       "norm_label": "lib/index.ts",
       "source_file": "web/src/lib/index.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "web_eslint_config",
+      "label": "eslint.config.js",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "eslint.config.js",
+      "file_type": "code",
+      "norm_label": "eslint.config.js",
+      "source_file": "web/eslint.config.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "web_eslint_config_gitignorepath",
+      "label": "gitignorePath",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "eslint.config.js",
+      "file_type": "code",
+      "norm_label": "gitignorepath",
+      "source_file": "web/eslint.config.js",
+      "source_location": "L9"
+    },
+    {
+      "id": "ref_eslint",
+      "label": "eslint",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "eslint",
+      "source_file": "web/package.json",
+      "source_location": "L27"
+    },
+    {
+      "id": "ref_eslint_config_prettier",
+      "label": "eslint-config-prettier",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "eslint-config-prettier",
+      "source_file": "web/package.json",
+      "source_location": "L28"
+    },
+    {
+      "id": "ref_eslint_js",
+      "label": "@eslint/js",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "@eslint/js",
+      "source_file": "web/package.json",
+      "source_location": "L21"
+    },
+    {
+      "id": "ref_eslint_plugin_svelte",
+      "label": "eslint-plugin-svelte",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "eslint-plugin-svelte",
+      "source_file": "web/package.json",
+      "source_location": "L29"
+    },
+    {
+      "id": "ref_globals",
+      "label": "globals",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "globals",
+      "source_file": "web/package.json",
+      "source_location": "L33"
+    },
+    {
+      "id": "ref_typescript_eslint",
+      "label": "typescript-eslint",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "typescript-eslint",
+      "source_file": "web/package.json",
+      "source_location": "L41"
     },
     {
       "id": "web_src_lib_api_bindings_artifactrequest",
@@ -7507,6 +7078,72 @@
       "source_location": "L1"
     },
     {
+      "id": "src_main",
+      "label": "main.rs",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "main.rs",
+      "file_type": "code",
+      "norm_label": "main.rs",
+      "source_file": "src/main.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_main_await_shutdown",
+      "label": "await_shutdown()",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "main.rs",
+      "file_type": "code",
+      "norm_label": "await_shutdown()",
+      "source_file": "src/main.rs",
+      "source_location": "L14"
+    },
+    {
+      "id": "src_main_main",
+      "label": "main()",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "main.rs",
+      "file_type": "code",
+      "norm_label": "main()",
+      "source_file": "src/main.rs",
+      "source_location": "L30"
+    },
+    {
+      "id": "socketaddr",
+      "label": "SocketAddr",
+      "_origin": "ast",
+      "community": 51,
+      "community_name": "AppState",
+      "file_type": "code",
+      "norm_label": "socketaddr",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_api_mod",
+      "label": "api/mod.rs",
+      "_origin": "ast",
+      "community": 51,
+      "community_name": "AppState",
+      "file_type": "code",
+      "norm_label": "api/mod.rs",
+      "source_file": "src/api/mod.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_api_mod_run_server",
+      "label": "run_server()",
+      "_origin": "ast",
+      "community": 51,
+      "community_name": "AppState",
+      "file_type": "code",
+      "norm_label": "run_server()",
+      "source_file": "src/api/mod.rs",
+      "source_location": "L19"
+    },
+    {
       "id": "src_lib",
       "label": "lib.rs",
       "_origin": "ast",
@@ -7516,6 +7153,248 @@
       "norm_label": "lib.rs",
       "source_file": "src/lib.rs",
       "source_location": "L1"
+    },
+    {
+      "id": "sessiondetails",
+      "label": "SessionDetails",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "get_session_details_syncflow",
+      "file_type": "code",
+      "norm_label": "sessiondetails",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_api_sessions_get_session_details_syncflow",
+      "label": "get_session_details_syncflow()",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "get_session_details_syncflow",
+      "file_type": "code",
+      "norm_label": "get_session_details_syncflow()",
+      "source_file": "src/api/sessions.rs",
+      "source_location": "L21"
+    },
+    {
+      "id": "src_api_sessions_list_sessions",
+      "label": "list_sessions()",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "get_session_details_syncflow",
+      "file_type": "code",
+      "norm_label": "list_sessions()",
+      "source_file": "src/api/sessions.rs",
+      "source_location": "L13"
+    },
+    {
+      "id": "src_api_sessions_rs_sessionrecord",
+      "label": "SessionRecord",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "get_session_details_syncflow",
+      "file_type": "code",
+      "norm_label": "sessionrecord",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_api_sessions_rs_state",
+      "label": "State",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "get_session_details_syncflow",
+      "file_type": "code",
+      "norm_label": "state",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_common_config_logformat_json",
+      "label": "Json",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "get_session_details_syncflow",
+      "file_type": "code",
+      "norm_label": "json",
+      "source_file": "src/common/config.rs",
+      "source_location": "L243"
+    },
+    {
+      "id": "response",
+      "label": "Response",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": ".into_response",
+      "file_type": "code",
+      "norm_label": "response",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_error_apperror_into_response",
+      "label": ".into_response()",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": ".into_response",
+      "file_type": "code",
+      "norm_label": ".into_response()",
+      "source_file": "src/error.rs",
+      "source_location": "L74"
+    },
+    {
+      "id": "src_error_apperror_status",
+      "label": ".status()",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": ".into_response",
+      "file_type": "code",
+      "norm_label": ".status()",
+      "source_file": "src/error.rs",
+      "source_location": "L49"
+    },
+    {
+      "id": "src_error_server_errors_hide_details",
+      "label": "server_errors_hide_details()",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": ".into_response",
+      "file_type": "code",
+      "norm_label": "server_errors_hide_details()",
+      "source_file": "src/error.rs",
+      "source_location": "L136"
+    },
+    {
+      "id": "statuscode",
+      "label": "StatusCode",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": ".into_response",
+      "file_type": "code",
+      "norm_label": "statuscode",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "web_src_lib_components_ui_statusbadge",
+      "label": "StatusBadge.svelte",
+      "_origin": "ast",
+      "community": 55,
+      "community_name": "StatusBadge.svelte",
+      "file_type": "code",
+      "norm_label": "statusbadge.svelte",
+      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
+      "source_location": "L1"
+    },
+    {
+      "id": "web_src_lib_components_ui_statusbadge_color",
+      "label": "color",
+      "_origin": "ast",
+      "community": 55,
+      "community_name": "StatusBadge.svelte",
+      "file_type": "code",
+      "norm_label": "color",
+      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
+      "source_location": "L20"
+    },
+    {
+      "id": "web_src_lib_components_ui_statusbadge_colormap",
+      "label": "colorMap",
+      "_origin": "ast",
+      "community": 55,
+      "community_name": "StatusBadge.svelte",
+      "file_type": "code",
+      "norm_label": "colormap",
+      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
+      "source_location": "L11"
+    },
+    {
+      "id": "web_src_lib_components_ui_statusbadge_status",
+      "label": "{ status }",
+      "_origin": "ast",
+      "community": 55,
+      "community_name": "StatusBadge.svelte",
+      "file_type": "code",
+      "norm_label": "{ status }",
+      "source_file": "web/src/lib/components/ui/StatusBadge.svelte",
+      "source_location": "L9"
+    },
+    {
+      "id": "src_api_health",
+      "label": "health.rs",
+      "_origin": "ast",
+      "community": 56,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "health.rs",
+      "source_file": "src/api/health.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_api_health_health",
+      "label": "health()",
+      "_origin": "ast",
+      "community": 56,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "health()",
+      "source_file": "src/api/health.rs",
+      "source_location": "L2"
+    },
+    {
+      "id": "src_api_health_health_returns_ok",
+      "label": "health_returns_ok()",
+      "_origin": "ast",
+      "community": 56,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "health_returns_ok()",
+      "source_file": "src/api/health.rs",
+      "source_location": "L12"
+    },
+    {
+      "id": "src_syncflow_session_listener_consumerexit_cancelledbyuser",
+      "label": "CancelledByUser",
+      "_origin": "ast",
+      "community": 57,
+      "community_name": "ConsumerExit",
+      "file_type": "code",
+      "norm_label": "cancelledbyuser",
+      "source_file": "src/syncflow/session_listener.rs",
+      "source_location": "L31"
+    },
+    {
+      "id": "src_syncflow_session_listener_consumerexit_streamended",
+      "label": "StreamEnded",
+      "_origin": "ast",
+      "community": 57,
+      "community_name": "ConsumerExit",
+      "file_type": "code",
+      "norm_label": "streamended",
+      "source_file": "src/syncflow/session_listener.rs",
+      "source_location": "L32"
+    },
+    {
+      "id": "web_package_imports",
+      "label": "imports",
+      "_origin": "ast",
+      "community": 58,
+      "community_name": "imports",
+      "file_type": "code",
+      "norm_label": "imports",
+      "source_file": "web/package.json",
+      "source_location": "L45"
+    },
+    {
+      "id": "web_package_imports_lib",
+      "label": "#lib",
+      "_origin": "ast",
+      "community": 58,
+      "community_name": "imports",
+      "file_type": "code",
+      "norm_label": "#lib",
+      "source_file": "web/package.json",
+      "source_location": "L46"
     },
     {
       "id": "src_common_config",
@@ -7826,6 +7705,171 @@
       "source_location": "L56"
     },
     {
+      "id": "src_orchestrator",
+      "label": "orchestrator.rs",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "orchestrator.rs",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_orchestrator_backoff_doubles_and_caps",
+      "label": "backoff_doubles_and_caps()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "backoff_doubles_and_caps()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L349"
+    },
+    {
+      "id": "src_orchestrator_jitter_stays_within_bounds",
+      "label": "jitter_stays_within_bounds()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "jitter_stays_within_bounds()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L365"
+    },
+    {
+      "id": "src_orchestrator_launch_active_sessions",
+      "label": "launch_active_sessions()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "launch_active_sessions()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L27"
+    },
+    {
+      "id": "src_orchestrator_max_backoff_below_interval_keeps_interval",
+      "label": "max_backoff_below_interval_keeps_interval()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "max_backoff_below_interval_keeps_interval()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L360"
+    },
+    {
+      "id": "src_orchestrator_no_failures_uses_polling_interval",
+      "label": "no_failures_uses_polling_interval()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "no_failures_uses_polling_interval()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L344"
+    },
+    {
+      "id": "src_orchestrator_orchestrator_new",
+      "label": ".new()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": ".new()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L140"
+    },
+    {
+      "id": "src_orchestrator_orchestrator_start",
+      "label": ".start()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": ".start()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L150"
+    },
+    {
+      "id": "src_orchestrator_orchestrator_start_with_launcher",
+      "label": ".start_with_launcher()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": ".start_with_launcher()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L260"
+    },
+    {
+      "id": "src_orchestrator_orchestrator_stop",
+      "label": ".stop()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": ".stop()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L329"
+    },
+    {
+      "id": "src_orchestrator_poll_delay",
+      "label": "poll_delay()",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "poll_delay()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L114"
+    },
+    {
+      "id": "src_orchestrator_rs_cancellationtoken",
+      "label": "CancellationToken",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "cancellationtoken",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_orchestrator_rs_l",
+      "label": "L",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "l",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_orchestrator_rs_tasktracker",
+      "label": "TaskTracker",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "tasktracker",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_orchestrator_sec",
+      "label": "SEC",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "file_type": "code",
+      "norm_label": "sec",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L341"
+    },
+    {
       "id": "claude_claude",
       "label": ".claude/CLAUDE.md",
       "_origin": "ast",
@@ -8088,17 +8132,6 @@
       "community_name": "ClientError",
       "file_type": "code",
       "norm_label": "rediserror",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "serialize",
-      "label": "Serialize",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "ClientError",
-      "file_type": "code",
-      "norm_label": "serialize",
       "source_file": "",
       "source_location": ""
     },
@@ -9106,6 +9139,7 @@
     {
       "id": "display",
       "label": "display",
+      "_origin": "semantic",
       "community": 0,
       "community_name": "common/models.rs",
       "external": true,
@@ -9117,6 +9151,7 @@
     {
       "id": "error_as",
       "label": "error_as",
+      "_origin": "semantic",
       "community": 0,
       "community_name": "common/models.rs",
       "external": true,
@@ -9126,8 +9161,21 @@
       "type": "external"
     },
     {
+      "id": "redis_macros",
+      "label": "redis_macros",
+      "_origin": "semantic",
+      "community": 0,
+      "community_name": "common/models.rs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "redis_macros",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "ref_node_fs",
       "label": "ref_node_fs",
+      "_origin": "semantic",
       "community": 10,
       "community_name": "check-design.mjs",
       "external": true,
@@ -9139,6 +9187,7 @@
     {
       "id": "ref_node_url",
       "label": "ref_node_url",
+      "_origin": "semantic",
       "community": 10,
       "community_name": "check-design.mjs",
       "external": true,
@@ -9150,6 +9199,7 @@
     {
       "id": "web_src_lib_assets_favicon",
       "label": "web_src_lib_assets_favicon",
+      "_origin": "semantic",
       "community": 12,
       "community_name": "flowbite-svelte",
       "external": true,
@@ -9161,6 +9211,7 @@
     {
       "id": "web_src_routes_layout",
       "label": "web_src_routes_layout",
+      "_origin": "semantic",
       "community": 12,
       "community_name": "flowbite-svelte",
       "external": true,
@@ -9170,52 +9221,57 @@
       "type": "external"
     },
     {
-      "id": "newsessionmessage",
-      "label": "newsessionmessage",
+      "id": "client",
+      "label": "client",
+      "_origin": "semantic",
       "community": 13,
       "community_name": "SyncFlowError",
       "external": true,
       "file_type": "concept",
-      "norm_label": "newsessionmessage",
+      "norm_label": "client",
       "source_file": "",
       "type": "external"
     },
     {
-      "id": "poll_delay",
-      "label": "poll_delay",
+      "id": "error",
+      "label": "error",
+      "_origin": "semantic",
       "community": 13,
       "community_name": "SyncFlowError",
       "external": true,
       "file_type": "concept",
-      "norm_label": "poll_delay",
+      "norm_label": "error",
       "source_file": "",
       "type": "external"
     },
     {
-      "id": "projectsessionresponse",
-      "label": "projectsessionresponse",
+      "id": "future",
+      "label": "future",
+      "_origin": "semantic",
       "community": 13,
       "community_name": "SyncFlowError",
       "external": true,
       "file_type": "concept",
-      "norm_label": "projectsessionresponse",
+      "norm_label": "future",
       "source_file": "",
       "type": "external"
     },
     {
-      "id": "rngext",
-      "label": "rngext",
+      "id": "io",
+      "label": "io",
+      "_origin": "semantic",
       "community": 13,
       "community_name": "SyncFlowError",
       "external": true,
       "file_type": "concept",
-      "norm_label": "rngext",
+      "norm_label": "io",
       "source_file": "",
       "type": "external"
     },
     {
       "id": "syncflow_shared",
       "label": "syncflow_shared",
+      "_origin": "semantic",
       "community": 13,
       "community_name": "SyncFlowError",
       "external": true,
@@ -9227,6 +9283,7 @@
     {
       "id": "ref_app",
       "label": "ref_app",
+      "_origin": "semantic",
       "community": 16,
       "community_name": "SessionsTable.svelte",
       "external": true,
@@ -9236,43 +9293,11 @@
       "type": "external"
     },
     {
-      "id": "client",
-      "label": "client",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "client",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "error",
-      "label": "error",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "error",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "io",
-      "label": "io",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "io",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "project_models",
       "label": "project_models",
+      "_origin": "semantic",
       "community": 17,
-      "community_name": "src/error.rs",
+      "community_name": "api/models.rs",
       "external": true,
       "file_type": "concept",
       "norm_label": "project_models",
@@ -9280,19 +9305,9 @@
       "type": "external"
     },
     {
-      "id": "super",
-      "label": "super",
-      "community": 17,
-      "community_name": "src/error.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "super",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "config",
       "label": "config",
+      "_origin": "semantic",
       "community": 18,
       "community_name": "artifacts_crud.rs",
       "external": true,
@@ -9302,19 +9317,9 @@
       "type": "external"
     },
     {
-      "id": "future",
-      "label": "future",
-      "community": 18,
-      "community_name": "artifacts_crud.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "future",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "models",
       "label": "models",
+      "_origin": "semantic",
       "community": 18,
       "community_name": "artifacts_crud.rs",
       "external": true,
@@ -9326,6 +9331,7 @@
     {
       "id": "redisconfig",
       "label": "redisconfig",
+      "_origin": "semantic",
       "community": 18,
       "community_name": "artifacts_crud.rs",
       "external": true,
@@ -9337,6 +9343,7 @@
     {
       "id": "uuid",
       "label": "uuid",
+      "_origin": "semantic",
       "community": 18,
       "community_name": "artifacts_crud.rs",
       "external": true,
@@ -9348,6 +9355,7 @@
     {
       "id": "dispatcherlauncher",
       "label": "dispatcherlauncher",
+      "_origin": "semantic",
       "community": 19,
       "community_name": "launcher/mod.rs",
       "external": true,
@@ -9359,6 +9367,7 @@
     {
       "id": "oneshot",
       "label": "oneshot",
+      "_origin": "semantic",
       "community": 19,
       "community_name": "launcher/mod.rs",
       "external": true,
@@ -9370,6 +9379,7 @@
     {
       "id": "processlauncher",
       "label": "processlauncher",
+      "_origin": "semantic",
       "community": 19,
       "community_name": "launcher/mod.rs",
       "external": true,
@@ -9381,6 +9391,7 @@
     {
       "id": "streamlauncher",
       "label": "streamlauncher",
+      "_origin": "semantic",
       "community": 19,
       "community_name": "launcher/mod.rs",
       "external": true,
@@ -9392,6 +9403,7 @@
     {
       "id": "trackedlauncher",
       "label": "trackedlauncher",
+      "_origin": "semantic",
       "community": 19,
       "community_name": "launcher/mod.rs",
       "external": true,
@@ -9403,6 +9415,7 @@
     {
       "id": "instrument",
       "label": "instrument",
+      "_origin": "semantic",
       "community": 21,
       "community_name": "RoomRegistry",
       "external": true,
@@ -9414,6 +9427,7 @@
     {
       "id": "livekit",
       "label": "livekit",
+      "_origin": "semantic",
       "community": 21,
       "community_name": "RoomRegistry",
       "external": true,
@@ -9423,32 +9437,11 @@
       "type": "external"
     },
     {
-      "id": "api",
-      "label": "api",
-      "community": 25,
-      "community_name": "main.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "api",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "axum",
-      "label": "axum",
-      "community": 25,
-      "community_name": "main.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "axum",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "cancellationtoken",
       "label": "cancellationtoken",
-      "community": 25,
-      "community_name": "main.rs",
+      "_origin": "semantic",
+      "community": 24,
+      "community_name": "stream_worker.rs",
       "external": true,
       "file_type": "concept",
       "norm_label": "cancellationtoken",
@@ -9456,32 +9449,11 @@
       "type": "external"
     },
     {
-      "id": "crate",
-      "label": "crate",
-      "community": 25,
-      "community_name": "main.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "crate",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "dotenv",
-      "label": "dotenv",
-      "community": 25,
-      "community_name": "main.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "dotenv",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "duration",
       "label": "duration",
-      "community": 25,
-      "community_name": "main.rs",
+      "_origin": "semantic",
+      "community": 24,
+      "community_name": "stream_worker.rs",
       "external": true,
       "file_type": "concept",
       "norm_label": "duration",
@@ -9489,65 +9461,11 @@
       "type": "external"
     },
     {
-      "id": "projectclient",
-      "label": "projectclient",
-      "community": 25,
-      "community_name": "main.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "projectclient",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "redisclient",
-      "label": "redisclient",
-      "community": 25,
-      "community_name": "main.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "redisclient",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "services",
-      "label": "services",
-      "community": 25,
-      "community_name": "main.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "services",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "tcplistener",
-      "label": "tcplistener",
-      "community": 25,
-      "community_name": "main.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "tcplistener",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "ts",
-      "label": "ts",
-      "community": 25,
-      "community_name": "main.rs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "ts",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "unix",
       "label": "unix",
-      "community": 25,
-      "community_name": "main.rs",
+      "_origin": "semantic",
+      "community": 24,
+      "community_name": "stream_worker.rs",
       "external": true,
       "file_type": "concept",
       "norm_label": "unix",
@@ -9555,8 +9473,45 @@
       "type": "external"
     },
     {
+      "id": "axum",
+      "label": "axum",
+      "_origin": "semantic",
+      "community": 25,
+      "community_name": "crate",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "axum",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "crate",
+      "label": "crate",
+      "_origin": "semantic",
+      "community": 25,
+      "community_name": "crate",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "crate",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "ts",
+      "label": "ts",
+      "_origin": "semantic",
+      "community": 25,
+      "community_name": "crate",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ts",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "amqprs",
       "label": "amqprs",
+      "_origin": "semantic",
       "community": 26,
       "community_name": "session_listener.rs",
       "external": true,
@@ -9568,6 +9523,7 @@
     {
       "id": "atomic",
       "label": "atomic",
+      "_origin": "semantic",
       "community": 26,
       "community_name": "session_listener.rs",
       "external": true,
@@ -9579,6 +9535,7 @@
     {
       "id": "rand",
       "label": "rand",
+      "_origin": "semantic",
       "community": 26,
       "community_name": "session_listener.rs",
       "external": true,
@@ -9590,6 +9547,7 @@
     {
       "id": "livekitroomrunner",
       "label": "livekitroomrunner",
+      "_origin": "semantic",
       "community": 3,
       "community_name": "dispatcher_launcher.rs",
       "external": true,
@@ -9601,6 +9559,7 @@
     {
       "id": "room",
       "label": "room",
+      "_origin": "semantic",
       "community": 3,
       "community_name": "dispatcher_launcher.rs",
       "external": true,
@@ -9612,6 +9571,7 @@
     {
       "id": "roomevent",
       "label": "roomevent",
+      "_origin": "semantic",
       "community": 3,
       "community_name": "dispatcher_launcher.rs",
       "external": true,
@@ -9623,6 +9583,7 @@
     {
       "id": "serde",
       "label": "serde",
+      "_origin": "semantic",
       "community": 3,
       "community_name": "dispatcher_launcher.rs",
       "external": true,
@@ -9634,6 +9595,7 @@
     {
       "id": "sync",
       "label": "sync",
+      "_origin": "semantic",
       "community": 4,
       "community_name": "InProcessSessionQueue",
       "external": true,
@@ -9645,8 +9607,9 @@
     {
       "id": "ref_node_path",
       "label": "ref_node_path",
-      "community": 42,
-      "community_name": "package.json",
+      "_origin": "semantic",
+      "community": 49,
+      "community_name": "eslint.config.js",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_path",
@@ -9656,6 +9619,7 @@
     {
       "id": "ref_types",
       "label": "ref_types",
+      "_origin": "semantic",
       "community": 5,
       "community_name": "[sessionId]/+page.svelte",
       "external": true,
@@ -9665,8 +9629,105 @@
       "type": "external"
     },
     {
+      "id": "api",
+      "label": "api",
+      "_origin": "semantic",
+      "community": 50,
+      "community_name": "main.rs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "api",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "dotenv",
+      "label": "dotenv",
+      "_origin": "semantic",
+      "community": 50,
+      "community_name": "main.rs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "dotenv",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "projectclient",
+      "label": "projectclient",
+      "_origin": "semantic",
+      "community": 50,
+      "community_name": "main.rs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "projectclient",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "redisclient",
+      "label": "redisclient",
+      "_origin": "semantic",
+      "community": 50,
+      "community_name": "main.rs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "redisclient",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "services",
+      "label": "services",
+      "_origin": "semantic",
+      "community": 51,
+      "community_name": "AppState",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "services",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "tcplistener",
+      "label": "tcplistener",
+      "_origin": "semantic",
+      "community": 51,
+      "community_name": "AppState",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "tcplistener",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "super",
+      "label": "super",
+      "_origin": "semantic",
+      "community": 56,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "super",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "newsessionmessage",
+      "label": "newsessionmessage",
+      "_origin": "semantic",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "newsessionmessage",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "num",
       "label": "num",
+      "_origin": "semantic",
       "community": 6,
       "community_name": "common/config.rs",
       "external": true,
@@ -9676,8 +9737,45 @@
       "type": "external"
     },
     {
+      "id": "poll_delay",
+      "label": "poll_delay",
+      "_origin": "semantic",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "poll_delay",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "projectsessionresponse",
+      "label": "projectsessionresponse",
+      "_origin": "semantic",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "projectsessionresponse",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "rngext",
+      "label": "rngext",
+      "_origin": "semantic",
+      "community": 6,
+      "community_name": "common/config.rs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "rngext",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "command",
       "label": "command",
+      "_origin": "semantic",
       "community": 7,
       "community_name": "process_launcher.rs",
       "external": true,
@@ -9689,6 +9787,7 @@
     {
       "id": "hashmap",
       "label": "hashmap",
+      "_origin": "semantic",
       "community": 7,
       "community_name": "process_launcher.rs",
       "external": true,
@@ -9700,6 +9799,7 @@
     {
       "id": "stdio",
       "label": "stdio",
+      "_origin": "semantic",
       "community": 7,
       "community_name": "process_launcher.rs",
       "external": true,
@@ -9711,6 +9811,7 @@
     {
       "id": "json",
       "label": "json",
+      "_origin": "semantic",
       "community": 8,
       "community_name": "ClientError",
       "external": true,
@@ -9722,6 +9823,7 @@
     {
       "id": "percent_encoding",
       "label": "percent_encoding",
+      "_origin": "semantic",
       "community": 8,
       "community_name": "ClientError",
       "external": true,
@@ -9731,30 +9833,9 @@
       "type": "external"
     },
     {
-      "id": "redis",
-      "label": "redis",
-      "community": 8,
-      "community_name": "ClientError",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "redis",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "redis_macros",
-      "label": "redis_macros",
-      "community": 8,
-      "community_name": "ClientError",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "redis_macros",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "streams",
       "label": "streams",
+      "_origin": "semantic",
       "community": 8,
       "community_name": "ClientError",
       "external": true,
@@ -9766,6 +9847,7 @@
     {
       "id": "arc",
       "label": "arc",
+      "_origin": "semantic",
       "community": 9,
       "community_name": "AppError",
       "external": true,
@@ -9777,6 +9859,7 @@
     {
       "id": "common",
       "label": "common",
+      "_origin": "semantic",
       "community": 9,
       "community_name": "AppError",
       "external": true,
@@ -9788,6 +9871,7 @@
     {
       "id": "launcher",
       "label": "launcher",
+      "_origin": "semantic",
       "community": 9,
       "community_name": "AppError",
       "external": true,
@@ -9797,8 +9881,21 @@
       "type": "external"
     },
     {
+      "id": "redis",
+      "label": "redis",
+      "_origin": "semantic",
+      "community": 9,
+      "community_name": "AppError",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "redis",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "tracing_subscriber",
       "label": "tracing_subscriber",
+      "_origin": "semantic",
       "community": 9,
       "community_name": "AppError",
       "external": true,
@@ -9809,6 +9906,18 @@
     }
   ],
   "links": [
+    {
+      "source": "src_api_health_health_returns_ok",
+      "target": "src_api_health_health",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/api/health.rs",
+      "source_location": "L13",
+      "weight": 1.0
+    },
     {
       "source": "src_api_models_normalizes_timestamps_to_millis",
       "target": "src_api_models_sessionparticipant_from",
@@ -11784,7 +11893,7 @@
       "confidence_score": 1.0,
       "context": "field",
       "source_file": "src/api/mod.rs",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -11796,7 +11905,7 @@
       "confidence_score": 1.0,
       "context": "field",
       "source_file": "src/api/mod.rs",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -11808,7 +11917,7 @@
       "confidence_score": 1.0,
       "context": "field",
       "source_file": "src/api/mod.rs",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -15424,20 +15533,44 @@
       "weight": 1.0
     },
     {
+      "source": "src_api_health",
+      "target": "super",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/api/health.rs",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "src_api_health",
+      "target": "axum",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/api/health.rs",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
       "source": "src_api_mod",
-      "target": "src_syncflow_client_projectclient",
+      "target": "socketaddr",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/api/mod.rs",
-      "source_location": "L4",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
       "source": "src_api_mod",
-      "target": "tcplistener",
+      "target": "src_syncflow_client_projectclient",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -15449,7 +15582,7 @@
     },
     {
       "source": "src_api_mod",
-      "target": "services",
+      "target": "tcplistener",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -15461,19 +15594,19 @@
     },
     {
       "source": "src_api_mod",
-      "target": "common",
+      "target": "services",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/api/mod.rs",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
       "source": "src_api_mod",
-      "target": "socketaddr",
+      "target": "common",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -19006,7 +19139,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/api/mod.rs",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -19018,7 +19151,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/api/mod.rs",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -21497,7 +21630,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L62",
+      "source_location": "L61",
       "weight": 1.0
     },
     {
@@ -21508,7 +21641,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L69",
+      "source_location": "L68",
       "weight": 1.0
     },
     {
@@ -21519,7 +21652,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L80",
+      "source_location": "L79",
       "weight": 1.0
     },
     {
@@ -21530,7 +21663,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L89",
+      "source_location": "L88",
       "weight": 1.0
     },
     {
@@ -21552,7 +21685,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L93",
+      "source_location": "L92",
       "weight": 1.0
     },
     {
@@ -21578,6 +21711,28 @@
       "weight": 1.0
     },
     {
+      "source": "src_api_health",
+      "target": "src_api_health_health_returns_ok",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/api/health.rs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_api_health",
+      "target": "src_api_health_health",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/api/health.rs",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
       "source": "src_api_mod",
       "target": "src_api_mod_appstate",
       "relation": "contains",
@@ -21585,7 +21740,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/api/mod.rs",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -21596,7 +21751,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/api/mod.rs",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -27481,5 +27636,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "2108e310ba31b7800cba1a03ba2ddf0ffa441edc"
+  "built_at_commit": "9d0d7ab71495e4782e18764ad421304f0b1d2901"
 }
