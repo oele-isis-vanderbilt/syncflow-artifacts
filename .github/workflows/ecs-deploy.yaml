@@ -43,7 +43,7 @@ jobs:
                 cache-from: type=gha
                 cache-to: type=gha,mode=max
             
-            - name: Render ECS task definition
+            - name: Render ECS task definition for server
               id: render-task-def
               uses: aws-actions/amazon-ecs-render-task-definition@v1
               with:
@@ -55,9 +55,9 @@ jobs:
                 secrets: |
                   CONFIG_TOML=${{ vars.CONFIG_ARN }}
 
-            - name: Deploy to Amazon ECS
+            - name: Deploy to Amazon ECS(server)
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2
               with:
-                service: artifacts-query-service
+                service: artifacts-query-http-api
                 cluster: ${{ vars.ECS_CLUSTER }}
                 task-definition: ${{ steps.render-task-def.outputs.task-definition }}
