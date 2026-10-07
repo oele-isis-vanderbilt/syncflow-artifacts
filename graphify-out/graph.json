@@ -230,7 +230,11 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
+<<<<<<< Updated upstream
       "community": 23,
+=======
+      "community": 24,
+>>>>>>> Stashed changes
       "community_name": "FormField.svelte",
       "file_type": "code",
       "norm_label": "props",
@@ -649,6 +653,42 @@
       "source_location": "L37"
     },
     {
+      "id": "src_common_config_appconfig",
+      "label": "AppConfig",
+      "_origin": "ast",
+      "_rust_declaration_count": 1,
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "appconfig",
+      "source_file": "src/common/config.rs",
+      "source_location": "L209"
+    },
+    {
+      "id": "src_common_config_orchestratorconfig",
+      "label": "OrchestratorConfig",
+      "_origin": "ast",
+      "_rust_declaration_count": 1,
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "orchestratorconfig",
+      "source_file": "src/common/config.rs",
+      "source_location": "L162"
+    },
+    {
+      "id": "src_common_config_s3config",
+      "label": "S3Config",
+      "_origin": "ast",
+      "_rust_declaration_count": 1,
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "s3config",
+      "source_file": "src/common/config.rs",
+      "source_location": "L189"
+    },
+    {
       "id": "src_common_config_syncflowconfig",
       "label": "SyncFlowConfig",
       "_origin": "ast",
@@ -706,7 +746,11 @@
       "file_type": "code",
       "norm_label": "orchestrator",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L133"
+=======
+      "source_location": "L136"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_syncflow_client_deviceregistration",
@@ -817,12 +861,40 @@
       "source_location": "L20"
     },
     {
+      "id": "src_api_artifacts_artifactrequest",
+      "label": "ArtifactRequest",
+      "_origin": "ast",
+      "_rust_declaration_count": 1,
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "artifactrequest",
+      "source_file": "src/api/artifacts.rs",
+      "source_location": "L9"
+    },
+    {
+      "id": "src_api_mod_appstate",
+      "label": "AppState",
+      "_origin": "ast",
+      "_rust_declaration_count": 1,
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "appstate",
+      "source_file": "src/api/mod.rs",
+      "source_location": "L13"
+    },
+    {
       "id": "src_api_models_sessiondetails",
       "label": "SessionDetails",
       "_origin": "ast",
       "_rust_declaration_count": 1,
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": "sessiondetails",
       "source_file": "src/api/models.rs",
@@ -834,7 +906,11 @@
       "_origin": "ast",
       "_rust_declaration_count": 1,
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": "sessionparticipant",
       "source_file": "src/api/models.rs",
@@ -985,6 +1061,7 @@
       "source_location": "L15"
     },
     {
+<<<<<<< Updated upstream
       "id": "src_api_artifacts_artifactrequest",
       "label": "ArtifactRequest",
       "_origin": "ast",
@@ -1009,6 +1086,8 @@
       "source_location": "L12"
     },
     {
+=======
+>>>>>>> Stashed changes
       "id": "src_launcher_dispatcher_launcher_dispatcherlauncher",
       "label": "DispatcherLauncher",
       "_origin": "ast",
@@ -1165,6 +1244,7 @@
       "source_location": "L18"
     },
     {
+<<<<<<< Updated upstream
       "id": "src_common_config_appconfig",
       "label": "AppConfig",
       "_origin": "ast",
@@ -1177,6 +1257,8 @@
       "source_location": "L209"
     },
     {
+=======
+>>>>>>> Stashed changes
       "id": "src_common_config_launchmode",
       "label": "LaunchMode",
       "_origin": "ast",
@@ -1213,6 +1295,7 @@
       "source_location": "L249"
     },
     {
+<<<<<<< Updated upstream
       "id": "src_common_config_orchestratorconfig",
       "label": "OrchestratorConfig",
       "_origin": "ast",
@@ -1249,6 +1332,8 @@
       "source_location": "L96"
     },
     {
+=======
+>>>>>>> Stashed changes
       "id": "src_launcher_process_launcher_processlauncher",
       "label": "ProcessLauncher",
       "_origin": "ast",
@@ -2576,6 +2661,75 @@
       "source_location": "L31"
     },
     {
+<<<<<<< Updated upstream
+=======
+      "id": "oncelock",
+      "label": "OnceLock",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "oncelock",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_common_config_appconfig_build",
+      "label": ".build()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": ".build()",
+      "source_file": "src/common/config.rs",
+      "source_location": "L275"
+    },
+    {
+      "id": "src_common_config_redisconfig_build",
+      "label": ".build()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": ".build()",
+      "source_file": "src/common/config.rs",
+      "source_location": "L68"
+    },
+    {
+      "id": "src_common_config_rs_configerror",
+      "label": "ConfigError",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": "configerror",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_common_config_s3config_build",
+      "label": ".build()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": ".build()",
+      "source_file": "src/common/config.rs",
+      "source_location": "L197"
+    },
+    {
+      "id": "src_common_config_syncflowconfig_build",
+      "label": ".build()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": ".build()",
+      "source_file": "src/common/config.rs",
+      "source_location": "L56"
+    },
+    {
+>>>>>>> Stashed changes
       "id": "src_launcher_dispatcher_launcher_mocktokenprovider_issue",
       "label": ".issue()",
       "_origin": "ast",
@@ -2617,7 +2771,11 @@
       "file_type": "code",
       "norm_label": "backoff_doubles_and_caps()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L349"
+=======
+      "source_location": "L389"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_jitter_stays_within_bounds",
@@ -2628,7 +2786,11 @@
       "file_type": "code",
       "norm_label": "jitter_stays_within_bounds()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L365"
+=======
+      "source_location": "L405"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_launch_active_sessions",
@@ -2639,7 +2801,11 @@
       "file_type": "code",
       "norm_label": "launch_active_sessions()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L27"
+=======
+      "source_location": "L30"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_max_backoff_below_interval_keeps_interval",
@@ -2650,7 +2816,11 @@
       "file_type": "code",
       "norm_label": "max_backoff_below_interval_keeps_interval()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L360"
+=======
+      "source_location": "L400"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_no_failures_uses_polling_interval",
@@ -2661,7 +2831,22 @@
       "file_type": "code",
       "norm_label": "no_failures_uses_polling_interval()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L344"
+=======
+      "source_location": "L384"
+    },
+    {
+      "id": "src_orchestrator_orchestrator_deregister",
+      "label": ".deregister()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": ".deregister()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L362"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_orchestrator_new",
@@ -2672,7 +2857,11 @@
       "file_type": "code",
       "norm_label": ".new()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L140"
+=======
+      "source_location": "L145"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_orchestrator_start",
@@ -2683,7 +2872,22 @@
       "file_type": "code",
       "norm_label": ".start()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L150"
+=======
+      "source_location": "L157"
+    },
+    {
+      "id": "src_orchestrator_orchestrator_start_registered",
+      "label": ".start_registered()",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "SyncFlowError",
+      "file_type": "code",
+      "norm_label": ".start_registered()",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L179"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_orchestrator_start_with_launcher",
@@ -2694,7 +2898,11 @@
       "file_type": "code",
       "norm_label": ".start_with_launcher()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L260"
+=======
+      "source_location": "L283"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_orchestrator_stop",
@@ -2705,7 +2913,11 @@
       "file_type": "code",
       "norm_label": ".stop()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L329"
+=======
+      "source_location": "L353"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_poll_delay",
@@ -2716,7 +2928,11 @@
       "file_type": "code",
       "norm_label": "poll_delay()",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L114"
+=======
+      "source_location": "L117"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_orchestrator_rs_cancellationtoken",
@@ -2760,7 +2976,11 @@
       "file_type": "code",
       "norm_label": "sec",
       "source_file": "src/orchestrator.rs",
+<<<<<<< Updated upstream
       "source_location": "L341"
+=======
+      "source_location": "L381"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_syncflow_client",
@@ -3401,13 +3621,32 @@
       "source_location": "L19"
     },
     {
+<<<<<<< Updated upstream
       "id": "projectclienterror",
       "label": "ProjectClientError",
       "_origin": "ast",
       "community": 17,
       "community_name": "src/error.rs",
+=======
+      "id": "serialize",
+      "label": "Serialize",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": "projectclienterror",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "sessiondetails",
+      "label": "SessionDetails",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "sessiondetails",
       "source_file": "",
       "source_location": ""
     },
@@ -3416,18 +3655,136 @@
       "label": "SessionParticipantResponse",
       "_origin": "ast",
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": "sessionparticipantresponse",
       "source_file": "",
       "source_location": ""
     },
     {
+      "id": "socketaddr",
+      "label": "SocketAddr",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "socketaddr",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_api_artifacts",
+      "label": "artifacts.rs",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "artifacts.rs",
+      "source_file": "src/api/artifacts.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_api_artifacts_query_artifacts",
+      "label": "query_artifacts()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "query_artifacts()",
+      "source_file": "src/api/artifacts.rs",
+      "source_location": "L18"
+    },
+    {
+      "id": "src_api_artifacts_rs_artifact",
+      "label": "Artifact",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "artifact",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_api_artifacts_rs_state",
+      "label": "State",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "state",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_api_health",
+      "label": "health.rs",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "health.rs",
+      "source_file": "src/api/health.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_api_health_health",
+      "label": "health()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "health()",
+      "source_file": "src/api/health.rs",
+      "source_location": "L2"
+    },
+    {
+      "id": "src_api_health_health_returns_ok",
+      "label": "health_returns_ok()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "health_returns_ok()",
+      "source_file": "src/api/health.rs",
+      "source_location": "L12"
+    },
+    {
+      "id": "src_api_mod",
+      "label": "api/mod.rs",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "api/mod.rs",
+      "source_file": "src/api/mod.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_api_mod_run_server",
+      "label": "run_server()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "run_server()",
+      "source_file": "src/api/mod.rs",
+      "source_location": "L19"
+    },
+    {
       "id": "src_api_models",
       "label": "api/models.rs",
       "_origin": "ast",
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": "api/models.rs",
       "source_file": "src/api/models.rs",
@@ -3438,7 +3795,11 @@
       "label": "MILLIS_PER_SEC",
       "_origin": "ast",
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": "millis_per_sec",
       "source_file": "src/api/models.rs",
@@ -3449,7 +3810,11 @@
       "label": "NANOS_PER_MILLI",
       "_origin": "ast",
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": "nanos_per_milli",
       "source_file": "src/api/models.rs",
@@ -3460,7 +3825,11 @@
       "label": "normalizes_timestamps_to_millis()",
       "_origin": "ast",
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": "normalizes_timestamps_to_millis()",
       "source_file": "src/api/models.rs",
@@ -3471,7 +3840,11 @@
       "label": "ProjectSessionResponse",
       "_origin": "ast",
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": "projectsessionresponse",
       "source_file": "",
@@ -3482,7 +3855,11 @@
       "label": ".from()",
       "_origin": "ast",
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": ".from()",
       "source_file": "src/api/models.rs",
@@ -3493,13 +3870,18 @@
       "label": ".from()",
       "_origin": "ast",
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "file_type": "code",
       "norm_label": ".from()",
       "source_file": "src/api/models.rs",
       "source_location": "L64"
     },
     {
+<<<<<<< Updated upstream
       "id": "src_error",
       "label": "src/error.rs",
       "_origin": "ast",
@@ -3551,10 +3933,53 @@
       "community_name": "src/error.rs",
       "file_type": "code",
       "norm_label": "configerror",
+=======
+      "id": "src_api_sessions",
+      "label": "sessions.rs",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "sessions.rs",
+      "source_file": "src/api/sessions.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_api_sessions_get_session_details_syncflow",
+      "label": "get_session_details_syncflow()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "get_session_details_syncflow()",
+      "source_file": "src/api/sessions.rs",
+      "source_location": "L21"
+    },
+    {
+      "id": "src_api_sessions_list_sessions",
+      "label": "list_sessions()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "list_sessions()",
+      "source_file": "src/api/sessions.rs",
+      "source_location": "L13"
+    },
+    {
+      "id": "src_api_sessions_rs_sessionrecord",
+      "label": "SessionRecord",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "sessionrecord",
+>>>>>>> Stashed changes
       "source_file": "",
       "source_location": ""
     },
     {
+<<<<<<< Updated upstream
       "id": "src_error_syncflow_errors_convert_with_question_mark",
       "label": "syncflow_errors_convert_with_question_mark()",
       "_origin": "ast",
@@ -3610,6 +4035,129 @@
       "source_location": "L1"
     },
     {
+=======
+      "id": "src_api_sessions_rs_state",
+      "label": "State",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "state",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_common_config_logformat_json",
+      "label": "Json",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "json",
+      "source_file": "src/common/config.rs",
+      "source_location": "L243"
+    },
+    {
+      "id": "src_main",
+      "label": "main.rs",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "main.rs",
+      "source_file": "src/main.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_main_await_shutdown",
+      "label": "await_shutdown()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "await_shutdown()",
+      "source_file": "src/main.rs",
+      "source_location": "L14"
+    },
+    {
+      "id": "src_main_main",
+      "label": "main()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "main()",
+      "source_file": "src/main.rs",
+      "source_location": "L30"
+    },
+    {
+      "id": "src_room_mod",
+      "label": "room/mod.rs",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "room/mod.rs",
+      "source_file": "src/room/mod.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_room_room_task",
+      "label": "room_task.rs",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "room_task.rs",
+      "source_file": "src/room/room_task.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_room_room_task_run",
+      "label": "run()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "run()",
+      "source_file": "src/room/room_task.rs",
+      "source_location": "L13"
+    },
+    {
+      "id": "src_room_stream_worker",
+      "label": "stream_worker.rs",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "stream_worker.rs",
+      "source_file": "src/room/stream_worker.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_room_stream_worker_generate_worker_id",
+      "label": "generate_worker_id()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "generate_worker_id()",
+      "source_file": "src/room/stream_worker.rs",
+      "source_location": "L13"
+    },
+    {
+      "id": "src_room_stream_worker_run",
+      "label": "run()",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "super",
+      "file_type": "code",
+      "norm_label": "run()",
+      "source_file": "src/room/stream_worker.rs",
+      "source_location": "L26"
+    },
+    {
+>>>>>>> Stashed changes
       "id": "src_common_artifacts_crud",
       "label": "artifacts_crud.rs",
       "_origin": "ast",
@@ -4281,6 +4829,17 @@
       "source_location": ""
     },
     {
+      "id": "src_livekit_mod",
+      "label": "livekit/mod.rs",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "RoomRegistry",
+      "file_type": "code",
+      "norm_label": "livekit/mod.rs",
+      "source_file": "src/livekit/mod.rs",
+      "source_location": "L1"
+    },
+    {
       "id": "src_livekit_room_registry",
       "label": "room_registry.rs",
       "_origin": "ast",
@@ -4524,6 +5083,7 @@
       "source_location": "L65"
     },
     {
+<<<<<<< Updated upstream
       "id": "flowbite_svelte_icons",
       "label": "flowbite-svelte-icons",
       "_origin": "ast",
@@ -4829,12 +5389,210 @@
       "file_type": "code",
       "norm_label": "query_artifacts()",
       "source_file": "src/api/artifacts.rs",
+=======
+      "id": "tests_config",
+      "label": "tests/config.rs",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "tests/config.rs",
+      "source_file": "tests/config.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "tests_config_defaults_apply_without_optional_sections",
+      "label": "defaults_apply_without_optional_sections()",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "defaults_apply_without_optional_sections()",
+      "source_file": "tests/config.rs",
+      "source_location": "L42"
+    },
+    {
+      "id": "tests_config_device_comments_default_and_override",
+      "label": "device_comments_default_and_override()",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "device_comments_default_and_override()",
+      "source_file": "tests/config.rs",
+      "source_location": "L51"
+    },
+    {
+      "id": "tests_config_example_config_is_complete_and_valid",
+      "label": "example_config_is_complete_and_valid()",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "example_config_is_complete_and_valid()",
+      "source_file": "tests/config.rs",
+      "source_location": "L123"
+    },
+    {
+      "id": "tests_config_invalid_log_format_is_rejected",
+      "label": "invalid_log_format_is_rejected()",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "invalid_log_format_is_rejected()",
+      "source_file": "tests/config.rs",
+      "source_location": "L112"
+    },
+    {
+      "id": "tests_config_logging_section_is_read",
+      "label": "logging_section_is_read()",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "logging_section_is_read()",
+      "source_file": "tests/config.rs",
+      "source_location": "L98"
+    },
+    {
+      "id": "tests_config_parse",
+      "label": "parse()",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "parse()",
+      "source_file": "tests/config.rs",
+      "source_location": "L31"
+    },
+    {
+      "id": "tests_config_partial_logging_section_uses_defaults",
+      "label": "partial_logging_section_uses_defaults()",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "partial_logging_section_uses_defaults()",
+      "source_file": "tests/config.rs",
+      "source_location": "L105"
+    },
+    {
+      "id": "tests_config_participant_identity_default_and_override",
+      "label": "participant_identity_default_and_override()",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "participant_identity_default_and_override()",
+      "source_file": "tests/config.rs",
+      "source_location": "L74"
+    },
+    {
+      "id": "tests_config_root",
+      "label": "ROOT",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "root",
+      "source_file": "tests/config.rs",
+      "source_location": "L4"
+    },
+    {
+      "id": "tests_config_rs_configerror",
+      "label": "ConfigError",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "configerror",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "tests_config_tables",
+      "label": "TABLES",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "tables",
+      "source_file": "tests/config.rs",
+      "source_location": "L11"
+    },
+    {
+      "id": "tests_config_zero_limits_are_rejected",
+      "label": "zero_limits_are_rejected()",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "tests/config.rs",
+      "file_type": "code",
+      "norm_label": "zero_limits_are_rejected()",
+      "source_file": "tests/config.rs",
+      "source_location": "L117"
+    },
+    {
+      "id": "flowbite_svelte_icons",
+      "label": "flowbite-svelte-icons",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "norm_label": "flowbite-svelte-icons",
+      "source_file": "flowbite-svelte-icons"
+    },
+    {
+      "id": "web_src_lib_components_ui_formfield",
+      "label": "FormField.svelte",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "file_type": "code",
+      "norm_label": "formfield.svelte",
+      "source_file": "web/src/lib/components/ui/FormField.svelte",
+      "source_location": "L1"
+    },
+    {
+      "id": "web_src_lib_components_ui_formfield_color",
+      "label": "color",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "file_type": "code",
+      "norm_label": "color",
+      "source_file": "web/src/lib/components/ui/FormField.svelte",
+      "source_location": "L30"
+    },
+    {
+      "id": "web_src_lib_components_ui_formfield_describedby",
+      "label": "describedBy",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "file_type": "code",
+      "norm_label": "describedby",
+      "source_file": "web/src/lib/components/ui/FormField.svelte",
+      "source_location": "L31"
+    },
+    {
+      "id": "web_src_lib_components_ui_formfield_id_label_value_bindable_type_text_placeholder_required_false_disabled_false_helper_error",
+      "label": "{\n\t\tid,\n\t\tlabel,\n\t\tvalue = $bindable(''),\n\t\ttype = 'text',\n\t\tplaceholder,\n\t\trequired = false,\n\t\tdisabled = false,\n\t\thelper,\n\t\terror\n\t}",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "file_type": "code",
+      "norm_label": "{\n\t\tid,\n\t\tlabel,\n\t\tvalue = $bindable(''),\n\t\ttype = 'text',\n\t\tplaceholder,\n\t\trequired = false,\n\t\tdisabled = false,\n\t\thelper,\n\t\terror\n\t}",
+      "source_file": "web/src/lib/components/ui/FormField.svelte",
+>>>>>>> Stashed changes
       "source_location": "L18"
     },
     {
-      "id": "src_api_artifacts_rs_artifact",
-      "label": "Artifact",
+      "id": "web_src_routes_design_page",
+      "label": "design/+page.svelte",
       "_origin": "ast",
+<<<<<<< Updated upstream
       "community": 25,
       "community_name": "main.rs",
       "file_type": "code",
@@ -5083,6 +5841,58 @@
       "norm_label": "statuscode",
       "source_file": "",
       "source_location": ""
+=======
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "file_type": "code",
+      "norm_label": "design/+page.svelte",
+      "source_file": "web/src/routes/design/+page.svelte",
+      "source_location": "L1"
+    },
+    {
+      "id": "web_src_routes_design_page_email",
+      "label": "email",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "file_type": "code",
+      "norm_label": "email",
+      "source_file": "web/src/routes/design/+page.svelte",
+      "source_location": "L60"
+    },
+    {
+      "id": "web_src_routes_design_page_shades",
+      "label": "shades",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "file_type": "code",
+      "norm_label": "shades",
+      "source_file": "web/src/routes/design/+page.svelte",
+      "source_location": "L16"
+    },
+    {
+      "id": "web_src_routes_design_page_swatches",
+      "label": "swatches",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "file_type": "code",
+      "norm_label": "swatches",
+      "source_file": "web/src/routes/design/+page.svelte",
+      "source_location": "L18"
+    },
+    {
+      "id": "ref_flowbite_svelte_icons",
+      "label": "flowbite-svelte-icons",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "FormField.svelte",
+      "file_type": "concept",
+      "norm_label": "flowbite-svelte-icons",
+      "source_file": "web/package.json",
+      "source_location": "L32"
+>>>>>>> Stashed changes
     },
     {
       "id": "src_syncflow_session_listener",
@@ -5764,17 +6574,6 @@
       "norm_label": "test_launch_enqueues_session()",
       "source_file": "src/launcher/dispatcher_launcher.rs",
       "source_location": "L214"
-    },
-    {
-      "id": "src_livekit_mod",
-      "label": "livekit/mod.rs",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "dispatcher_launcher.rs",
-      "file_type": "code",
-      "norm_label": "livekit/mod.rs",
-      "source_file": "src/livekit/mod.rs",
-      "source_location": "L1"
     },
     {
       "id": "src_livekit_room_runner",
@@ -7529,17 +8328,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_common_config_appconfig_build",
-      "label": ".build()",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "common/config.rs",
-      "file_type": "code",
-      "norm_label": ".build()",
-      "source_file": "src/common/config.rs",
-      "source_location": "L275"
-    },
-    {
       "id": "src_common_config_default_active_sessions_polling_backoff",
       "label": "default_active_sessions_polling_backoff()",
       "_origin": "ast",
@@ -7771,39 +8559,6 @@
       "source_location": "L177"
     },
     {
-      "id": "src_common_config_redisconfig_build",
-      "label": ".build()",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "common/config.rs",
-      "file_type": "code",
-      "norm_label": ".build()",
-      "source_file": "src/common/config.rs",
-      "source_location": "L68"
-    },
-    {
-      "id": "src_common_config_rs_configerror",
-      "label": "ConfigError",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "common/config.rs",
-      "file_type": "code",
-      "norm_label": "configerror",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "src_common_config_s3config_build",
-      "label": ".build()",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "common/config.rs",
-      "file_type": "code",
-      "norm_label": ".build()",
-      "source_file": "src/common/config.rs",
-      "source_location": "L197"
-    },
-    {
       "id": "src_common_config_streamconfig_default",
       "label": ".default()",
       "_origin": "ast",
@@ -7815,6 +8570,7 @@
       "source_location": "L121"
     },
     {
+<<<<<<< Updated upstream
       "id": "src_common_config_syncflowconfig_build",
       "label": ".build()",
       "_origin": "ast",
@@ -7826,6 +8582,8 @@
       "source_location": "L56"
     },
     {
+=======
+>>>>>>> Stashed changes
       "id": "claude_claude",
       "label": ".claude/CLAUDE.md",
       "_origin": "ast",
@@ -8752,6 +9510,28 @@
       "source_location": ""
     },
     {
+      "id": "projectclienterror",
+      "label": "ProjectClientError",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "projectclienterror",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "response",
+      "label": "Response",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "response",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "src_common_logging",
       "label": "logging.rs",
       "_origin": "ast",
@@ -8785,6 +9565,17 @@
       "source_location": "L28"
     },
     {
+      "id": "src_error",
+      "label": "src/error.rs",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "src/error.rs",
+      "source_file": "src/error.rs",
+      "source_location": "L1"
+    },
+    {
       "id": "src_error_apperror_artifacts",
       "label": "Artifacts",
       "_origin": "ast",
@@ -8805,6 +9596,17 @@
       "norm_label": "config",
       "source_file": "src/error.rs",
       "source_location": "L23"
+    },
+    {
+      "id": "src_error_apperror_into_response",
+      "label": ".into_response()",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": ".into_response()",
+      "source_file": "src/error.rs",
+      "source_location": "L74"
     },
     {
       "id": "src_error_apperror_io",
@@ -8862,6 +9664,17 @@
       "source_location": "L32"
     },
     {
+      "id": "src_error_apperror_status",
+      "label": ".status()",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": ".status()",
+      "source_file": "src/error.rs",
+      "source_location": "L49"
+    },
+    {
       "id": "src_error_apperror_syncflow",
       "label": "SyncFlow",
       "_origin": "ast",
@@ -8871,6 +9684,83 @@
       "norm_label": "syncflow",
       "source_file": "src/error.rs",
       "source_location": "L41"
+    },
+    {
+      "id": "src_error_invalid_key_component_is_bad_request",
+      "label": "invalid_key_component_is_bad_request()",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "invalid_key_component_is_bad_request()",
+      "source_file": "src/error.rs",
+      "source_location": "L102"
+    },
+    {
+      "id": "src_error_missing_field_is_bad_request",
+      "label": "missing_field_is_bad_request()",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "missing_field_is_bad_request()",
+      "source_file": "src/error.rs",
+      "source_location": "L96"
+    },
+    {
+      "id": "src_error_queue_errors_are_internal",
+      "label": "queue_errors_are_internal()",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "queue_errors_are_internal()",
+      "source_file": "src/error.rs",
+      "source_location": "L121"
+    },
+    {
+      "id": "src_error_rs_configerror",
+      "label": "ConfigError",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "configerror",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "src_error_server_errors_hide_details",
+      "label": "server_errors_hide_details()",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "server_errors_hide_details()",
+      "source_file": "src/error.rs",
+      "source_location": "L136"
+    },
+    {
+      "id": "src_error_syncflow_errors_convert_with_question_mark",
+      "label": "syncflow_errors_convert_with_question_mark()",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "syncflow_errors_convert_with_question_mark()",
+      "source_file": "src/error.rs",
+      "source_location": "L127"
+    },
+    {
+      "id": "src_error_syncflow_response_errors_are_bad_gateway",
+      "label": "syncflow_response_errors_are_bad_gateway()",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "syncflow_response_errors_are_bad_gateway()",
+      "source_file": "src/error.rs",
+      "source_location": "L115"
     },
     {
       "id": "src_launcher_stream_launcher",
@@ -9104,6 +9994,50 @@
       "source_location": "L1"
     },
     {
+      "id": "src_redis_mod",
+      "label": "redis/mod.rs",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "redis/mod.rs",
+      "source_file": "src/redis/mod.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_syncflow_error",
+      "label": "syncflow/error.rs",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "syncflow/error.rs",
+      "source_file": "src/syncflow/error.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_syncflow_mod",
+      "label": "syncflow/mod.rs",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "syncflow/mod.rs",
+      "source_file": "src/syncflow/mod.rs",
+      "source_location": "L1"
+    },
+    {
+      "id": "statuscode",
+      "label": "StatusCode",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AppError",
+      "file_type": "code",
+      "norm_label": "statuscode",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "display",
       "label": "display",
       "community": 0,
@@ -9172,6 +10106,10 @@
     {
       "id": "newsessionmessage",
       "label": "newsessionmessage",
+<<<<<<< Updated upstream
+=======
+      "_origin": "semantic",
+>>>>>>> Stashed changes
       "community": 13,
       "community_name": "SyncFlowError",
       "external": true,
@@ -9183,6 +10121,10 @@
     {
       "id": "poll_delay",
       "label": "poll_delay",
+<<<<<<< Updated upstream
+=======
+      "_origin": "semantic",
+>>>>>>> Stashed changes
       "community": 13,
       "community_name": "SyncFlowError",
       "external": true,
@@ -9194,6 +10136,10 @@
     {
       "id": "projectsessionresponse",
       "label": "projectsessionresponse",
+<<<<<<< Updated upstream
+=======
+      "_origin": "semantic",
+>>>>>>> Stashed changes
       "community": 13,
       "community_name": "SyncFlowError",
       "external": true,
@@ -9205,6 +10151,10 @@
     {
       "id": "rngext",
       "label": "rngext",
+<<<<<<< Updated upstream
+=======
+      "_origin": "semantic",
+>>>>>>> Stashed changes
       "community": 13,
       "community_name": "SyncFlowError",
       "external": true,
@@ -9236,6 +10186,7 @@
       "type": "external"
     },
     {
+<<<<<<< Updated upstream
       "id": "client",
       "label": "client",
       "community": 17,
@@ -9243,10 +10194,21 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "client",
+=======
+      "id": "api",
+      "label": "api",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "api",
+>>>>>>> Stashed changes
       "source_file": "",
       "type": "external"
     },
     {
+<<<<<<< Updated upstream
       "id": "error",
       "label": "error",
       "community": 17,
@@ -9254,10 +10216,21 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "error",
+=======
+      "id": "axum",
+      "label": "axum",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "axum",
+>>>>>>> Stashed changes
       "source_file": "",
       "type": "external"
     },
     {
+<<<<<<< Updated upstream
       "id": "io",
       "label": "io",
       "community": 17,
@@ -9265,6 +10238,52 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "io",
+=======
+      "id": "cancellationtoken",
+      "label": "cancellationtoken",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "cancellationtoken",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "crate",
+      "label": "crate",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "crate",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "dotenv",
+      "label": "dotenv",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "dotenv",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "duration",
+      "label": "duration",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "duration",
+>>>>>>> Stashed changes
       "source_file": "",
       "type": "external"
     },
@@ -9272,7 +10291,11 @@
       "id": "project_models",
       "label": "project_models",
       "community": 17,
+<<<<<<< Updated upstream
       "community_name": "src/error.rs",
+=======
+      "community_name": "super",
+>>>>>>> Stashed changes
       "external": true,
       "file_type": "concept",
       "norm_label": "project_models",
@@ -9280,10 +10303,54 @@
       "type": "external"
     },
     {
+<<<<<<< Updated upstream
       "id": "super",
       "label": "super",
       "community": 17,
       "community_name": "src/error.rs",
+=======
+      "id": "projectclient",
+      "label": "projectclient",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "projectclient",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "redisclient",
+      "label": "redisclient",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "redisclient",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "services",
+      "label": "services",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "services",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "super",
+      "label": "super",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+>>>>>>> Stashed changes
       "external": true,
       "file_type": "concept",
       "norm_label": "super",
@@ -9291,6 +10358,45 @@
       "type": "external"
     },
     {
+<<<<<<< Updated upstream
+=======
+      "id": "tcplistener",
+      "label": "tcplistener",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "tcplistener",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "ts",
+      "label": "ts",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ts",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "unix",
+      "label": "unix",
+      "_origin": "semantic",
+      "community": 17,
+      "community_name": "super",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "unix",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+>>>>>>> Stashed changes
       "id": "config",
       "label": "config",
       "community": 18,
@@ -9304,6 +10410,10 @@
     {
       "id": "future",
       "label": "future",
+<<<<<<< Updated upstream
+=======
+      "_origin": "semantic",
+>>>>>>> Stashed changes
       "community": 18,
       "community_name": "artifacts_crud.rs",
       "external": true,
@@ -9423,6 +10533,7 @@
       "type": "external"
     },
     {
+<<<<<<< Updated upstream
       "id": "api",
       "label": "api",
       "community": 25,
@@ -9555,6 +10666,8 @@
       "type": "external"
     },
     {
+=======
+>>>>>>> Stashed changes
       "id": "amqprs",
       "label": "amqprs",
       "community": 26,
@@ -9645,6 +10758,10 @@
     {
       "id": "ref_node_path",
       "label": "ref_node_path",
+<<<<<<< Updated upstream
+=======
+      "_origin": "semantic",
+>>>>>>> Stashed changes
       "community": 42,
       "community_name": "package.json",
       "external": true,
@@ -9775,6 +10892,18 @@
       "type": "external"
     },
     {
+      "id": "client",
+      "label": "client",
+      "_origin": "semantic",
+      "community": 9,
+      "community_name": "AppError",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "client",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "common",
       "label": "common",
       "community": 9,
@@ -9782,6 +10911,30 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "common",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "error",
+      "label": "error",
+      "_origin": "semantic",
+      "community": 9,
+      "community_name": "AppError",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "error",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "io",
+      "label": "io",
+      "_origin": "semantic",
+      "community": 9,
+      "community_name": "AppError",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "io",
       "source_file": "",
       "type": "external"
     },
@@ -10766,7 +11919,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L367",
+      "source_location": "L407",
       "weight": 1.0
     },
     {
@@ -10778,7 +11931,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L36",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -10790,11 +11943,35 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L46",
+      "source_location": "L49",
       "weight": 1.0
     },
     {
       "source": "src_orchestrator_orchestrator_start",
+      "target": "src_orchestrator_orchestrator_start_registered",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L171",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator_orchestrator_start",
+      "target": "src_orchestrator_orchestrator_deregister",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L172",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator_orchestrator_start_registered",
       "target": "src_orchestrator_orchestrator_new",
       "relation": "calls",
       "_origin": "ast",
@@ -10802,11 +11979,11 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L165",
+      "source_location": "L188",
       "weight": 1.0
     },
     {
-      "source": "src_orchestrator_orchestrator_start",
+      "source": "src_orchestrator_orchestrator_start_registered",
       "target": "src_orchestrator_orchestrator_start_with_launcher",
       "relation": "calls",
       "_origin": "ast",
@@ -10814,7 +11991,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L199",
+      "source_location": "L222",
       "weight": 1.0
     },
     {
@@ -10826,7 +12003,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L278",
+      "source_location": "L301",
       "weight": 1.0
     },
     {
@@ -10838,7 +12015,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L308",
+      "source_location": "L331",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator_orchestrator_stop",
+      "target": "src_orchestrator_orchestrator_deregister",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L357",
       "weight": 1.0
     },
     {
@@ -12240,7 +13429,7 @@
       "confidence_score": 1.0,
       "context": "field",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L134",
+      "source_location": "L137",
       "weight": 1.0
     },
     {
@@ -12252,7 +13441,7 @@
       "confidence_score": 1.0,
       "context": "field",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L135",
+      "source_location": "L138",
       "weight": 1.0
     },
     {
@@ -12264,7 +13453,19 @@
       "confidence_score": 1.0,
       "context": "field",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L136",
+      "source_location": "L139",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator_orchestrator",
+      "target": "oncelock",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L141",
       "weight": 1.0
     },
     {
@@ -13824,7 +15025,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L27",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -13836,7 +15037,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L27",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -13848,7 +15049,19 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L150",
+      "source_location": "L157",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator_orchestrator_start_registered",
+      "target": "src_error_apperror",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L179",
       "weight": 1.0
     },
     {
@@ -13860,7 +15073,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L260",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -13872,7 +15085,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L260",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -17160,36 +18373,12 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_orchestrator",
-      "target": "arc",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_orchestrator",
-      "target": "src_syncflow_client_projectclient",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/orchestrator.rs",
       "source_location": "L13",
       "weight": 1.0
     },
     {
       "source": "src_orchestrator",
-      "target": "newsessionmessage",
+      "target": "sync",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -17201,19 +18390,7 @@
     },
     {
       "source": "src_orchestrator",
-      "target": "projectsessionresponse",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/orchestrator.rs",
-      "source_location": "L15",
-      "weight": 1.0
-    },
-    {
-      "source": "src_orchestrator",
-      "target": "src_orchestrator_rs_cancellationtoken",
+      "target": "src_syncflow_client_projectclient",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -17225,7 +18402,7 @@
     },
     {
       "source": "src_orchestrator",
-      "target": "src_orchestrator_rs_tasktracker",
+      "target": "newsessionmessage",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -17237,6 +18414,42 @@
     },
     {
       "source": "src_orchestrator",
+      "target": "projectsessionresponse",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator",
+      "target": "src_orchestrator_rs_cancellationtoken",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator",
+      "target": "src_orchestrator_rs_tasktracker",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator",
       "target": "poll_delay",
       "relation": "imports_from",
       "_origin": "ast",
@@ -17244,7 +18457,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L338",
+      "source_location": "L378",
       "weight": 1.0
     },
     {
@@ -17256,7 +18469,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L339",
+      "source_location": "L379",
       "weight": 1.0
     },
     {
@@ -19726,7 +20939,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L27",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -19738,7 +20951,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L27",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -19750,7 +20963,31 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L140",
+      "source_location": "L145",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator_orchestrator_start_registered",
+      "target": "src_syncflow_client_deviceregistration",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L179",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator_orchestrator_start_registered",
+      "target": "src_syncflow_client_projectclient",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L179",
       "weight": 1.0
     },
     {
@@ -19762,7 +20999,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L260",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -19774,7 +21011,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L260",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -19786,7 +21023,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L260",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -19798,7 +21035,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L260",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -22729,7 +23966,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L114",
+      "source_location": "L117",
       "weight": 1.0
     },
     {
@@ -22740,7 +23977,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L133",
+      "source_location": "L136",
       "weight": 1.0
     },
     {
@@ -22751,7 +23988,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L27",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -22762,7 +23999,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L341",
+      "source_location": "L381",
       "weight": 1.0
     },
     {
@@ -22773,7 +24010,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L344",
+      "source_location": "L384",
       "weight": 1.0
     },
     {
@@ -22784,7 +24021,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L349",
+      "source_location": "L389",
       "weight": 1.0
     },
     {
@@ -22795,7 +24032,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L360",
+      "source_location": "L400",
       "weight": 1.0
     },
     {
@@ -22806,7 +24043,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L365",
+      "source_location": "L405",
       "weight": 1.0
     },
     {
@@ -26851,7 +28088,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L140",
+      "source_location": "L145",
       "weight": 1.0
     },
     {
@@ -26862,7 +28099,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L150",
+      "source_location": "L157",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator_orchestrator",
+      "target": "src_orchestrator_orchestrator_start_registered",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L179",
       "weight": 1.0
     },
     {
@@ -26873,7 +28121,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L260",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -26884,7 +28132,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/orchestrator.rs",
-      "source_location": "L329",
+      "source_location": "L353",
+      "weight": 1.0
+    },
+    {
+      "source": "src_orchestrator_orchestrator",
+      "target": "src_orchestrator_orchestrator_deregister",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L362",
       "weight": 1.0
     },
     {
@@ -27444,6 +28703,18 @@
       "weight": 1.0
     },
     {
+      "source": "src_orchestrator_orchestrator_deregister",
+      "target": "src_syncflow_client_deregister_device",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "call",
+      "source_file": "src/orchestrator.rs",
+      "source_location": "L367",
+      "weight": 1.0
+    },
+    {
       "source": "src_orchestrator_orchestrator_start",
       "target": "src_syncflow_client_register_device",
       "relation": "calls",
@@ -27452,7 +28723,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "src/orchestrator.rs",
-      "source_location": "L155",
+      "source_location": "L160",
       "weight": 1.0
     },
     {
@@ -27481,5 +28752,9 @@
     }
   ],
   "hyperedges": [],
+<<<<<<< Updated upstream
   "built_at_commit": "2108e310ba31b7800cba1a03ba2ddf0ffa441edc"
+=======
+  "built_at_commit": "de82d32d84b44a9b8660e8c3468d984f7f75ecb5"
+>>>>>>> Stashed changes
 }
