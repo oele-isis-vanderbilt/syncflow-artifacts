@@ -42,3 +42,22 @@ jobs:
                     ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:staging
                 cache-from: type=gha
                 cache-to: type=gha,mode=max
+            
+            - name: Render ECS task definition
+              id: render-task-def
+              uses: aws-actions/amazon-ecs-render-task-definition@v1
+              with:
+                task-definition: .aws/ecs/taskdef-server.json
+                container-name: server
+                image: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:sha-${{ github.sha }}
+                execution-role-arn: ${{ vars.EXECUTION_ROLE_ARN }}
+                task-definition-arn: ${{ vars.TASK_ROLE_ARN }}
+                secrets: |
+                  CONFIG_TOML=${{ vars.CONFIG_ARN }}
+
+            - name: Deploy to Amazon ECS
+              uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+              with:
+                service: artifacts-query-service
+                cluster: ${{ vars.ECS_CLUSTER }}
+                task-definition: ${{ steps.render-task-def.outputs.task-definition }}
