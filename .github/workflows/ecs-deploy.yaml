@@ -58,6 +58,6 @@ jobs:
             - name: Deploy to Amazon ECS(server)
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2
               with:
-                service: artifacts-query-http-api
+                service: http-api-listeners
                 cluster: ${{ vars.ECS_CLUSTER }}
                 task-definition: ${{ steps.render-task-def.outputs.task-definition }}
