@@ -45,6 +45,7 @@ async fn main() -> Result<(), AppError> {
                 session_crud,
                 artifacts_crud,
                 syncflow_client,
+                ws_config: app_config.websocket.clone(),
             };
 
             let ip = app_config.host.parse().expect("Invalid host Ip");

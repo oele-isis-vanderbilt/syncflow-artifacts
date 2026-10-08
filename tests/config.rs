@@ -133,3 +133,18 @@ fn example_config_is_complete_and_valid() {
     assert!(cfg.s3.is_some());
     assert_eq!(cfg.logging.format, LogFormat::Json);
 }
+
+#[test]
+fn websocket_defaults_and_partial_override() {
+    let cfg = parse("").unwrap();
+    assert_eq!(cfg.websocket.delay_ms, 250);
+    assert_eq!(cfg.websocket.max_delay_ms, 10_000);
+    assert_eq!(cfg.websocket.queue_capacity.get(), 64);
+    assert_eq!(cfg.websocket.max_in_flight.get(), 16);
+
+    let cfg = parse("[websocket]\ndelay_ms = 1000").unwrap();
+    assert_eq!(cfg.websocket.delay_ms, 1000);
+    assert_eq!(cfg.websocket.max_delay_ms, 10_000);
+
+    assert!(parse("[websocket]\nmax_in_flight = 0").is_err());
+}

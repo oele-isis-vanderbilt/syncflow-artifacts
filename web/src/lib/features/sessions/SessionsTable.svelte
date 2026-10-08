@@ -19,7 +19,7 @@
 	let { sessions }: Props = $props();
 
 	function getSessionLink(sessionId: string): string {
-		let resolved = resolve(`/${sessionId}`);
+		let resolved = resolve('/[sessionId]', { sessionId });
 		console.log(`Resolved session link for ${sessionId}: ${resolved}`);
 		return resolved;
 	}

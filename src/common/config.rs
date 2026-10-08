@@ -127,6 +127,50 @@ impl Default for StreamConfig {
     }
 }
 
+/// Configuration for the WebSocket artifact query endpoint (`/api/artifacts/ws`).
+#[derive(Debug, Clone, Deserialize)]
+pub struct WebSocketConfig {
+    /// Default wait after a request is received before it is queried (ms).
+    #[serde(default = "default_ws_delay_ms")]
+    pub delay_ms: u64,
+    /// Upper bound for a per-message `delay_ms` override (ms).
+    #[serde(default = "default_ws_max_delay_ms")]
+    pub max_delay_ms: u64,
+    /// Capacity of the per-connection request queue.
+    #[serde(default = "default_ws_queue_capacity")]
+    pub queue_capacity: NonZeroUsize,
+    /// Maximum requests a single connection processes concurrently.
+    #[serde(default = "default_ws_max_in_flight")]
+    pub max_in_flight: NonZeroUsize,
+}
+
+fn default_ws_delay_ms() -> u64 {
+    250
+}
+
+fn default_ws_max_delay_ms() -> u64 {
+    10_000
+}
+
+fn default_ws_queue_capacity() -> NonZeroUsize {
+    NonZeroUsize::new(64).unwrap()
+}
+
+fn default_ws_max_in_flight() -> NonZeroUsize {
+    NonZeroUsize::new(16).unwrap()
+}
+
+impl Default for WebSocketConfig {
+    fn default() -> Self {
+        Self {
+            delay_ms: default_ws_delay_ms(),
+            max_delay_ms: default_ws_max_delay_ms(),
+            queue_capacity: default_ws_queue_capacity(),
+            max_in_flight: default_ws_max_in_flight(),
+        }
+    }
+}
+
 pub fn default_active_sessions_polling_interval() -> NonZeroU32 {
     NonZeroU32::new(60).unwrap()
 }
@@ -227,6 +271,9 @@ pub struct AppConfig {
     /// Redis Streams configuration for stream-based launching.
     #[serde(default)]
     pub stream: StreamConfig,
+    /// WebSocket artifact query configuration.
+    #[serde(default)]
+    pub websocket: WebSocketConfig,
 }
 
 fn default_queue_capacity() -> NonZeroUsize {

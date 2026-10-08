@@ -42,6 +42,12 @@ pub enum AppError {
 
     #[error("Failed to launch room task: {0}")]
     Launch(String),
+
+    #[error("Invalid WebSocket message: {0}")]
+    InvalidWsMessage(serde_json::Error),
+
+    #[error("Request queue is full, retry later")]
+    WsQueueFull,
 }
 
 impl AppError {
@@ -52,7 +58,9 @@ impl AppError {
             | AppError::Redis(ClientError::InvalidKeyComponent { .. })
             | AppError::Artifacts(ArtifactsCrudError::RedisClient(
                 ClientError::InvalidKeyComponent { .. },
-            )) => StatusCode::BAD_REQUEST,
+            ))
+            | AppError::InvalidWsMessage(_) => StatusCode::BAD_REQUEST,
+            AppError::WsQueueFull => StatusCode::TOO_MANY_REQUESTS,
             AppError::SyncFlow(SyncFlowError::Api(ProjectClientError::ReqwestError(e)))
                 if e.status().map(|s| s.as_u16()) == Some(404) =>
             {
@@ -68,14 +76,13 @@ impl AppError {
             | AppError::Launch(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
-}
 
-impl IntoResponse for AppError {
-    fn into_response(self) -> axum::response::Response {
+    /// Message safe to send to a client; server and upstream errors are logged instead.
+    pub fn public_message(&self) -> String {
         let status = self.status();
         // Client errors explain themselves; server and upstream errors are logged
         // and kept out of the response, since their messages can carry hosts or URLs.
-        let message = if status.is_server_error() {
+        if status.is_server_error() {
             tracing::error!(status = status.as_u16(), error = %self, "request failed");
             status
                 .canonical_reason()
@@ -83,7 +90,14 @@ impl IntoResponse for AppError {
                 .to_string()
         } else {
             self.to_string()
-        };
+        }
+    }
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> axum::response::Response {
+        let status = self.status();
+        let message = self.public_message();
         (status, Json(serde_json::json!({ "error": message }))).into_response()
     }
 }
@@ -130,6 +144,26 @@ mod tests {
         }
         let err = convert(Err(SyncFlowError::MissingNotificationBinding("x"))).unwrap_err();
         assert!(matches!(err, AppError::SyncFlow(_)));
+    }
+
+    #[test]
+    fn ws_errors_map_to_client_statuses() {
+        let parse_err = serde_json::from_str::<serde_json::Value>("{").unwrap_err();
+        assert_eq!(
+            AppError::InvalidWsMessage(parse_err).status(),
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            AppError::WsQueueFull.status(),
+            StatusCode::TOO_MANY_REQUESTS
+        );
+    }
+
+    #[test]
+    fn public_message_hides_server_details() {
+        let err: AppError = QueueError::Backend("redis://secret-host".to_string()).into();
+        assert_eq!(err.public_message(), "Internal Server Error");
+        assert!(AppError::WsQueueFull.public_message().contains("queue"));
     }
 
     #[tokio::test]

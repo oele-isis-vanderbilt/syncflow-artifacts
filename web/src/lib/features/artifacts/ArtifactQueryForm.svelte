@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { Button, Card } from 'flowbite-svelte';
 	import FormField from '#lib/components/ui/FormField.svelte';
 	import DateTimePicker from '#lib/components/ui/DateTimePicker.svelte';
@@ -9,6 +10,12 @@
 		endDate: Date | null;
 		isLoading: boolean;
 		onquery: () => void;
+		/** Button text; defaults to "Query Artifacts". */
+		submitLabel?: string;
+		/** Extra reason to block submitting, e.g. a closed connection. */
+		disabled?: boolean;
+		/** Extra fields rendered under the participant and time inputs. */
+		children?: Snippet;
 	}
 
 	let {
@@ -16,10 +23,13 @@
 		startDate = $bindable(),
 		endDate = $bindable(),
 		isLoading,
-		onquery
+		onquery,
+		submitLabel = 'Query Artifacts',
+		disabled = false,
+		children
 	}: Props = $props();
 
-	const canSubmit = $derived(participantId.trim().length > 0 && !isLoading);
+	const canSubmit = $derived(participantId.trim().length > 0 && !isLoading && !disabled);
 </script>
 
 <Card size="xl" class="p-4 sm:p-6">
@@ -58,9 +68,11 @@
 			</div>
 		</div>
 
+		{@render children?.()}
+
 		<div class="flex justify-end">
 			<Button type="submit" color="primary" disabled={!canSubmit}>
-				{isLoading ? 'Querying...' : 'Query Artifacts'}
+				{isLoading ? 'Querying...' : submitLabel}
 			</Button>
 		</div>
 	</form>
