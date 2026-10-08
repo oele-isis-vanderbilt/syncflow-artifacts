@@ -12,6 +12,7 @@ A Rust service that listens to [SyncFlow](https://github.com/oele-isis-vanderbil
 - Multiple launch modes: in-process, child process, or AWS ECS
 - Session lifecycle management with configurable TTL
 - RESTful query API with SvelteKit frontend
+- WebSocket artifact queries with a configurable reply delay
 - Configurable topic subscriptions
 
 ## Quick Start
@@ -61,9 +62,34 @@ Global keys never share a `MULTI` with session keys. Session IDs containing `{` 
 ## API
 
 ```http
-GET  /sessions              # List all sessions
-POST /artifacts             # Query artifacts with filters
+GET  /api/sessions              # List all sessions
+GET  /api/sessions/{id}         # Session details from SyncFlow
+POST /api/artifacts             # Query artifacts with filters
+GET  /api/artifacts/ws          # WebSocket: the same query, many requests per connection
 ```
+
+### WebSocket artifact queries
+
+`/api/artifacts/ws` takes the same body as `POST /api/artifacts`, plus a `packet_id` (UUID) and an optional `delay_ms`:
+
+```json
+{ "packet_id": "6f1c2b9e-…", "delay_ms": 500, "kind": "transcript",
+  "session_id": "…", "participant_id": "…", "start_ts": null, "end_ts": null }
+```
+
+Each request goes into a bounded per-connection queue. It waits its delay, measured from when it was received (`websocket.delay_ms` by default, with overrides capped at `websocket.max_delay_ms`), so artifacts still in flight have time to reach Redis. Then it runs the same query as the HTTP route. Requests are processed concurrently, up to `websocket.max_in_flight`, so replies can arrive out of order. Match them by `packet_id`:
+
+```json
+{ "type": "artifacts", "packet_id": "6f1c2b9e-…", "artifacts": [ … ] }
+{ "type": "error", "packet_id": "6f1c2b9e-…" | null, "status": 400, "error": "…" }
+```
+
+Error replies:
+- A malformed frame gets a `400`. Its `packet_id` is `null` if the id could not be read.
+- A full queue gets a `429`.
+- Query errors use the same status codes as the HTTP API.
+
+The connection stays open after an error. When the socket closes, pending requests are dropped. The web UI includes a test console at `/web/<sessionId>/ws`. For a Python client, see [docs/python-websocket-client.md](docs/python-websocket-client.md).
 
 ## Development
 

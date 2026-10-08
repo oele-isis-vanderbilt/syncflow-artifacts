@@ -53,6 +53,19 @@ consumer_group = "stream-workers"
 # Optional, default 30000. Block timeout in ms when workers claim sessions.
 block_timeout_ms = 30000
 
+[websocket]
+# Settings for the WebSocket artifact query endpoint (GET /api/artifacts/ws).
+# Optional, default 250. Milliseconds to wait after a request arrives before querying
+# Redis, so artifacts still in flight have time to land.
+delay_ms = 250
+# Optional, default 10000. Cap for a per-message "delay_ms" override; larger values are clamped.
+max_delay_ms = 10000
+# Optional, default 64, must be > 0. Per-connection request queue size. When full,
+# new requests are answered with a 429 error frame.
+queue_capacity = 64
+# Optional, default 16, must be > 0. Requests one connection processes concurrently.
+max_in_flight = 16
+
 [redis]
 # Required. Redis host name.
 host = "localhost"

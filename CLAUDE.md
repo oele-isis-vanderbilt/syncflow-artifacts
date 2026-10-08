@@ -6,7 +6,7 @@ Listens to SyncFlow sessions and stores the inference Artifacts they publish (tr
 2. For each new session, the Listener Orchestrator launches a Room Task.
 3. The Room Task joins the session's LiveKit room as a client and subscribes to the Artifact topics of interest.
 4. Each Artifact is written to Redis with a configured TTL.
-5. The Server exposes a query API over the stored Artifacts. **Status: planned / in progress** 
+5. The Server exposes a query API over the stored Artifacts: HTTP (`POST /api/artifacts`) and WebSocket (`GET /api/artifacts/ws`, requests tagged with a `packet_id` and answered after a configurable delay).
    
 
 ## Terms

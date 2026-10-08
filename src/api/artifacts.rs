@@ -14,12 +14,11 @@ pub struct ArtifactRequest {
     pub end_ts: Option<i64>,
 }
 
-#[axum::debug_handler]
-pub async fn query_artifacts(
-    State(state): State<AppState>,
-    axum::Json(request): axum::Json<ArtifactRequest>,
-) -> Result<Json<Vec<Artifact>>, AppError> {
-    // Implementation for querying artifacts
+/// Runs an artifact query; shared by the HTTP route and the WebSocket endpoint.
+pub(crate) async fn fetch_artifacts(
+    state: &AppState,
+    request: &ArtifactRequest,
+) -> Result<Vec<Artifact>, AppError> {
     let artifacts = state
         .artifacts_crud
         .get_participant_artifacts(
@@ -30,5 +29,13 @@ pub async fn query_artifacts(
             request.end_ts,
         )
         .await?;
-    Ok(Json(artifacts))
+    Ok(artifacts)
+}
+
+#[axum::debug_handler]
+pub async fn query_artifacts(
+    State(state): State<AppState>,
+    axum::Json(request): axum::Json<ArtifactRequest>,
+) -> Result<Json<Vec<Artifact>>, AppError> {
+    Ok(Json(fetch_artifacts(&state, &request).await?))
 }

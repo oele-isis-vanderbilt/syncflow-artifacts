@@ -11,3 +11,5 @@ export type { SessionRecord } from './bindings/SessionRecord';
 export type { SessionStatus } from './bindings/SessionStatus';
 export type { TranscriptArtifact } from './bindings/TranscriptArtifact';
 export type { WordInfo } from './bindings/WordInfo';
+export type { WsArtifactRequest } from './bindings/WsArtifactRequest';
+export type { WsServerMessage } from './bindings/WsServerMessage';
