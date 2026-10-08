@@ -7,7 +7,7 @@ SyncFlow Artifacts stores the transcripts and other inference results produced i
 | Base URL | `https://artifacts.syncflow.live` |
 | WebSocket endpoint | `wss://artifacts.syncflow.live/api/artifacts/ws` |
 | Python | 3.9+ with [`websockets`](https://websockets.readthedocs.io/) (`pip install websockets`) |
-| Runnable example | [`examples/artifacts_ws.py`](examples/artifacts_ws.py) |
+| Runnable example | [`examples/artifacts_ws.py`](examples/artifacts_ws.py) (`ArtifactsListener`) |
 
 ## How it works
 
@@ -105,29 +105,50 @@ To find session IDs, call `GET https://artifacts.syncflow.live/api/sessions`. Ea
 
 The connection stays open after an error reply. If the connection closes, any request still waiting for a reply is lost and must be re-sent.
 
-## A reusable client
+## Sending and receiving independently
 
-Most programs send many queries, often concurrently. [`examples/artifacts_ws.py`](examples/artifacts_ws.py) contains `ArtifactsClient`, which does the following:
+Real clients usually send queries on their own schedule and handle replies as they arrive. For example, they poll every few seconds and update a display whenever results land. [`examples/artifacts_ws.py`](examples/artifacts_ws.py) provides `ArtifactsListener` for this. It runs one connection with two independent loops, each driven by a callback you supply:
 
-- keeps one connection open,
-- reads replies in a background task,
-- resolves one `asyncio.Future` per `packet_id`,
-- raises an error on error replies, timeouts and closed connections.
+| Callback | Called | Purpose |
+|---|---|---|
+| `send_queries(sender)` | once, as an async task | Send queries with `await sender.send(...)`, which returns the `packet_id` right away without waiting for the reply. Loop, sleep or react to anything you like. |
+| `on_recv_message(message, request)` | for every reply, as it arrives | `message` is the reply (`type` `"artifacts"` or `"error"`). `request` is the query you sent with that `packet_id`, or `None` if the server could not read the frame. It can be a plain function or `async`. |
 
 ```python
-from artifacts_ws import ArtifactsClient
+import asyncio
+from artifacts_ws import ArtifactsListener
 
-async with ArtifactsClient("https://artifacts.syncflow.live") as client:
-    artifacts = await client.query("SESSION-ID", "PARTICIPANT-ID")
+SESSION, PARTICIPANT = "SESSION-ID", "PARTICIPANT-ID"
 
-    # Concurrent requests on one connection
-    a, b = await asyncio.gather(
-        client.query("SESSION-ID", "PARTICIPANT-A", delay_ms=1000),
-        client.query("SESSION-ID", "PARTICIPANT-B", delay_ms=0),
-    )
+
+async def send_queries(sender):
+    # Fire queries without waiting; replies go to on_recv_message.
+    await sender.send(SESSION, PARTICIPANT, delay_ms=1000)
+    await sender.send(SESSION, PARTICIPANT, delay_ms=0)
+
+
+def on_recv_message(message, request):
+    if message["type"] == "artifacts":
+        print(message["packet_id"], len(message["artifacts"]), "artifacts")
+    else:
+        print(message["packet_id"], "error", message["status"], message["error"])
+
+
+asyncio.run(ArtifactsListener(send_queries, on_recv_message,
+                              base_url="https://artifacts.syncflow.live").run())
 ```
 
-Run it directly:
+The `delay_ms=0` reply usually arrives first, even though it was sent second.
+
+### When `run()` returns
+
+- **Normal finish:** `send_queries` returns and every query it sent has been answered. If replies are still missing after `drain_timeout` seconds (default 30), `run()` returns anyway.
+- **`listener.stop()`:** you can call it from either callback, or from anywhere else. Unanswered queries are dropped.
+- **Errors:** an exception in `send_queries` or `on_recv_message`, or the connection dropping, stops both loops. The exception is raised from `run()`.
+
+`sender.pending` gives the number of queries that have not been answered yet. You can use it in `send_queries` to slow down, for example to stay under the server's per-connection limits.
+
+Run the example directly:
 
 ```bash
 pip install websockets
@@ -138,29 +159,43 @@ ARTIFACTS_URL=http://localhost:3000 python docs/examples/artifacts_ws.py <sessio
 
 ## Following a live session
 
-Each query returns **every** artifact in the time range. To follow a live session without fetching the same artifacts again, ask only for artifacts newer than the last one you have seen:
+Each query returns **every** artifact in the time range. To follow a live session, the send loop polls for artifacts newer than the newest one seen so far, and the receive callback advances that point:
 
 ```python
+import asyncio
 from datetime import datetime
+
+from artifacts_ws import ArtifactsListener
 
 
 def to_ms(timestamp_utc: str) -> int:
     return int(datetime.fromisoformat(timestamp_utc.replace("Z", "+00:00")).timestamp() * 1000)
 
 
-async def follow(client, session_id, participant_id, interval=2.0):
-    since = None
-    while True:
-        artifacts = await client.query(session_id, participant_id, start_ts=since)
-        for artifact in artifacts:
+async def follow(session_id, participant_id, interval=2.0):
+    since = None  # newest artifact seen so far (ms), shared by both callbacks
+
+    async def send_queries(sender):
+        while True:
+            await sender.send(session_id, participant_id, start_ts=since)
+            await asyncio.sleep(interval)
+
+    def on_recv_message(message, request):
+        nonlocal since
+        if message["type"] == "error":
+            print("error", message["status"], message["error"])
+            return
+        for artifact in message["artifacts"]:
             print(artifact["timestamp_utc"], artifact["transcript"])
-        if artifacts:
-            # start_ts is inclusive, so step past the newest artifact we have.
-            since = max(to_ms(a["timestamp_utc"]) for a in artifacts) + 1
-        await asyncio.sleep(interval)
+        if message["artifacts"]:
+            # start_ts is inclusive, so step past the newest artifact.
+            newest = max(to_ms(a["timestamp_utc"]) for a in message["artifacts"]) + 1
+            since = max(since or 0, newest)
+
+    await ArtifactsListener(send_queries, on_recv_message).run()  # runs until stopped or an error
 ```
 
-The server-side `delay_ms` already gives late artifacts time to arrive. Keep the polling interval at or above your delay.
+Replies can arrive out of order, so `since` only ever moves forward (`max(...)`). Then a late reply to an older query can't make the loop fetch the same artifacts again. The server-side `delay_ms` already gives late artifacts time to arrive, so keep `interval` at or above your delay.
 
 ## Limits and throughput
 
@@ -183,6 +218,6 @@ For high rates with long delays, open several connections and spread requests ac
 ## Tips
 
 - **Keepalive:** `websockets` sends a ping every 20 s by default. That keeps the connection alive through load balancers that drop idle connections. Leave it on.
-- **Reconnects:** on `ConnectionClosed`, reconnect with backoff and re-send any requests that had no reply. Every request is a self-contained query, so re-sending is safe.
+- **Reconnects:** if `run()` raises `ConnectionClosed`, call `run()` again with backoff. Any query that had no reply is lost, so `send_queries` should start by sending whatever it still needs. Every request is a self-contained query, so re-sending is safe.
 - **Timestamps:** `start_ts` and `end_ts` are unix **milliseconds**. Python's `time.time()` returns seconds, so multiply by 1000.
 - **Authentication:** the endpoint currently requires none.
