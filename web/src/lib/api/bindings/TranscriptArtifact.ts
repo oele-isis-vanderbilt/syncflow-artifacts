@@ -2,4 +2,8 @@
 import type { ArtifactKind } from "./ArtifactKind";
 import type { WordInfo } from "./WordInfo";
 
-export type TranscriptArtifact = { audio_start_time: number, audio_end_time: number, track_timestamp_start: number | null, track_timestamp_end: number | null, track_timestamp_start_utc: string | null, track_timestamp_end_utc: string | null, transcript: string, confidence: number, is_final: boolean, language_code: string, detected_language: string | null, speaker_label: string | null, channel: string | null, words: Array<WordInfo>, session_id: string | null, topic: string, kind: ArtifactKind, provider: string, timestamp_utc: string, participant_id: string, track_id: string, room_name: string, };
+export type TranscriptArtifact = { audio_start_time: number, audio_end_time: number, track_timestamp_start: number | null, track_timestamp_end: number | null, track_timestamp_start_utc: string | null, track_timestamp_end_utc: string | null, transcript: string, confidence: number, is_final: boolean, language_code: string, detected_language: string | null, speaker_label: string | null, channel: string | null, words: Array<WordInfo>, session_id: string | null, topic: string, kind: ArtifactKind, provider: string, timestamp_utc: string, participant_id: string, 
+/**
+ * Raw LiveKit identity of the publisher; debugging only, not used for lookup.
+ */
+participant_identity: string | null, track_id: string, room_name: string, };

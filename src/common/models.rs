@@ -50,6 +50,9 @@ pub struct BaseArtifact {
     pub provider: String,
     pub timestamp_utc: chrono::DateTime<chrono::Utc>,
     pub participant_id: String,
+    /// Raw LiveKit identity of the publisher; debugging only, not used for lookup.
+    #[serde(default)]
+    pub participant_identity: Option<String>,
     pub track_id: String,
     pub room_name: String,
 }
@@ -61,6 +64,7 @@ pub trait HasArtifactMeta {
     fn provider(&self) -> &str;
     fn timestamp_utc(&self) -> chrono::DateTime<chrono::Utc>;
     fn participant_id(&self) -> &str;
+    fn participant_identity(&self) -> Option<&str>;
     fn track_id(&self) -> &str;
     fn room_name(&self) -> &str;
 }
@@ -113,6 +117,10 @@ impl HasArtifactMeta for TranscriptArtifact {
 
     fn participant_id(&self) -> &str {
         &self.base.participant_id
+    }
+
+    fn participant_identity(&self) -> Option<&str> {
+        self.base.participant_identity.as_deref()
     }
 
     fn track_id(&self) -> &str {
@@ -246,6 +254,25 @@ mod tests {
         let json = serde_json::to_string(&artifact).unwrap();
         let again: Artifact = serde_json::from_str(&json).unwrap();
         assert_eq!(again.base().track_id, "TR_AMAzbWHo6mkApq");
+    }
+
+    #[test]
+    fn participant_identity_defaults_to_none() {
+        let artifact: Artifact = serde_json::from_str(TRANSCRIPT_PAYLOAD).unwrap();
+        assert_eq!(artifact.base().participant_identity, None);
+    }
+
+    #[test]
+    fn participant_identity_round_trips_separately_from_id() {
+        let payload = TRANSCRIPT_PAYLOAD.replace(
+            r#""participant_id":"umesh","#,
+            r#""participant_id":"umesh","participant_identity":"PA_xyz","#,
+        );
+        let artifact: Artifact = serde_json::from_str(&payload).unwrap();
+        let json = serde_json::to_string(&artifact).unwrap();
+        let Artifact::Transcript(t) = serde_json::from_str::<Artifact>(&json).unwrap();
+        assert_eq!(t.participant_identity(), Some("PA_xyz"));
+        assert_eq!(t.participant_id(), "umesh");
     }
 
     #[test]

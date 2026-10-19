@@ -21,15 +21,24 @@ const TRANSCRIPT_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/tests/fixtures/transcript_artifact.json"
 ));
+const TRANSCRIPT_WITH_IDENTITY_FIXTURE: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/tests/fixtures/transcript_artifact_with_identity.json"
+));
 
 /// Starts the API on an ephemeral port with one stored transcript; returns the ws URL and session id.
 async fn start_server() -> (String, String) {
+    start_server_with(TRANSCRIPT_FIXTURE).await
+}
+
+/// Like `start_server`, but stores the given artifact fixture.
+async fn start_server_with(fixture: &str) -> (String, String) {
     let config = AppConfig::build(Some(CONFIG_FIXTURE.to_string())).unwrap();
     let redis = RedisClient::new_from_config(&config.redis).await.unwrap();
     let artifacts_crud = ArtifactsCrud::new(redis.clone());
 
     let session_id = Uuid::new_v4().to_string();
-    let mut artifact: Artifact = serde_json::from_str(TRANSCRIPT_FIXTURE).unwrap();
+    let mut artifact: Artifact = serde_json::from_str(fixture).unwrap();
     artifact.set_session_id(session_id.clone());
     artifacts_crud.store_artifact(&artifact).await.unwrap();
 
@@ -133,4 +142,21 @@ async fn malformed_frames_get_errors_and_connection_stays_open() {
     let reply = next_json(&mut socket).await;
     assert_eq!(reply["type"], "artifacts");
     assert_eq!(reply["packet_id"], ok_id.as_str());
+}
+
+#[tokio::test]
+async fn participant_identity_is_returned_and_lookup_stays_on_id() {
+    let (url, session_id) = start_server_with(TRANSCRIPT_WITH_IDENTITY_FIXTURE).await;
+    let (mut socket, _) = tokio_tungstenite::connect_async(url).await.unwrap();
+
+    // `request` queries by participant_id "umesh", not by the LiveKit identity.
+    let (packet_id, body) = request(&session_id, 0);
+    socket.send(Message::text(body.to_string())).await.unwrap();
+    let reply = next_json(&mut socket).await;
+
+    assert_eq!(reply["packet_id"], packet_id.as_str());
+    let artifacts = reply["artifacts"].as_array().unwrap();
+    assert_eq!(artifacts.len(), 1);
+    assert_eq!(artifacts[0]["participant_id"], "umesh");
+    assert_eq!(artifacts[0]["participant_identity"], "PA_umesh_livekit");
 }

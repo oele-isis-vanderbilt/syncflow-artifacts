@@ -39,6 +39,9 @@
 			<span>Speaker: {artifact.speaker_label}</span>
 		{/if}
 		<span>Participant: {artifact.participant_id}</span>
+		{#if artifact.participant_identity}
+			<span title="LiveKit identity">Identity: {artifact.participant_identity}</span>
+		{/if}
 	</div>
 
 	{#if artifact.words.length > 0}

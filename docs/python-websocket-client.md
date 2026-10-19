@@ -82,7 +82,8 @@ To find session IDs, call `GET https://artifacts.syncflow.live/api/sessions`. Ea
 
 ```json
 {
-  "session_id": "e92aa31e-…", "participant_id": "umesh", "kind": "transcript",
+  "session_id": "e92aa31e-…", "participant_id": "umesh",
+  "participant_identity": "PA_umesh_livekit", "kind": "transcript",
   "topic": "agent-artifacts", "provider": "aws-transcribe",
   "timestamp_utc": "2026-09-23T18:12:06.178707Z",
   "transcript": "I", "is_final": false, "confidence": 0.0342,
@@ -90,6 +91,8 @@ To find session IDs, call `GET https://artifacts.syncflow.live/api/sessions`. Ea
   "words": [ { "word": "I", "start_time": 291.75, "end_time": 292.05, "confidence": 0.03 } ]
 }
 ```
+
+`participant_id` is the stable id that artifacts are stored and queried by. `participant_identity` is the publisher's raw LiveKit identity, included for debugging. It is `null` when the publisher didn't send it.
 
 ### Error reply
 
