@@ -48,7 +48,7 @@ impl ArtifactsCrud {
             .session_id
             .as_ref()
             .ok_or_else(|| ArtifactsCrudError::MissingField("session_id".to_owned()))?;
-        let timestamp_ms = base.timestamp_utc.timestamp_millis();
+        let timestamp_ms = artifact.score_timestamp().timestamp_millis();
 
         let kind = base.kind.to_string();
         let key = keys::artifact_key(session_id, &kind, &base.participant_id, artifact_id)?;
@@ -122,11 +122,15 @@ mod tests {
         ArtifactsCrud::new(RedisClient::new_from_config(&config).await.unwrap())
     }
 
-    fn transcript(session_id: &str, timestamp_ms: i64) -> Artifact {
+    /// A transcript whose speech starts at `track_start_ms`. Its publish time runs in reverse
+    /// order, so ordering and ranges only pass if they follow the track start.
+    fn transcript(session_id: &str, track_start_ms: i64) -> Artifact {
         let mut artifact: Artifact = serde_json::from_str(TRANSCRIPT_FIXTURE).unwrap();
         artifact.set_session_id(session_id.to_string());
         let Artifact::Transcript(t) = &mut artifact;
-        t.base.timestamp_utc = chrono::DateTime::from_timestamp_millis(timestamp_ms).unwrap();
+        t.track_timestamp_start_utc = chrono::DateTime::from_timestamp_millis(track_start_ms);
+        t.base.timestamp_utc =
+            chrono::DateTime::from_timestamp_millis(100_000 - track_start_ms).unwrap();
         artifact
     }
 
@@ -152,9 +156,26 @@ mod tests {
             .unwrap();
         let stamps: Vec<i64> = ranged
             .iter()
-            .map(|a| a.base().timestamp_utc.timestamp_millis())
+            .map(|a| a.score_timestamp().timestamp_millis())
             .collect();
         assert_eq!(stamps, vec![2_000, 3_000]);
+    }
+
+    #[tokio::test]
+    async fn falls_back_to_timestamp_utc_when_track_start_missing() {
+        let crud = crud().await;
+        let session_id = Uuid::new_v4().to_string();
+        let mut artifact = transcript(&session_id, 1_000);
+        let Artifact::Transcript(t) = &mut artifact;
+        t.track_timestamp_start_utc = None;
+        t.base.timestamp_utc = chrono::DateTime::from_timestamp_millis(5_000).unwrap();
+        crud.store_artifact(&artifact).await.unwrap();
+
+        let found = crud
+            .get_participant_artifacts("transcript", &session_id, "umesh", Some(5_000), Some(5_000))
+            .await
+            .unwrap();
+        assert_eq!(found.len(), 1);
     }
 
     #[tokio::test]

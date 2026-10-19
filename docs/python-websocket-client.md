@@ -68,8 +68,8 @@ To find session IDs, call `GET https://artifacts.syncflow.live/api/sessions`. Ea
 | `kind` | string | yes | Artifact kind, e.g. `"transcript"` |
 | `session_id` | string | yes | SyncFlow session ID |
 | `participant_id` | string | yes | Participant whose artifacts you want |
-| `start_ts` | int or null | yes (may be null) | Inclusive lower bound, unix **milliseconds** |
-| `end_ts` | int or null | yes (may be null) | Inclusive upper bound, unix **milliseconds** |
+| `start_ts` | int or null | yes (may be null) | Inclusive lower bound, unix **milliseconds**, on the speech start (`track_timestamp_start_utc`, or `timestamp_utc` if missing) |
+| `end_ts` | int or null | yes (may be null) | Inclusive upper bound, unix **milliseconds**, on the same time as `start_ts` |
 | `delay_ms` | int | no | How long to wait before querying. Defaults to the server setting (250 ms) and is capped by the server's maximum (10 000 ms). |
 
 ### Success reply
@@ -171,8 +171,10 @@ from datetime import datetime
 from artifacts_ws import ArtifactsListener
 
 
-def to_ms(timestamp_utc: str) -> int:
-    return int(datetime.fromisoformat(timestamp_utc.replace("Z", "+00:00")).timestamp() * 1000)
+def score_ms(artifact) -> int:
+    # The server orders and filters by speech start, falling back to publish time.
+    ts = artifact.get("track_timestamp_start_utc") or artifact["timestamp_utc"]
+    return int(datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() * 1000)
 
 
 async def follow(session_id, participant_id, interval=2.0):
@@ -192,11 +194,13 @@ async def follow(session_id, participant_id, interval=2.0):
             print(artifact["timestamp_utc"], artifact["transcript"])
         if message["artifacts"]:
             # start_ts is inclusive, so step past the newest artifact.
-            newest = max(to_ms(a["timestamp_utc"]) for a in message["artifacts"]) + 1
+            newest = max(score_ms(a) for a in message["artifacts"]) + 1
             since = max(since or 0, newest)
 
     await ArtifactsListener(send_queries, on_recv_message).run()  # runs until stopped or an error
 ```
+
+Artifacts are ordered by when the speech started, not when they were published. A transcript can therefore arrive after a later poll has already moved past its start time. To avoid missing it, query from a little before `since` (e.g. `since - 5000`) and skip artifacts you have already seen.
 
 Replies can arrive out of order, so `since` only ever moves forward (`max(...)`). Then a late reply to an older query can't make the loop fetch the same artifacts again. The server-side `delay_ms` already gives late artifacts time to arrive, so keep `interval` at or above your delay.
 
