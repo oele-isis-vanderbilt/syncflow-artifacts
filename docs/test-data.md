@@ -79,7 +79,8 @@ WebSocket, with the usual delay and burst options.
 ### Request format
 
 Both endpoints take the same query. `start_ts` and `end_ts` are optional Unix milliseconds,
-inclusive, matched against each artifact's `timestamp_utc`. Results are in time order.
+inclusive, matched against each transcript's `track_timestamp_start_utc` (or `timestamp_utc`
+when that is missing). Results are in that time order.
 
 ```json
 {

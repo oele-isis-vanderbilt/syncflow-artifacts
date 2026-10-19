@@ -165,6 +165,13 @@ impl Artifact {
         }
     }
 
+    /// Time used to order and range-query this artifact: speech start for transcripts, else publish time.
+    pub fn score_timestamp(&self) -> chrono::DateTime<chrono::Utc> {
+        match self {
+            Artifact::Transcript(t) => t.track_timestamp_start_utc.unwrap_or(t.base.timestamp_utc),
+        }
+    }
+
     pub fn set_session_id(&mut self, session_id: String) {
         match self {
             Artifact::Transcript(t) => t.base.session_id = Some(session_id),
@@ -273,6 +280,25 @@ mod tests {
         let Artifact::Transcript(t) = serde_json::from_str::<Artifact>(&json).unwrap();
         assert_eq!(t.participant_identity(), Some("PA_xyz"));
         assert_eq!(t.participant_id(), "umesh");
+    }
+
+    #[test]
+    fn transcript_scores_by_track_start() {
+        let artifact: Artifact = serde_json::from_str(TRANSCRIPT_PAYLOAD).unwrap();
+        assert_eq!(
+            artifact.score_timestamp().to_rfc3339(),
+            "2026-09-23T18:12:05.903214+00:00"
+        );
+    }
+
+    #[test]
+    fn transcript_score_falls_back_to_timestamp_utc() {
+        let payload = TRANSCRIPT_PAYLOAD.replace(
+            r#""track_timestamp_start_utc":"2026-09-23T18:12:05.903214Z""#,
+            r#""track_timestamp_start_utc":null"#,
+        );
+        let artifact: Artifact = serde_json::from_str(&payload).unwrap();
+        assert_eq!(artifact.score_timestamp(), artifact.base().timestamp_utc);
     }
 
     #[test]
