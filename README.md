@@ -59,6 +59,10 @@ Keys are built only in `src/redis/keys.rs`.
 
 Global keys never share a `MULTI` with session keys. Session IDs containing `{` or `}` are rejected.
 
+### Test data
+
+`cargo run -- seed` writes 90–100 generated transcripts (no TTL) for each of `ssmv2601`…`ssmv2610` in session `test-session`. On staging it runs before the orchestrator starts, and the web UI has a *Test data* page for it. See [docs/test-data.md](docs/test-data.md) for options and HTTP/WebSocket query examples.
+
 ## API
 
 ```http

@@ -9,6 +9,7 @@ use syncflow_artifacts::common::{AppConfig, ArtifactsCrud, SessionCrud, logging}
 use syncflow_artifacts::error::AppError;
 use syncflow_artifacts::orchestrator::Orchestrator;
 use syncflow_artifacts::room;
+use syncflow_artifacts::seed;
 use syncflow_client::ProjectClient;
 
 async fn await_shutdown() {
@@ -60,6 +61,13 @@ async fn main() -> Result<(), AppError> {
             // Room mode: session from environment variables, Redis from config
             let exit_code = room::run(&app_config.redis).await;
             std::process::exit(exit_code);
+        }
+        "seed" => {
+            // Writes generated test transcripts to Redis with no TTL.
+            let plan = seed::parse_args(args.get(2..).unwrap_or_default())?;
+            let total = seed::run(&app_config.redis, &plan).await?;
+            tracing::info!(session_id = %plan.session_id, total, "seed complete");
+            Ok(())
         }
         "stream-worker" => {
             // Stream worker mode: claims sessions from Redis Stream, processes them

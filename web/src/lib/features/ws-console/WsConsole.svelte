@@ -25,13 +25,14 @@
 
 	interface Props {
 		sessionId: string;
+		/** Bindable, so a page can pick the participant (e.g. from a list of known IDs). */
+		participantId?: string;
 	}
 
-	let { sessionId }: Props = $props();
+	let { sessionId, participantId = $bindable('') }: Props = $props();
 
 	const ws = new WsConsoleState();
 
-	let participantId = $state('');
 	let startDate = $state<Date | null>(null);
 	let endDate = $state<Date | null>(null);
 	// Number inputs bind back a number, or null when empty, despite FormField's string type.
