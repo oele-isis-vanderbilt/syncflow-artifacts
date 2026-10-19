@@ -1,5 +1,6 @@
 use redis::{AsyncCommands, Client, JsonAsyncCommands, aio::ConnectionManager};
 use redis_macros::Json;
+use std::collections::HashSet;
 use thiserror::Error;
 
 use crate::common::RedisConfig;
@@ -65,6 +66,17 @@ fn build_redis_url(cfg: &RedisConfig) -> String {
 }
 
 const DEFAULT_TTL: u64 = 3600 * 24; // Default to 24 hours if not specified
+
+/// Expiry applied to keys written by `put_json_indexed`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KeyTtl {
+    /// The configured `redis.ttl`, or 24 hours when unset.
+    Default,
+    /// Expire after this many seconds.
+    Seconds(u64),
+    /// Never expire (removes any existing expiry). Only for test fixtures and seed data.
+    Persist,
+}
 
 #[derive(Error, Debug)]
 pub enum ClientError {
@@ -164,7 +176,7 @@ impl RedisClient {
     }
 
     /// Atomically sets a JSON value and adds its key to a sorted-set index with the given score.
-    /// Both keys get the TTL (or the configured default). They must share a hash tag,
+    /// Both keys get the same expiry (see `KeyTtl`). They must share a hash tag,
     /// since cluster mode rejects a `MULTI` across slots; otherwise returns `CrossSlot`.
     pub async fn put_json_indexed<T: serde::Serialize + Send + Sync>(
         &mut self,
@@ -172,23 +184,30 @@ impl RedisClient {
         index_key: &str,
         score: f64,
         value: &T,
-        ttl: Option<u64>,
+        ttl: KeyTtl,
     ) -> Result<(), ClientError> {
         if keys::hash_tag(key).is_none() || keys::hash_tag(key) != keys::hash_tag(index_key) {
             return Err(ClientError::CrossSlot);
         }
-        let expiry_seconds = ttl.unwrap_or(self.config.ttl.unwrap_or(DEFAULT_TTL)) as i64;
+        let expiry_seconds = match ttl {
+            KeyTtl::Default => Some(self.config.ttl.unwrap_or(DEFAULT_TTL) as i64),
+            KeyTtl::Seconds(seconds) => Some(seconds as i64),
+            KeyTtl::Persist => None,
+        };
 
         let mut pipe = redis::pipe();
         pipe.atomic()
             .json_set(key, "$", value)?
             .ignore()
-            .expire(key, expiry_seconds)
-            .ignore()
             .zadd(index_key, key, score)
-            .ignore()
-            .expire(index_key, expiry_seconds)
             .ignore();
+        for k in [key, index_key] {
+            match expiry_seconds {
+                Some(seconds) => pipe.expire(k, seconds).ignore(),
+                // JSON.SET and ZADD keep an existing expiry, so clear it explicitly.
+                None => pipe.persist(k).ignore(),
+            };
+        }
 
         pipe.query_async::<()>(&mut self.connection_manager)
             .await
@@ -293,6 +312,33 @@ impl RedisClient {
             .collect())
     }
 
+    /// Removes every member of a sorted-set index not in `keep`, deleting the member keys too;
+    /// returns how many were removed. Members must share the index's hash tag (one slot).
+    pub async fn prune_index(
+        &mut self,
+        index_key: &str,
+        keep: &HashSet<String>,
+    ) -> Result<usize, ClientError> {
+        let members: Vec<String> = self.connection_manager.zrange(index_key, 0, -1).await?;
+        let stale: Vec<&String> = members.iter().filter(|m| !keep.contains(*m)).collect();
+        if stale.is_empty() {
+            return Ok(0);
+        }
+        let tag = keys::hash_tag(index_key);
+        if tag.is_none() || stale.iter().any(|m| keys::hash_tag(m) != tag) {
+            return Err(ClientError::CrossSlot);
+        }
+
+        let mut pipe = redis::pipe();
+        pipe.atomic();
+        for member in &stale {
+            pipe.del(*member).ignore().zrem(index_key, *member).ignore();
+        }
+        pipe.query_async::<()>(&mut self.connection_manager).await?;
+
+        Ok(stale.len())
+    }
+
     pub async fn get_entries_between<T: serde::de::DeserializeOwned + Send + Sync + 'static>(
         &mut self,
         zset_key: &str,
@@ -380,7 +426,7 @@ mod tests {
                     &index_key,
                     item.value,
                     item,
-                    Some(60),
+                    KeyTtl::Seconds(60),
                 )
                 .await?;
         }
@@ -413,12 +459,51 @@ mod tests {
         ];
         for (key, index_key) in &cases {
             let result = client
-                .put_json_indexed(key, index_key, 1.0, &item, Some(60))
+                .put_json_indexed(key, index_key, 1.0, &item, KeyTtl::Seconds(60))
                 .await;
             assert!(matches!(result, Err(ClientError::CrossSlot)), "{key}");
             assert!(client.get_json::<TestData>(key).await?.is_none(), "{key}");
         }
 
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn test_put_json_indexed_persist_clears_expiry() -> Result<(), ClientError> {
+        let mut client = create_connection().await?;
+        let tag = format!("{{test:{}}}", uuid::Uuid::new_v4());
+        let (key, index_key) = (format!("{tag}:item"), format!("{tag}:idx"));
+        let item = TestData {
+            id: 1,
+            name: "Item 1".to_string(),
+            value: 1.0,
+        };
+
+        client
+            .put_json_indexed(&key, &index_key, 1.0, &item, KeyTtl::Seconds(60))
+            .await?;
+        // Rewriting with Persist must drop the expiry set by the first write.
+        client
+            .put_json_indexed(&key, &index_key, 1.0, &item, KeyTtl::Persist)
+            .await?;
+        for k in [&key, &index_key] {
+            let ttl: i64 = client.connection().ttl(k).await?;
+            assert_eq!(ttl, -1, "{k}");
+        }
+
+        let stale = format!("{tag}:stale");
+        client
+            .put_json_indexed(&stale, &index_key, 2.0, &item, KeyTtl::Persist)
+            .await?;
+        let keep = HashSet::from([key.clone()]);
+        assert_eq!(client.prune_index(&index_key, &keep).await?, 1);
+        assert_eq!(client.prune_index(&index_key, &keep).await?, 0);
+        let exists: bool = client.connection().exists(&stale).await?;
+        assert!(!exists);
+        let members: Vec<String> = client.connection().zrange(&index_key, 0, -1).await?;
+        assert_eq!(members, vec![key.clone()]);
+
+        let _: () = client.connection().del(&[&key, &index_key]).await?;
         Ok(())
     }
 }

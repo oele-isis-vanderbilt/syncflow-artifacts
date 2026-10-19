@@ -14,6 +14,7 @@ use thiserror::Error;
 
 use crate::common::{ArtifactsCrudError, QueueError};
 use crate::redis::ClientError;
+use crate::seed::SeedError;
 use crate::syncflow::SyncFlowError;
 
 /// Top-level error returned by entry points, launchers and API handlers.
@@ -48,6 +49,9 @@ pub enum AppError {
 
     #[error("Request queue is full, retry later")]
     WsQueueFull,
+
+    #[error(transparent)]
+    Seed(#[from] SeedError),
 }
 
 impl AppError {
@@ -73,7 +77,8 @@ impl AppError {
             | AppError::Redis(_)
             | AppError::Artifacts(ArtifactsCrudError::RedisClient(_))
             | AppError::Queue(_)
-            | AppError::Launch(_) => StatusCode::INTERNAL_SERVER_ERROR,
+            | AppError::Launch(_)
+            | AppError::Seed(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
 

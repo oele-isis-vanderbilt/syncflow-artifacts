@@ -1,8 +1,8 @@
 use crate::{
     common::Artifact,
-    redis::{ClientError, RedisClient, keys},
+    redis::{ClientError, KeyTtl, RedisClient, keys},
 };
-use std::sync::Arc;
+use std::{collections::HashSet, sync::Arc};
 use thiserror::Error;
 use tokio::sync::Mutex;
 use uuid::Uuid;
@@ -28,9 +28,22 @@ impl ArtifactsCrud {
         }
     }
 
+    /// Stores an artifact under a fresh UUID with the configured TTL; returns the ID.
     pub async fn store_artifact(&self, artifact: &Artifact) -> Result<String, ArtifactsCrudError> {
-        let base = artifact.base();
         let artifact_id = Uuid::new_v4().to_string();
+        self.store_artifact_with(artifact, &artifact_id, KeyTtl::Default)
+            .await?;
+        Ok(artifact_id)
+    }
+
+    /// Stores an artifact under the given ID and expiry, overwriting any artifact with that ID.
+    pub async fn store_artifact_with(
+        &self,
+        artifact: &Artifact,
+        artifact_id: &str,
+        ttl: KeyTtl,
+    ) -> Result<(), ArtifactsCrudError> {
+        let base = artifact.base();
         let session_id = base
             .session_id
             .as_ref()
@@ -38,16 +51,34 @@ impl ArtifactsCrud {
         let timestamp_ms = base.timestamp_utc.timestamp_millis();
 
         let kind = base.kind.to_string();
-        let key = keys::artifact_key(session_id, &kind, &base.participant_id, &artifact_id)?;
+        let key = keys::artifact_key(session_id, &kind, &base.participant_id, artifact_id)?;
         let index_key = keys::artifact_index_key(session_id, &kind, &base.participant_id)?;
 
         // One transaction: the artifact and its index entry share the session's hash tag.
         let mut client = self.redis_client.lock().await;
         client
-            .put_json_indexed(&key, &index_key, timestamp_ms as f64, artifact, None)
+            .put_json_indexed(&key, &index_key, timestamp_ms as f64, artifact, ttl)
             .await?;
 
-        Ok(artifact_id)
+        Ok(())
+    }
+
+    /// Deletes a participant's artifacts of one kind in a session except `keep_ids`;
+    /// returns how many were deleted.
+    pub async fn prune_participant_artifacts(
+        &self,
+        kind: &str,
+        session_id: &str,
+        participant_id: &str,
+        keep_ids: &[String],
+    ) -> Result<usize, ArtifactsCrudError> {
+        let index_key = keys::artifact_index_key(session_id, kind, participant_id)?;
+        let keep = keep_ids
+            .iter()
+            .map(|id| keys::artifact_key(session_id, kind, participant_id, id))
+            .collect::<Result<HashSet<_>, _>>()?;
+        let mut client = self.redis_client.lock().await;
+        Ok(client.prune_index(&index_key, &keep).await?)
     }
 
     pub async fn get_participant_artifacts(

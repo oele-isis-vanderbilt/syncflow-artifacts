@@ -21,14 +21,15 @@ Listens to SyncFlow sessions and stores the inference Artifacts they publish (tr
 - API payload types are defined in Rust and exported to `web/src/lib/api/types.ts`; never hand-write them on the frontend.
 
 ## Binary
-One binary, four roles selected by subcommand:
+One binary, four roles (plus a `seed` utility) selected by subcommand:
 - `<bin> server`: query API
 - `<bin> orchestrator`: RabbitMQ consumer + Room Task launcher
 - `<bin> room`: a single room listener (used by Process mode)
 - `<bin> stream-worker`: long-lived worker that claims from Redis Stream
+- `<bin> seed`: utility, writes test transcripts (no TTL) for `test-session`; runs before the orchestrator on staging. See `docs/test-data.md`
 
 ## Layout
-- `src/main.rs` – CLI entry; subcommands `server`, `orchestrator`, `room`, `stream-worker`
+- `src/main.rs` – CLI entry; subcommands `server`, `orchestrator`, `room`, `stream-worker`, `seed`
 - `src/orchestrator` - The main orchestrator, sets up necessary resources/connections and waits to execute room tasks until cancelled
 - `src/errors.rs` - Main application errors, consolidated via thiserror.
 - `tests/` - The test fixtures.
@@ -38,6 +39,7 @@ One binary, four roles selected by subcommand:
 - `src/launcher/` – Dispatcher / Process / Stream / ECS, behind the `RoomLauncher` trait
 - `src/livekit/` – LiveKit client; topic subscriptions → Artifacts
 - `src/redis/` – Redis client, streams (session distribution), CRUD operations
+- `src/seed/` – `seed` subcommand: deterministic test transcript generator
 - `src/room/` – Room task runners (`room_task.rs` for subprocess, `stream_worker.rs` for stream mode)
 - `src/api` - Axum Query API for artifacts and sessions
 - `web/` – SvelteKit SPA over the query API; built to `web/build/` and served by `src/api`. Frontend rules load from `.claude/rules/frontend.md`.
@@ -85,6 +87,7 @@ Orchestrator                    Redis Stream                Stream Workers
   - `cargo run -- orchestrator`: Start session listener (uses `launch_mode` from config)
   - `cargo run -- room`: Single room task (reads session from env vars)
   - `cargo run -- stream-worker`: Long-lived worker for stream mode
+  - `cargo run -- seed`: Write test transcripts without TTL
 - Test: `cargo test` (integration tests need Redis running)
 - Lint/format: `cargo fmt` and `cargo clippy --all-targets -- -D warnings`
 - Before finishing a task: run fmt, clippy and tests

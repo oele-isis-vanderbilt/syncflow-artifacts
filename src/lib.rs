@@ -7,4 +7,5 @@ pub mod livekit;
 pub mod orchestrator;
 pub mod redis;
 pub mod room;
+pub mod seed;
 pub mod syncflow;

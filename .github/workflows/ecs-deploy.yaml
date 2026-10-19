@@ -43,23 +43,27 @@ jobs:
                 cache-to: type=gha,mode=max
             
             # taskdef.json is a shared template; derive one task definition per role
-            # (family, container name, subcommand, log prefix). The render action
+            # (family, container name, command, log prefix). The render action
             # can't do this itself: it ignores task-definition-family when a file is
             # given, and splits `command` on spaces, which breaks the sh -c wrapper.
+            # The orchestrator seeds the no-TTL test session first, like a migration
+            # (idempotent; see docs/test-data.md). If seeding fails, the orchestrator
+            # doesn't start and ECS restarts the task.
             - name: Prepare ECS task definitions
               run: |
                 prepare() {
-                  role="$1" family="$2"
-                  jq --arg role "$role" --arg family "$family" '
+                  role="$1" family="$2" run="${3:-exec syncflow-artifacts $1}"
+                  jq --arg role "$role" --arg family "$family" --arg run "$run" '
                     .family = $family
                     | .containerDefinitions[0].name = $role
-                    | .containerDefinitions[0].command[0] |= sub("syncflow-artifacts server$"; "syncflow-artifacts \($role)")
+                    | .containerDefinitions[0].command[0] |= sub("exec syncflow-artifacts server$"; $run)
                     | .containerDefinitions[0].logConfiguration.options["awslogs-stream-prefix"] = $role
                     | if $role == "server" then . else del(.containerDefinitions[0].portMappings) end
                   ' .aws/ecs/taskdef.json > "$RUNNER_TEMP/taskdef-$role.json"
                 }
                 prepare server syncflow-artifacts-staging-http-api
-                prepare orchestrator syncflow-artifacts-staging-orchestrator
+                prepare orchestrator syncflow-artifacts-staging-orchestrator \
+                  "syncflow-artifacts seed && exec syncflow-artifacts orchestrator"
                 prepare stream-worker syncflow-artifacts-staging-stream-worker
                 jq '.containerDefinitions[0] | {name, command}' "$RUNNER_TEMP"/taskdef-*.json
 
