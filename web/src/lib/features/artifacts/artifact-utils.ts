@@ -23,13 +23,14 @@ function formatBound(ts: bigint | null): string {
 
 /**
  * Filename for a JSON export of an artifact query:
- * `artifacts-{participant}-{session_id}-{start}-{end}.json`.
+ * `artifacts-{participant}-{session_id}-{start}-{end}.json`, with `all-active` when no session
+ * is set (the query merged every active session).
  */
 export function artifactsFilename(request: ArtifactRequest): string {
 	return [
 		'artifacts',
 		filenameSafe(request.participant_id),
-		filenameSafe(request.session_id),
+		filenameSafe(request.session_id || 'all-active'),
 		formatBound(request.start_ts),
 		formatBound(request.end_ts)
 	]

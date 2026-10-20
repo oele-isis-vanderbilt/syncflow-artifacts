@@ -171,6 +171,26 @@ impl Default for WebSocketConfig {
     }
 }
 
+/// Configuration for the artifact query API (HTTP and WebSocket).
+#[derive(Debug, Clone, Deserialize)]
+pub struct ApiConfig {
+    /// Most active sessions (most recently started first) read by a query without a `session_id`.
+    #[serde(default = "default_max_merged_sessions")]
+    pub max_merged_sessions: NonZeroUsize,
+}
+
+fn default_max_merged_sessions() -> NonZeroUsize {
+    NonZeroUsize::new(50).unwrap()
+}
+
+impl Default for ApiConfig {
+    fn default() -> Self {
+        Self {
+            max_merged_sessions: default_max_merged_sessions(),
+        }
+    }
+}
+
 pub fn default_active_sessions_polling_interval() -> NonZeroU32 {
     NonZeroU32::new(60).unwrap()
 }
@@ -274,6 +294,9 @@ pub struct AppConfig {
     /// WebSocket artifact query configuration.
     #[serde(default)]
     pub websocket: WebSocketConfig,
+    /// Artifact query API configuration.
+    #[serde(default)]
+    pub api: ApiConfig,
 }
 
 fn default_queue_capacity() -> NonZeroUsize {

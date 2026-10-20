@@ -6,7 +6,9 @@ use std::time::{Duration, Instant};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use syncflow_artifacts::api::{AppState, router};
-use syncflow_artifacts::common::{AppConfig, Artifact, ArtifactsCrud, SessionCrud};
+use syncflow_artifacts::common::{
+    AppConfig, Artifact, ArtifactsCrud, SessionCrud, SessionRecord, SessionStatus,
+};
 use syncflow_artifacts::redis::RedisClient;
 use syncflow_client::ProjectClient;
 use tokio::net::TcpListener;
@@ -47,11 +49,17 @@ async fn start_server_with(fixture: &str) -> (String, String) {
         artifacts_crud,
         syncflow_client: ProjectClient::from(&config.syncflow),
         ws_config: config.websocket.clone(),
+        api_config: config.api.clone(),
     };
+    (serve(state).await, session_id)
+}
+
+/// Serves the API on an ephemeral port; returns the ws URL.
+async fn serve(state: AppState) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move { axum::serve(listener, router(state)).await });
-    (format!("ws://{addr}/api/artifacts/ws"), session_id)
+    format!("ws://{addr}/api/artifacts/ws")
 }
 
 fn request(session_id: &str, delay_ms: u64) -> (String, Value) {
@@ -159,4 +167,108 @@ async fn participant_identity_is_returned_and_lookup_stays_on_id() {
     assert_eq!(artifacts.len(), 1);
     assert_eq!(artifacts[0]["participant_id"], "umesh");
     assert_eq!(artifacts[0]["participant_identity"], "PA_umesh_livekit");
+}
+
+/// A transcript for `participant_id` in `session_id`, scored at `track_start_ms`.
+fn transcript(session_id: &str, participant_id: &str, track_start_ms: i64) -> Artifact {
+    let mut value: Value = serde_json::from_str(TRANSCRIPT_FIXTURE).unwrap();
+    value["participant_id"] = participant_id.into();
+    value["track_timestamp_start_utc"] = chrono::DateTime::from_timestamp_millis(track_start_ms)
+        .unwrap()
+        .to_rfc3339()
+        .into();
+    let mut artifact: Artifact = serde_json::from_value(value).unwrap();
+    artifact.set_session_id(session_id.to_string());
+    artifact
+}
+
+fn session_record(session_id: &str) -> SessionRecord {
+    SessionRecord {
+        session_id: session_id.to_string(),
+        status: SessionStatus::Running,
+        livekit_server_url: "wss://livekit.test".to_string(),
+        participant_id: "listener".to_string(),
+        participant_name: None,
+        launch_mode: "dispatcher".to_string(),
+        started_at: chrono::Utc::now().timestamp_millis(),
+        ended_at: None,
+    }
+}
+
+#[tokio::test]
+async fn query_without_session_id_merges_active_sessions() {
+    let config = AppConfig::build(Some(CONFIG_FIXTURE.to_string())).unwrap();
+    let redis = RedisClient::new_from_config(&config.redis).await.unwrap();
+    let artifacts_crud = ArtifactsCrud::new(redis.clone());
+    let session_crud = SessionCrud::new(redis);
+
+    // A unique participant keeps other tests' active sessions out of the result.
+    let participant = Uuid::new_v4().to_string();
+    let [s1, s2, stopped] = std::array::from_fn(|_| Uuid::new_v4().to_string());
+    for sid in [&s1, &s2, &stopped] {
+        session_crud
+            .session_started(&session_record(sid))
+            .await
+            .unwrap();
+    }
+    session_crud.session_stopped(&stopped, false).await.unwrap();
+    for (sid, ts) in [(&s2, 2_000), (&s1, 1_000), (&stopped, 1_500), (&s1, 3_000)] {
+        artifacts_crud
+            .store_artifact(&transcript(sid, &participant, ts))
+            .await
+            .unwrap();
+    }
+
+    let url = serve(AppState {
+        session_crud,
+        artifacts_crud,
+        syncflow_client: ProjectClient::from(&config.syncflow),
+        ws_config: config.websocket.clone(),
+        api_config: config.api.clone(),
+    })
+    .await;
+    let (mut socket, _) = tokio_tungstenite::connect_async(url).await.unwrap();
+
+    let sessions_of = |reply: &Value| -> Vec<String> {
+        reply["artifacts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|a| a["session_id"].as_str().unwrap().to_string())
+            .collect()
+    };
+    for session_field in [None, Some("")] {
+        let mut body = json!({
+            "packet_id": Uuid::new_v4().to_string(),
+            "delay_ms": 0,
+            "kind": "transcript",
+            "participant_id": participant,
+        });
+        if let Some(sid) = session_field {
+            body["session_id"] = sid.into();
+        }
+        socket.send(Message::text(body.to_string())).await.unwrap();
+        let reply = next_json(&mut socket).await;
+        assert_eq!(reply["type"], "artifacts", "{reply}");
+        // Time-ordered across sessions; the stopped session is left out.
+        assert_eq!(
+            sessions_of(&reply),
+            vec![s1.clone(), s2.clone(), s1.clone()]
+        );
+    }
+
+    // An explicit session id still reads only that session, active or not.
+    let mut body = json!({
+        "packet_id": Uuid::new_v4().to_string(),
+        "delay_ms": 0,
+        "kind": "transcript",
+        "participant_id": participant,
+        "session_id": stopped,
+    });
+    socket.send(Message::text(body.to_string())).await.unwrap();
+    let reply = next_json(&mut socket).await;
+    assert_eq!(sessions_of(&reply), vec![stopped.clone()]);
+    body["session_id"] = s2.clone().into();
+    socket.send(Message::text(body.to_string())).await.unwrap();
+    assert_eq!(sessions_of(&next_json(&mut socket).await), vec![s2.clone()]);
 }

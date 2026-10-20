@@ -66,7 +66,7 @@ To find session IDs, call `GET https://artifacts.syncflow.live/api/sessions`. Ea
 |---|---|---|---|
 | `packet_id` | string (UUID) | yes | Must be a valid UUID; it is echoed back in the reply |
 | `kind` | string | yes | Artifact kind, e.g. `"transcript"` |
-| `session_id` | string | yes | SyncFlow session ID |
+| `session_id` | string | no | SyncFlow session ID. Omit it to merge artifacts from all active sessions (see the README) |
 | `participant_id` | string | yes | Participant whose artifacts you want |
 | `start_ts` | int or null | yes (may be null) | Inclusive lower bound, unix **milliseconds**, on the speech start (`track_timestamp_start_utc`, or `timestamp_utc` if missing) |
 | `end_ts` | int or null | yes (may be null) | Inclusive upper bound, unix **milliseconds**, on the same time as `start_ts` |

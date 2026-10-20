@@ -282,6 +282,22 @@ impl RedisClient {
         Ok(())
     }
 
+    /// Returns up to `limit` members of a sorted set, highest score first.
+    pub async fn zset_members_rev(
+        &mut self,
+        zset_key: &str,
+        limit: usize,
+    ) -> Result<Vec<String>, ClientError> {
+        if limit == 0 {
+            return Ok(Vec::new());
+        }
+        let stop = isize::try_from(limit - 1).unwrap_or(isize::MAX);
+        self.connection_manager
+            .zrevrange(zset_key, 0, stop)
+            .await
+            .map_err(ClientError::Redis)
+    }
+
     pub async fn get_json_by_zset<T>(&mut self, zset_key: &str) -> Result<Vec<T>, ClientError>
     where
         T: serde::de::DeserializeOwned + Send + Sync + 'static,

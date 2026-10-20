@@ -221,7 +221,7 @@ async fn run_job(
         Ok(artifacts) => {
             tracing::debug!(
                 %packet_id,
-                session_id = %message.request.session_id,
+                session_id = ?message.request.session_id(),
                 participant_id = %message.request.participant_id,
                 delay_ms = delay.as_millis() as u64,
                 count = artifacts.len(),

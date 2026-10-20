@@ -46,6 +46,14 @@ describe('artifactsFilename', () => {
 		expect(artifactsFilename(request(null, null))).toBe('artifacts-alice-sess-1-any-any.json');
 	});
 
+	it('uses "all-active" when no session is set', () => {
+		const rest = { ...request(null, null), session_id: undefined };
+		expect(artifactsFilename(rest)).toBe('artifacts-alice-all-active-any-any.json');
+		expect(artifactsFilename({ ...rest, session_id: '' })).toBe(
+			'artifacts-alice-all-active-any-any.json'
+		);
+	});
+
 	it('replaces filename-unsafe characters', () => {
 		const r = { ...request(null, null), participant_id: 'a/b c', session_id: 'x:y' };
 		expect(artifactsFilename(r)).toBe('artifacts-a_b_c-x_y-any-any.json');

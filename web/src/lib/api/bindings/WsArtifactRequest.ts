@@ -7,4 +7,8 @@ export type WsArtifactRequest = { packet_id: string,
 /**
  * Overrides the server's default delay (ms); clamped to the configured maximum.
  */
-delay_ms?: number, kind: string, session_id: string, participant_id: string, start_ts: bigint | null, end_ts: bigint | null, };
+delay_ms?: number, kind: string, 
+/**
+ * Session to read from; omit (or send "") to merge artifacts from all active sessions.
+ */
+session_id?: string, participant_id: string, start_ts: bigint | null, end_ts: bigint | null, };

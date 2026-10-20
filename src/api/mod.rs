@@ -7,7 +7,7 @@ use syncflow_client::ProjectClient;
 use tokio::net::TcpListener;
 use tower_http::services::{ServeDir, ServeFile};
 
-use crate::common::{ArtifactsCrud, SessionCrud, WebSocketConfig};
+use crate::common::{ApiConfig, ArtifactsCrud, SessionCrud, WebSocketConfig};
 use std::net::SocketAddr;
 
 #[derive(Clone)]
@@ -16,6 +16,7 @@ pub struct AppState {
     pub artifacts_crud: ArtifactsCrud,
     pub syncflow_client: ProjectClient,
     pub ws_config: WebSocketConfig,
+    pub api_config: ApiConfig,
 }
 
 /// Builds the API router with all routes and the static web UI.

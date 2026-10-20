@@ -92,7 +92,7 @@ mod tests {
         assert_eq!(req.packet_id.to_string(), ID);
         assert_eq!(req.delay_ms, Some(500));
         assert_eq!(req.request.kind, "transcript");
-        assert_eq!(req.request.session_id, "s1");
+        assert_eq!(req.request.session_id(), Some("s1"));
         assert_eq!(req.request.participant_id, "p1");
         assert_eq!(req.request.start_ts, Some(1000));
         assert_eq!(req.request.end_ts, None);
@@ -106,6 +106,13 @@ mod tests {
         let req = WsArtifactRequest::parse(&text).unwrap();
         assert_eq!(req.delay_ms, None);
         assert_eq!(req.request.start_ts, None);
+    }
+
+    #[test]
+    fn session_id_is_optional() {
+        let text = format!(r#"{{"packet_id":"{ID}","kind":"transcript","participant_id":"p1"}}"#);
+        let req = WsArtifactRequest::parse(&text).unwrap();
+        assert_eq!(req.request.session_id(), None);
     }
 
     #[test]

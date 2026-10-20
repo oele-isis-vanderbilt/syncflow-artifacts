@@ -124,6 +124,26 @@ impl SessionCrud {
         client.get_json_by_zset(SESSIONS_ACTIVE_KEY).await
     }
 
+    /// IDs of up to `limit` active sessions, most recently started first.
+    ///
+    /// Reads only the active index, so it may include sessions whose record already
+    /// expired; their artifact reads simply come back empty.
+    pub async fn list_active_session_ids(&self, limit: usize) -> Result<Vec<String>, ClientError> {
+        let mut client = self.redis_client.lock().await;
+        let members = client.zset_members_rev(SESSIONS_ACTIVE_KEY, limit).await?;
+        drop(client);
+        Ok(members
+            .iter()
+            .filter_map(|key| {
+                let sid = keys::session_id_from_key(key);
+                if sid.is_none() {
+                    tracing::warn!(key = %key, "unexpected member in active sessions index");
+                }
+                sid.map(str::to_owned)
+            })
+            .collect())
+    }
+
     /// List all sessions (active + stopped/failed within TTL).
     pub async fn list_all_sessions(&self) -> Result<Vec<SessionRecord>, ClientError> {
         let mut client = self.redis_client.lock().await;
@@ -172,6 +192,9 @@ mod tests {
         let in_list = |list: &[SessionRecord]| list.iter().any(|r| r.session_id == session_id);
         assert!(in_list(&crud.list_active_sessions().await.unwrap()));
         assert!(in_list(&crud.list_all_sessions().await.unwrap()));
+        let active_ids = crud.list_active_session_ids(usize::MAX).await.unwrap();
+        assert!(active_ids.contains(&session_id));
+        assert!(crud.list_active_session_ids(0).await.unwrap().is_empty());
 
         assert!(crud.session_running(&session_id).await.unwrap());
         assert!(crud.session_stopped(&session_id, false).await.unwrap());
@@ -181,6 +204,8 @@ mod tests {
         assert!(stored.ended_at.is_some());
         assert!(!in_list(&crud.list_active_sessions().await.unwrap()));
         assert!(in_list(&crud.list_all_sessions().await.unwrap()));
+        let active_ids = crud.list_active_session_ids(usize::MAX).await.unwrap();
+        assert!(!active_ids.contains(&session_id));
     }
 
     #[tokio::test]

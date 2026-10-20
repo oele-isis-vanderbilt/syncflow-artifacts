@@ -66,6 +66,12 @@ queue_capacity = 64
 # Optional, default 16, must be > 0. Requests one connection processes concurrently.
 max_in_flight = 16
 
+[api]
+# Settings for artifact queries (POST /api/artifacts and the WebSocket endpoint).
+# Optional, default 50, must be > 0. A query without "session_id" merges artifacts from
+# the active sessions; this caps how many (most recently started first) it reads.
+max_merged_sessions = 50
+
 [redis]
 # Required. Redis host name.
 host = "localhost"

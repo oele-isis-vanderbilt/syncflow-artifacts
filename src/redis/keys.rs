@@ -27,7 +27,13 @@ pub fn session_key(session_id: &str) -> Result<String, ClientError> {
     Ok(format!("{}:meta", session_tag(session_id)?))
 }
 
-/// Key of one artifact: `{session:<sid>}:artifact:<kind>:<pid>:<artifact_id>`.
+/// Session ID from a session record key (`{session:<sid>}:meta`); `None` for any other key.
+pub fn session_id_from_key(key: &str) -> Option<&str> {
+    let sid = key.strip_prefix("{session:")?.strip_suffix("}:meta")?;
+    (!sid.is_empty() && !sid.contains(['{', '}'])).then_some(sid)
+}
+
+/// Key of one artifact:`{session:<sid>}:artifact:<kind>:<pid>:<artifact_id>`.
 pub fn artifact_key(
     session_id: &str,
     kind: &str,
@@ -74,6 +80,21 @@ mod tests {
             artifact_index_key("abc", "transcript", "p42").unwrap(),
             "{session:abc}:idx:transcript:p42"
         );
+    }
+
+    #[test]
+    fn session_id_round_trips_through_session_key() {
+        for sid in ["abc", "test-session", "a:b"] {
+            assert_eq!(session_id_from_key(&session_key(sid).unwrap()), Some(sid));
+        }
+        for other in [
+            "{session:}:meta",
+            "{session:abc}:idx:transcript:p",
+            "sessions:active",
+            "{session:a}b}:meta",
+        ] {
+            assert_eq!(session_id_from_key(other), None, "{other}");
+        }
     }
 
     #[test]

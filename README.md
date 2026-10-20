@@ -72,6 +72,20 @@ POST /api/artifacts             # Query artifacts with filters
 GET  /api/artifacts/ws          # WebSocket: the same query, many requests per connection
 ```
 
+### Artifact queries
+
+`POST /api/artifacts` takes `kind`, `participant_id`, an optional `session_id` and an optional time range (`start_ts`, `end_ts`, Unix ms, inclusive):
+
+```json
+{ "kind": "transcript", "session_id": "…", "participant_id": "…", "start_ts": null, "end_ts": null }
+```
+
+If `session_id` is left out (or is `""`), the query reads every active session (`sessions:active`) and returns their artifacts merged in time order. Each artifact keeps its `session_id`, so results can be told apart. Things to know:
+- Only active sessions are read. Once a session stops, its artifacts drop out of merged results, even though they stay in Redis until their TTL. Name the session to read them.
+- At most `api.max_merged_sessions` sessions are read (default 50, most recently started first).
+- Each session is a separate Redis read, since sessions live in different cluster slots. Cost grows with the number of active sessions, so pass a time range where you can.
+- `participant_id` is matched in each session, so the same id in two sessions is merged into one list.
+
 ### WebSocket artifact queries
 
 `/api/artifacts/ws` takes the same body as `POST /api/artifacts`, plus a `packet_id` (UUID) and an optional `delay_ms`:

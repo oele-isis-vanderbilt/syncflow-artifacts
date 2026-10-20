@@ -98,6 +98,42 @@ impl ArtifactsCrud {
 
         Ok(artifacts)
     }
+
+    /// Reads a participant's artifacts of one kind from each of `session_ids` and merges them,
+    /// ordered by score timestamp (ties broken by session ID).
+    ///
+    /// Each session lives in its own cluster slot, so this is one read per session rather than
+    /// a multi-key command. Session IDs that can't form a key are skipped.
+    pub async fn get_participant_artifacts_merged(
+        &self,
+        kind: &str,
+        session_ids: &[String],
+        participant_id: &str,
+        start_ts: Option<i64>,
+        end_ts: Option<i64>,
+    ) -> Result<Vec<Artifact>, ArtifactsCrudError> {
+        let mut merged = Vec::new();
+        for session_id in session_ids {
+            match self
+                .get_participant_artifacts(kind, session_id, participant_id, start_ts, end_ts)
+                .await
+            {
+                Ok(artifacts) => merged.extend(artifacts),
+                Err(ArtifactsCrudError::RedisClient(ClientError::InvalidKeyComponent {
+                    ..
+                })) => {
+                    tracing::warn!(session_id = %session_id, "skipping session with invalid id");
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        merged.sort_by(|a, b| {
+            a.score_timestamp()
+                .cmp(&b.score_timestamp())
+                .then_with(|| a.base().session_id.cmp(&b.base().session_id))
+        });
+        Ok(merged)
+    }
 }
 
 #[cfg(test)]
@@ -159,6 +195,57 @@ mod tests {
             .map(|a| a.score_timestamp().timestamp_millis())
             .collect();
         assert_eq!(stamps, vec![2_000, 3_000]);
+    }
+
+    #[tokio::test]
+    async fn merges_artifacts_across_sessions_in_time_order() {
+        let crud = crud().await;
+        let (s1, s2) = (Uuid::new_v4().to_string(), Uuid::new_v4().to_string());
+        for (sid, ts) in [(&s1, 1_000), (&s2, 2_000), (&s1, 3_000), (&s2, 4_000)] {
+            crud.store_artifact(&transcript(sid, ts)).await.unwrap();
+        }
+        let sessions = vec![s1.clone(), s2.clone(), "bad}id".to_string()];
+
+        let merged = crud
+            .get_participant_artifacts_merged("transcript", &sessions, "umesh", None, None)
+            .await
+            .unwrap();
+        let got: Vec<(i64, String)> = merged
+            .iter()
+            .map(|a| {
+                (
+                    a.score_timestamp().timestamp_millis(),
+                    a.base().session_id.clone().unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            got,
+            vec![
+                (1_000, s1.clone()),
+                (2_000, s2.clone()),
+                (3_000, s1.clone()),
+                (4_000, s2.clone())
+            ]
+        );
+
+        let ranged = crud
+            .get_participant_artifacts_merged(
+                "transcript",
+                &sessions,
+                "umesh",
+                Some(2_000),
+                Some(3_000),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ranged.len(), 2);
+
+        let none = crud
+            .get_participant_artifacts_merged("transcript", &[], "umesh", None, None)
+            .await
+            .unwrap();
+        assert!(none.is_empty());
     }
 
     #[tokio::test]
