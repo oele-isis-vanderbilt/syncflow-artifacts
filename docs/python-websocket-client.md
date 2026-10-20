@@ -204,6 +204,76 @@ Artifacts are ordered by when the speech started, not when they were published. 
 
 Replies can arrive out of order, so `since` only ever moves forward (`max(...)`). Then a late reply to an older query can't make the loop fetch the same artifacts again. The server-side `delay_ms` already gives late artifacts time to arrive, so keep `interval` at or above your delay.
 
+## Following the latest session
+
+A long-running client often doesn't know the session ID in advance. It should start once a session begins. `GET /api/sessions/latest` returns the most recently started **active** session as a session record (`sessionId`, `status`, `startedAt`, …), or `404` when no session is active. Poll it every **2 minutes**. The response carries `Cache-Control: max-age=120` as a reminder.
+
+The flow:
+1. Poll until a session is active.
+2. Open one WebSocket and query that session.
+3. Keep polling. When a newer session appears, send the following queries with the new `session_id`. You don't need to reconnect: each request names its own session. If you stay on the old session instead, its queries come back empty once its data expires.
+
+```python
+import asyncio
+import json
+import urllib.error
+import urllib.request
+
+from artifacts_ws import BASE_URL, ArtifactsListener
+
+POLL_INTERVAL_SECS = 120  # how often to check for a newer session
+
+
+def latest_session_id():
+    """ID of the latest active session, or None when no session is active."""
+    try:
+        with urllib.request.urlopen(f"{BASE_URL}/api/sessions/latest") as response:
+            return json.load(response)["sessionId"]
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+async def follow_latest(participant_id, query_interval=2.0):
+    # 1. Wait for a session before opening the WebSocket.
+    session_id = await asyncio.to_thread(latest_session_id)
+    while session_id is None:
+        await asyncio.sleep(POLL_INTERVAL_SECS)
+        session_id = await asyncio.to_thread(latest_session_id)
+    print("following", session_id)
+
+    async def send_queries(sender):
+        nonlocal session_id
+        loop = asyncio.get_running_loop()
+        next_poll = loop.time() + POLL_INTERVAL_SECS
+        while True:
+            # 3. Every 2 minutes, switch to a newer session if there is one.
+            if loop.time() >= next_poll:
+                next_poll = loop.time() + POLL_INTERVAL_SECS
+                latest = await asyncio.to_thread(latest_session_id)
+                if latest and latest != session_id:
+                    print("switching to", latest)
+                    session_id = latest
+            # 2. Query the current session over the same connection.
+            await sender.send(session_id, participant_id)
+            await asyncio.sleep(query_interval)
+
+    def on_recv_message(message, request):
+        if message["type"] == "error":
+            print("error", message["status"], message["error"])
+            return
+        print(request["session_id"], len(message["artifacts"]), "artifacts")
+
+    await ArtifactsListener(send_queries, on_recv_message).run()
+```
+
+This sketch fetches the whole session on every query. Combine it with the `since` tracking from [Following a live session](#following-a-live-session) to fetch only new artifacts, and reset `since` to `None` when you switch sessions.
+
+### Closing the connection
+
+Close the WebSocket normally when you are done: call `listener.stop()`, or `await ws.close()` with a raw `websockets` connection. Leaving an `async with websockets.connect(...)` block closes it too. The server stops on the close frame and drops any queries it hasn't answered yet.
+
 ## Limits and throughput
 
 These are the server defaults. They are set in the `[websocket]` section of the server's `config.toml`.

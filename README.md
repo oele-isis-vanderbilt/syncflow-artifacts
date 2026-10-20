@@ -67,10 +67,17 @@ Global keys never share a `MULTI` with session keys. Session IDs containing `{` 
 
 ```http
 GET  /api/sessions              # List all sessions
+GET  /api/sessions/latest       # Most recently started active session (404 if none)
 GET  /api/sessions/{id}         # Session details from SyncFlow
 POST /api/artifacts             # Query artifacts with filters
 GET  /api/artifacts/ws          # WebSocket: the same query, many requests per connection
 ```
+
+### Following the latest session
+
+Every artifact query names one `session_id`. A client that should follow whatever session is live polls `GET /api/sessions/latest`. It returns the newest session in `sessions:active` as a session record, or `404` when none is active. The recommended poll interval is 2 minutes, and the response sends `Cache-Control: max-age=120` as a hint. The server doesn't enforce it.
+
+Once it has an ID, the client queries that session over its WebSocket. When a newer session appears, it can send later queries with the new ID over the same connection, or stay on the old one. A session counts as active from `Queued` onward, so check `status` if you need `Running`. Close the connection with a normal WebSocket close frame. See [docs/python-websocket-client.md](docs/python-websocket-client.md#following-the-latest-session) for an example.
 
 ### WebSocket artifact queries
 
