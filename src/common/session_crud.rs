@@ -9,6 +9,9 @@ use crate::{
     },
 };
 
+/// How many of the newest active-index entries `latest_active_session` checks for a record.
+const LATEST_SESSION_CANDIDATES: usize = 5;
+
 #[derive(Clone)]
 pub struct SessionCrud {
     redis_client: Arc<Mutex<RedisClient>>,
@@ -124,6 +127,24 @@ impl SessionCrud {
         client.get_json_by_zset(SESSIONS_ACTIVE_KEY).await
     }
 
+    /// The most recently started active session, or `None` when no session is active.
+    ///
+    /// Looks at the newest few entries of the active index and skips any whose record
+    /// has already expired (e.g. left behind by a crashed worker).
+    pub async fn latest_active_session(&self) -> Result<Option<SessionRecord>, ClientError> {
+        let mut client = self.redis_client.lock().await;
+        let keys = client
+            .zset_members_rev(SESSIONS_ACTIVE_KEY, LATEST_SESSION_CANDIDATES)
+            .await?;
+        for key in keys {
+            if let Some(record) = client.get_json::<SessionRecord>(&key).await? {
+                return Ok(Some(record));
+            }
+            tracing::debug!(key = %key, "active session index entry has no record, skipping");
+        }
+        Ok(None)
+    }
+
     /// List all sessions (active + stopped/failed within TTL).
     pub async fn list_all_sessions(&self) -> Result<Vec<SessionRecord>, ClientError> {
         let mut client = self.redis_client.lock().await;
@@ -159,6 +180,50 @@ mod tests {
             started_at: chrono::Utc::now().timestamp_millis(),
             ended_at: None,
         }
+    }
+
+    #[tokio::test]
+    async fn latest_active_session_is_newest_with_a_record() {
+        let crud = crud().await;
+        // Far-future start times rank above any other session in the shared test Redis.
+        let base = chrono::Utc::now().timestamp_millis() + 10 * 365 * 24 * 3_600_000;
+        let (older, newer) = (
+            uuid::Uuid::new_v4().to_string(),
+            uuid::Uuid::new_v4().to_string(),
+        );
+        for (sid, started_at) in [(&older, base), (&newer, base + 1_000)] {
+            crud.session_started(&SessionRecord {
+                started_at,
+                ..record(sid)
+            })
+            .await
+            .unwrap();
+        }
+        // An index entry whose record is gone, newer than both.
+        let orphan = keys::session_key(&uuid::Uuid::new_v4().to_string()).unwrap();
+        crud.redis_client
+            .lock()
+            .await
+            .add_to_zset(SESSIONS_ACTIVE_KEY, &orphan, (base + 2_000) as f64, None)
+            .await
+            .unwrap();
+
+        let latest = crud.latest_active_session().await.unwrap().unwrap();
+        assert_eq!(latest.session_id, newer);
+
+        crud.session_stopped(&newer, false).await.unwrap();
+        let latest = crud.latest_active_session().await.unwrap().unwrap();
+        assert_eq!(latest.session_id, older);
+
+        crud.session_stopped(&older, false).await.unwrap();
+        crud.redis_client
+            .lock()
+            .await
+            .remove_from_zset(SESSIONS_ACTIVE_KEY, &orphan)
+            .await
+            .unwrap();
+        let latest = crud.latest_active_session().await.unwrap();
+        assert!(latest.is_none_or(|r| r.session_id != older && r.session_id != newer));
     }
 
     #[tokio::test]

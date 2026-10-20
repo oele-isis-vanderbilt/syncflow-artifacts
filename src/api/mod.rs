@@ -24,6 +24,10 @@ pub fn router(state: AppState) -> axum::Router {
         .route("/health", axum::routing::get(health::health))
         .route("/api/sessions", axum::routing::get(sessions::list_sessions))
         .route(
+            "/api/sessions/latest",
+            axum::routing::get(sessions::get_latest_session),
+        )
+        .route(
             "/api/sessions/{session_id}",
             axum::routing::get(sessions::get_session_details_syncflow),
         )

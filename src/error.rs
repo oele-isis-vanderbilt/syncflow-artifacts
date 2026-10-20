@@ -50,6 +50,9 @@ pub enum AppError {
     #[error("Request queue is full, retry later")]
     WsQueueFull,
 
+    #[error("No active session")]
+    NoActiveSession,
+
     #[error(transparent)]
     Seed(#[from] SeedError),
 }
@@ -65,6 +68,7 @@ impl AppError {
             ))
             | AppError::InvalidWsMessage(_) => StatusCode::BAD_REQUEST,
             AppError::WsQueueFull => StatusCode::TOO_MANY_REQUESTS,
+            AppError::NoActiveSession => StatusCode::NOT_FOUND,
             AppError::SyncFlow(SyncFlowError::Api(ProjectClientError::ReqwestError(e)))
                 if e.status().map(|s| s.as_u16()) == Some(404) =>
             {
@@ -161,6 +165,15 @@ mod tests {
         assert_eq!(
             AppError::WsQueueFull.status(),
             StatusCode::TOO_MANY_REQUESTS
+        );
+    }
+
+    #[test]
+    fn no_active_session_is_not_found() {
+        assert_eq!(AppError::NoActiveSession.status(), StatusCode::NOT_FOUND);
+        assert_eq!(
+            AppError::NoActiveSession.public_message(),
+            "No active session"
         );
     }
 
