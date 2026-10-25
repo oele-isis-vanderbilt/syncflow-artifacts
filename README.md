@@ -114,6 +114,8 @@ How it works:
 2. **Follow.** Each replica runs one follower per session that has mirror clients connected to it. The follower reads the stream with `XREAD BLOCK`, fetches the exact artifacts each event lists (not a re-run of the query, which could pick up transcripts that arrived later), and broadcasts the result to that replica's clients. It stops within `monitor.block_ms` of its last client leaving.
 3. **Mirror.** Clients get only what is broadcast after they connect. There is no replay: a client that connects late, or reconnects, misses the queries in between.
 
+The web UI has a live timeline of a session's queries at `/web/<sessionId>/monitor`, one row per client, with each packet viewable as JSON. For the seeded test session it's at `/web/test-data/monitor`; see [docs/test-data.md](docs/test-data.md#watching-queries-live).
+
 ```json
 { "type": "event", "id": "1729850000123-0",
   "event": { "replica_id": "api-1", "origin": { "transport": "ws", "client_ip": "203.0.113.9",

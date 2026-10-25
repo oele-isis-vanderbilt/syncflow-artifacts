@@ -17,7 +17,14 @@
 			<BreadcrumbItem href={resolve('/')} home>Sessions</BreadcrumbItem>
 			<BreadcrumbItem>Test data</BreadcrumbItem>
 		</Breadcrumb>
-		<Button color="alternative" size="sm" href={resolve('/test-data/ws')}>WebSocket console</Button>
+		<div class="flex gap-2">
+			<Button color="alternative" size="sm" href={resolve('/test-data/monitor')} target="_blank">
+				Monitor
+			</Button>
+			<Button color="alternative" size="sm" href={resolve('/test-data/ws')}
+				>WebSocket console</Button
+			>
+		</div>
 	</div>
 
 	<TestDataCard bind:participantId />
