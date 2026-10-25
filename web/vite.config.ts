@@ -25,7 +25,7 @@ export default defineConfig({
 			'/api': {
 				target: process.env.API_PROXY_TARGET ?? 'http://localhost:3000',
 				changeOrigin: true,
-				// Also proxy WebSocket upgrades (/api/artifacts/ws).
+				// Also proxy WebSocket upgrades (/api/artifacts/ws, /api/monitor/ws).
 				ws: true
 			}
 		}

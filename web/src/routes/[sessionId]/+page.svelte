@@ -16,13 +16,22 @@
 			<BreadcrumbItem href="/" home>Sessions</BreadcrumbItem>
 			<BreadcrumbItem>{data.sessionId}</BreadcrumbItem>
 		</Breadcrumb>
-		<Button
-			color="alternative"
-			size="sm"
-			href={resolve('/[sessionId]/ws', { sessionId: data.sessionId })}
-		>
-			WebSocket console
-		</Button>
+		<div class="flex gap-2">
+			<Button
+				color="alternative"
+				size="sm"
+				href={resolve('/[sessionId]/monitor', { sessionId: data.sessionId })}
+			>
+				Monitor
+			</Button>
+			<Button
+				color="alternative"
+				size="sm"
+				href={resolve('/[sessionId]/ws', { sessionId: data.sessionId })}
+			>
+				WebSocket console
+			</Button>
+		</div>
 	</div>
 
 	<SessionDetailsCard sessionId={data.sessionId} details={data.details} />

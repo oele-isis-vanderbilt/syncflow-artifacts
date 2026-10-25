@@ -76,6 +76,25 @@ Open **Test data** on the sessions page (`/web/test-data`). The session is fixed
 range, and query. **WebSocket console** (`/web/test-data/ws`) sends the same query over the
 WebSocket, with the usual delay and burst options.
 
+### Watching queries live
+
+**Monitor** (`/web/test-data/monitor`) shows every query made against `test-session` as it is
+served, from any client and any replica. It opens in a new tab from the test data pages, so you
+can send traffic in one tab and watch it in the other.
+
+- Each row is a client: one per WebSocket connection (`127.0.0.1 · ws 3f2a`) and one per IP for
+  HTTP (`127.0.0.1 · http`). A second console tab gets its own row.
+- Dots are placed by the time the query was served. Dots in the primary color are WebSocket
+  queries, the secondary color is HTTP, and red means the query failed.
+- Zoom sets how many recent requests fill the view (10 up to all). The slider scrolls back, and
+  **Follow live** jumps to the newest.
+- Click a dot, or use the left and right arrow keys, to see the mirrored packet as JSON: the
+  request, client, replica, latency and the exact artifacts it returned.
+- Only queries made after the page connects appear. Reloading starts empty.
+
+A query for a participant with no data still shows up, with 0 artifacts, so the monitor works
+before `seed` has run.
+
 ### Request format
 
 Both endpoints take the same query. `start_ts` and `end_ts` are optional Unix milliseconds,
