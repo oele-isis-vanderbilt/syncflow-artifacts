@@ -52,6 +52,11 @@ pub fn artifact_index_key(
     ))
 }
 
+/// Key of a session's query event stream (`/api/monitor/ws`): `{session:<sid>}:api_events`.
+pub fn api_events_key(session_id: &str) -> Result<String, ClientError> {
+    Ok(format!("{}:api_events", session_tag(session_id)?))
+}
+
 /// Hash tag of a key per the cluster spec: from the first `{` to the next `}`, if non-empty.
 pub(crate) fn hash_tag(key: &str) -> Option<&str> {
     let start = key.find('{')? + 1;
@@ -74,6 +79,7 @@ mod tests {
             artifact_index_key("abc", "transcript", "p42").unwrap(),
             "{session:abc}:idx:transcript:p42"
         );
+        assert_eq!(api_events_key("abc").unwrap(), "{session:abc}:api_events");
     }
 
     #[test]
@@ -82,6 +88,7 @@ mod tests {
             session_key("abc").unwrap(),
             artifact_key("abc", "transcript", "p:{42}", "u1").unwrap(),
             artifact_index_key("abc", "transcript", "p:{42}").unwrap(),
+            api_events_key("abc").unwrap(),
         ];
         for key in &keys {
             assert_eq!(hash_tag(key), Some("session:abc"), "{key}");
@@ -102,6 +109,7 @@ mod tests {
             );
             assert!(artifact_key(bad, "transcript", "p", "u").is_err());
             assert!(artifact_index_key(bad, "transcript", "p").is_err());
+            assert!(api_events_key(bad).is_err());
         }
     }
 

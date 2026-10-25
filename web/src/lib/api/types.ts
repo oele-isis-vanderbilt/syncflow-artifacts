@@ -13,3 +13,7 @@ export type { TranscriptArtifact } from './bindings/TranscriptArtifact';
 export type { WordInfo } from './bindings/WordInfo';
 export type { WsArtifactRequest } from './bindings/WsArtifactRequest';
 export type { WsServerMessage } from './bindings/WsServerMessage';
+export type { ApiEvent } from './bindings/ApiEvent';
+export type { MonitorMessage } from './bindings/MonitorMessage';
+export type { RequestOrigin } from './bindings/RequestOrigin';
+export type { Transport } from './bindings/Transport';

@@ -7,10 +7,12 @@ use tokio::signal::unix::{SignalKind, signal};
 
 use syncflow_artifacts::common::{AppConfig, ArtifactsCrud, SessionCrud, logging};
 use syncflow_artifacts::error::AppError;
+use syncflow_artifacts::monitor::MonitorHandle;
 use syncflow_artifacts::orchestrator::Orchestrator;
 use syncflow_artifacts::room;
 use syncflow_artifacts::seed;
 use syncflow_client::ProjectClient;
+use tokio_util::sync::CancellationToken;
 
 async fn await_shutdown() {
     // Wait for shutdown signal
@@ -39,6 +41,13 @@ async fn main() -> Result<(), AppError> {
     match mode {
         "server" => {
             let redis_client = RedisClient::new_from_config(&app_config.redis).await?;
+            let shutdown = CancellationToken::new();
+            let monitor = MonitorHandle::new(
+                redis_client.clone(),
+                &app_config.redis,
+                app_config.monitor.clone(),
+                shutdown.clone(),
+            );
             let session_crud = SessionCrud::new(redis_client.clone());
             let artifacts_crud = ArtifactsCrud::new(redis_client);
             let syncflow_client = ProjectClient::from(&app_config.syncflow);
@@ -47,14 +56,20 @@ async fn main() -> Result<(), AppError> {
                 artifacts_crud,
                 syncflow_client,
                 ws_config: app_config.websocket.clone(),
+                monitor,
             };
 
             let ip = app_config.host.parse().expect("Invalid host Ip");
             let port = app_config.port;
             let socket_addr = SocketAddr::new(ip, port);
 
-            run_server(app_state, socket_addr).await?;
-            await_shutdown().await;
+            let on_signal = shutdown.clone();
+            tokio::spawn(async move {
+                await_shutdown().await;
+                on_signal.cancel();
+            });
+            run_server(app_state, socket_addr, shutdown).await?;
+            tracing::info!("shutdown complete");
             Ok(())
         }
         "room" => {

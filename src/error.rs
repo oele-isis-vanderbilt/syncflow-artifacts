@@ -53,6 +53,9 @@ pub enum AppError {
     #[error("No active session")]
     NoActiveSession,
 
+    #[error("Query mirroring is disabled")]
+    MonitorDisabled,
+
     #[error(transparent)]
     Seed(#[from] SeedError),
 }
@@ -68,7 +71,7 @@ impl AppError {
             ))
             | AppError::InvalidWsMessage(_) => StatusCode::BAD_REQUEST,
             AppError::WsQueueFull => StatusCode::TOO_MANY_REQUESTS,
-            AppError::NoActiveSession => StatusCode::NOT_FOUND,
+            AppError::NoActiveSession | AppError::MonitorDisabled => StatusCode::NOT_FOUND,
             AppError::SyncFlow(SyncFlowError::Api(ProjectClientError::ReqwestError(e)))
                 if e.status().map(|s| s.as_u16()) == Some(404) =>
             {
@@ -89,10 +92,18 @@ impl AppError {
     /// Message safe to send to a client; server and upstream errors are logged instead.
     pub fn public_message(&self) -> String {
         let status = self.status();
-        // Client errors explain themselves; server and upstream errors are logged
-        // and kept out of the response, since their messages can carry hosts or URLs.
         if status.is_server_error() {
             tracing::error!(status = status.as_u16(), error = %self, "request failed");
+        }
+        self.safe_message()
+    }
+
+    /// Same text as `public_message`, without logging; for recording an error already reported.
+    pub fn safe_message(&self) -> String {
+        let status = self.status();
+        // Client errors explain themselves; server and upstream errors are kept out of
+        // the response, since their messages can carry hosts or URLs.
+        if status.is_server_error() {
             status
                 .canonical_reason()
                 .unwrap_or("Internal Server Error")
@@ -174,6 +185,21 @@ mod tests {
         assert_eq!(
             AppError::NoActiveSession.public_message(),
             "No active session"
+        );
+    }
+
+    #[test]
+    fn monitor_disabled_is_not_found() {
+        assert_eq!(AppError::MonitorDisabled.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[test]
+    fn safe_message_matches_public_message() {
+        let err: AppError = QueueError::Backend("redis://secret-host".to_string()).into();
+        assert_eq!(err.safe_message(), err.public_message());
+        assert_eq!(
+            AppError::NoActiveSession.safe_message(),
+            AppError::NoActiveSession.public_message()
         );
     }
 

@@ -1,3 +1,4 @@
+use redis::streams::{StreamRangeReply, StreamReadOptions, StreamReadReply};
 use redis::{AsyncCommands, Client, JsonAsyncCommands, aio::ConnectionManager};
 use redis_macros::Json;
 use std::collections::HashSet;
@@ -103,6 +104,11 @@ impl RedisClient {
     /// Used by stream operations that need direct Redis command access.
     pub fn connection(&mut self) -> &mut ConnectionManager {
         &mut self.connection_manager
+    }
+
+    /// The configuration this client connected with.
+    pub fn config(&self) -> &RedisConfig {
+        &self.config
     }
 
     pub async fn new_from_config(redis_config: &RedisConfig) -> Result<Self, ClientError> {
@@ -355,35 +361,129 @@ impl RedisClient {
         Ok(stale.len())
     }
 
+    /// Returns the JSON values indexed in `zset_key` with scores in `[start, end]`.
     pub async fn get_entries_between<T: serde::de::DeserializeOwned + Send + Sync + 'static>(
         &mut self,
         zset_key: &str,
         start: f64,
         end: f64,
     ) -> Result<Vec<T>, ClientError> {
+        Ok(self
+            .get_entries_between_with_keys(zset_key, start, end)
+            .await?
+            .into_iter()
+            .map(|(_, value)| value)
+            .collect())
+    }
+
+    /// Like `get_entries_between`, paired with each value's key; keys whose value is gone are skipped.
+    pub async fn get_entries_between_with_keys<T>(
+        &mut self,
+        zset_key: &str,
+        start: f64,
+        end: f64,
+    ) -> Result<Vec<(String, T)>, ClientError>
+    where
+        T: serde::de::DeserializeOwned + Send + Sync + 'static,
+    {
         let keys: Vec<String> = self
             .connection_manager
             .zrangebyscore(zset_key, start, end)
             .await
             .map_err(ClientError::Redis)?;
+        let values = self.get_json_many::<T>(&keys).await?;
+        Ok(keys
+            .into_iter()
+            .zip(values)
+            .filter_map(|(key, value)| value.map(|v| (key, v)))
+            .collect())
+    }
 
+    /// Reads several JSON values in one pipeline, in order; `None` where a key is missing.
+    /// The keys should share a hash tag, so a cluster serves them from one slot.
+    pub async fn get_json_many<T>(&mut self, keys: &[String]) -> Result<Vec<Option<T>>, ClientError>
+    where
+        T: serde::de::DeserializeOwned + Send + Sync + 'static,
+    {
         if keys.is_empty() {
             return Ok(Vec::new());
         }
-
         let mut pipe = redis::pipe();
-        for key in &keys {
+        for key in keys {
             pipe.json_get(key, "$").map_err(ClientError::Redis)?;
         }
-
         let results: Vec<Option<Json<T>>> = pipe
             .query_async(&mut self.connection_manager)
             .await
             .map_err(ClientError::Redis)?;
+        Ok(results.into_iter().map(|v| v.map(|Json(v)| v)).collect())
+    }
 
-        Ok(results
+    /// Appends `field = value` to a stream capped at about `maxlen` entries and refreshes
+    /// its expiry; returns the new entry's ID.
+    pub async fn xadd_capped(
+        &mut self,
+        key: &str,
+        maxlen: usize,
+        ttl_seconds: u64,
+        field: &str,
+        value: &str,
+    ) -> Result<String, ClientError> {
+        let mut pipe = redis::pipe();
+        pipe.cmd("XADD")
+            .arg(key)
+            .arg("MAXLEN")
+            .arg("~")
+            .arg(maxlen)
+            .arg("*")
+            .arg(field)
+            .arg(value)
+            .expire(key, ttl_seconds as i64)
+            .ignore();
+        let (id,): (String,) = pipe
+            .query_async(&mut self.connection_manager)
+            .await
+            .map_err(ClientError::Redis)?;
+        Ok(id)
+    }
+
+    /// ID of a stream's newest entry, or `None` when the stream is empty or missing.
+    pub async fn last_stream_id(&mut self, key: &str) -> Result<Option<String>, ClientError> {
+        let reply: StreamRangeReply = self
+            .connection_manager
+            .xrevrange_count(key, "+", "-", 1)
+            .await
+            .map_err(ClientError::Redis)?;
+        Ok(reply.ids.into_iter().next().map(|entry| entry.id))
+    }
+
+    /// Reads up to `count` entries after `after_id`, blocking up to `block_ms` for new ones.
+    /// Returns each entry's ID and its `field` value (`None` if absent). Use a connection
+    /// made with a response timeout above `block_ms`.
+    pub async fn read_stream(
+        &mut self,
+        key: &str,
+        after_id: &str,
+        block_ms: u64,
+        count: usize,
+        field: &str,
+    ) -> Result<Vec<(String, Option<String>)>, ClientError> {
+        let opts = StreamReadOptions::default()
+            .block(block_ms as usize)
+            .count(count);
+        let reply: Option<StreamReadReply> = self
+            .connection_manager
+            .xread_options(&[key], &[after_id], &opts)
+            .await
+            .map_err(ClientError::Redis)?;
+        Ok(reply
             .into_iter()
-            .filter_map(|opt| opt.map(|Json(v)| v))
+            .flat_map(|reply| reply.keys)
+            .flat_map(|stream| stream.ids)
+            .map(|entry| {
+                let value = entry.get::<String>(field);
+                (entry.id, value)
+            })
             .collect())
     }
 }

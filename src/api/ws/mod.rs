@@ -28,11 +28,13 @@ use tokio::{
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    api::{AppState, artifacts::fetch_artifacts},
+    api::{AppState, artifacts::fetch_artifacts, monitor::ClientIp},
     common::WebSocketConfig,
     error::AppError,
+    monitor::{RequestOrigin, Transport},
 };
 use protocol::{WsArtifactRequest, WsServerMessage};
+use uuid::Uuid;
 
 /// A parsed request waiting in the connection's queue.
 struct QueuedRequest {
@@ -41,8 +43,19 @@ struct QueuedRequest {
 }
 
 /// Upgrades the connection and serves artifact queries over it.
-pub async fn ws_handler(ws: WebSocketUpgrade, State(state): State<AppState>) -> Response {
-    ws.on_upgrade(move |socket| handle_socket(socket, state))
+pub async fn ws_handler(
+    ws: WebSocketUpgrade,
+    State(state): State<AppState>,
+    ClientIp(client_ip): ClientIp,
+) -> Response {
+    let origin = RequestOrigin {
+        transport: Transport::Ws,
+        client_ip,
+        connection_id: Some(Uuid::new_v4()),
+        packet_id: None,
+        delay_ms: None,
+    };
+    ws.on_upgrade(move |socket| handle_socket(socket, state, origin))
 }
 
 /// Delay to apply to a request: its override or the default, capped at `max_delay_ms`.
@@ -54,17 +67,19 @@ pub fn effective_delay(requested_ms: Option<u64>, config: &WebSocketConfig) -> D
     )
 }
 
-async fn handle_socket(socket: WebSocket, state: AppState) {
+/// Serves one connection; `origin` identifies it in recorded query events.
+async fn handle_socket(socket: WebSocket, state: AppState, origin: RequestOrigin) {
     let config = state.ws_config.clone();
     let cancel = CancellationToken::new();
     let (sink, stream) = socket.split();
     let (request_tx, request_rx) = mpsc::channel(config.queue_capacity.get());
     let (out_tx, out_rx) = mpsc::channel(config.queue_capacity.get());
 
-    tracing::info!("websocket connected");
+    tracing::info!(connection_id = ?origin.connection_id, "websocket connected");
     let writer = tokio::spawn(write_loop(sink, out_rx, cancel.clone()));
     let dispatcher = tokio::spawn(dispatch_loop(
         state,
+        origin,
         request_rx,
         out_tx.clone(),
         cancel.clone(),
@@ -158,6 +173,7 @@ async fn read_loop(
 /// Starts a job per queued request, at most `max_in_flight` at a time.
 async fn dispatch_loop(
     state: AppState,
+    origin: RequestOrigin,
     mut request_rx: mpsc::Receiver<QueuedRequest>,
     out_tx: mpsc::Sender<WsServerMessage>,
     cancel: CancellationToken,
@@ -182,6 +198,7 @@ async fn dispatch_loop(
                 let Ok(permit) = permit else { break };
                 jobs.spawn(run_job(
                     state.clone(),
+                    origin.clone(),
                     request,
                     out_tx.clone(),
                     cancel.clone(),
@@ -196,6 +213,7 @@ async fn dispatch_loop(
 /// Waits out the request's delay, queries Redis and sends the reply.
 async fn run_job(
     state: AppState,
+    mut origin: RequestOrigin,
     request: QueuedRequest,
     out_tx: mpsc::Sender<WsServerMessage>,
     cancel: CancellationToken,
@@ -213,9 +231,11 @@ async fn run_job(
         _ = tokio::time::sleep_until(received_at + delay) => {}
     }
 
+    origin.packet_id = Some(packet_id);
+    origin.delay_ms = Some(delay.as_millis() as u64);
     let result = tokio::select! {
         _ = cancel.cancelled() => return,
-        result = fetch_artifacts(&state, &message.request) => result,
+        result = fetch_artifacts(&state, &message.request, origin) => result,
     };
     let response = match result {
         Ok(artifacts) => {

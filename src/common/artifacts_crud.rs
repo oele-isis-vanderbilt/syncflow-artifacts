@@ -81,6 +81,7 @@ impl ArtifactsCrud {
         Ok(client.prune_index(&index_key, &keep).await?)
     }
 
+    /// Returns a participant's artifacts of one kind with scores in `[start_ts, end_ts]` (ms).
     pub async fn get_participant_artifacts(
         &self,
         kind: &str,
@@ -89,14 +90,31 @@ impl ArtifactsCrud {
         start_ts: Option<i64>,
         end_ts: Option<i64>,
     ) -> Result<Vec<Artifact>, ArtifactsCrudError> {
+        Ok(self
+            .get_participant_artifacts_with_keys(kind, session_id, participant_id, start_ts, end_ts)
+            .await?
+            .into_iter()
+            .map(|(_, artifact)| artifact)
+            .collect())
+    }
+
+    /// Like `get_participant_artifacts`, paired with each artifact's Redis key.
+    pub async fn get_participant_artifacts_with_keys(
+        &self,
+        kind: &str,
+        session_id: &str,
+        participant_id: &str,
+        start_ts: Option<i64>,
+        end_ts: Option<i64>,
+    ) -> Result<Vec<(String, Artifact)>, ArtifactsCrudError> {
         let start = start_ts.unwrap_or(0) as f64;
         let end = end_ts.map(|t| t as f64).unwrap_or(f64::INFINITY);
 
         let index_key = keys::artifact_index_key(session_id, kind, participant_id)?;
         let mut client = self.redis_client.lock().await;
-        let artifacts = client.get_entries_between(&index_key, start, end).await?;
-
-        Ok(artifacts)
+        Ok(client
+            .get_entries_between_with_keys(&index_key, start, end)
+            .await?)
     }
 }
 
