@@ -13,6 +13,7 @@ A Rust service that listens to [SyncFlow](https://github.com/oele-isis-vanderbil
 - Session lifecycle management with configurable TTL
 - RESTful query API with SvelteKit frontend
 - WebSocket artifact queries with a configurable reply delay
+- Live mirror of every artifact query, from every replica, over WebSocket
 - Configurable topic subscriptions
 
 ## Quick Start
@@ -71,6 +72,7 @@ GET  /api/sessions/latest       # Most recently started active session (404 if n
 GET  /api/sessions/{id}         # Session details from SyncFlow
 POST /api/artifacts             # Query artifacts with filters
 GET  /api/artifacts/ws          # WebSocket: the same query, many requests per connection
+GET  /api/monitor/ws?session_id=S  # WebSocket: live mirror of every query for a session
 ```
 
 ### Following the latest session
@@ -102,6 +104,40 @@ Error replies:
 
 The connection stays open after an error. When the socket closes, pending requests are dropped. The web UI includes a test console at `/web/<sessionId>/ws`. For a Python client, see [docs/python-websocket-client.md](docs/python-websocket-client.md).
 
+### Query traffic mirroring
+
+`GET /api/monitor/ws?session_id=S` streams every artifact query served for session `S`, over HTTP or WebSocket and from any replica, together with the artifacts it returned. Downstream tasks use it to compare and summarize what clients received, or to build timelines of active clients.
+
+How it works:
+
+1. **Record.** Every query appends a metadata-only event to the session's Redis stream `{session:S}:api_events` before its response goes out. The event holds the replica, transport, client IP, WebSocket `connection_id`/`packet_id`/`delay_ms`, the request, status, latency and the keys of the returned artifacts. A failed write is logged and doesn't fail the query. The stream is capped at about `monitor.stream_maxlen` entries and expires after `monitor.stream_ttl_seconds`.
+2. **Follow.** Each replica runs one follower per session that has mirror clients connected to it. The follower reads the stream with `XREAD BLOCK`, fetches the exact artifacts each event lists (not a re-run of the query, which could pick up transcripts that arrived later), and broadcasts the result to that replica's clients. It stops within `monitor.block_ms` of its last client leaving.
+3. **Mirror.** Clients get only what is broadcast after they connect. There is no replay: a client that connects late, or reconnects, misses the queries in between.
+
+```json
+{ "type": "event", "id": "1729850000123-0",
+  "event": { "replica_id": "api-1", "origin": { "transport": "ws", "client_ip": "203.0.113.9",
+             "connection_id": "…", "packet_id": "…", "delay_ms": 250 },
+             "request": { "kind": "transcript", "session_id": "S", "participant_id": "…", "start_ts": null, "end_ts": null },
+             "served_at": "…", "latency_ms": 3, "status": 200, "error": null, "artifact_keys": [ … ] },
+  "artifacts": [ … ], "missing": [] }
+{ "type": "lagged", "missed": 12 }
+```
+
+- `id` is the stream entry ID. It is unique and increases within a session, so it can be used to order and deduplicate events.
+- `missing` lists artifact keys that expired before the mirror read them.
+- A client more than `monitor.broadcast_capacity` messages behind skips the oldest and gets a `lagged` frame with the count. The connection stays open.
+- Behind a load balancer, set `monitor.trust_forwarded_for = true` so `client_ip` comes from `X-Forwarded-For`.
+
+Edge clients are expected to:
+
+1. Run their own session listener, for example by polling `GET /api/sessions/latest`.
+2. Connect to the mirror as soon as the session shows up, before its queries start.
+3. Push each `event` onto a local deque in the receive loop and do nothing else there, so the socket never falls behind.
+4. Have a worker pop events in batches (say 5) for the LLM.
+
+Slow LLM calls then back up in the client's deque, not in the server's buffer.
+
 ## Development
 
 ```bash
@@ -120,6 +156,7 @@ cd web && pnpm install && pnpm dev
 - `src/launcher/` — InProcess, ChildProcess, ECS strategies
 - `src/livekit/` — LiveKit room subscription
 - `src/redis/` — Persistence layer
+- `src/monitor/` — Query event recording and per-session mirror followers
 - `web/` — SvelteKit frontend
 
 ## Acknowledgments

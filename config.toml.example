@@ -66,6 +66,29 @@ queue_capacity = 64
 # Optional, default 16, must be > 0. Requests one connection processes concurrently.
 max_in_flight = 16
 
+[monitor]
+# Query traffic mirroring. Every artifact query (HTTP or WebSocket) is recorded to its
+# session's Redis stream, and GET /api/monitor/ws?session_id=S streams the queries and
+# their results, live only, to any client connected to any replica.
+# Optional, default true. false stops recording and makes the mirror endpoint return 404.
+enabled = true
+# Optional, default 1000. Approximate cap on entries kept per session stream. The stream
+# only carries events to the replicas' followers, so it does not need to hold history.
+stream_maxlen = 1000
+# Optional, default 14400 (4 hours). Expiry of a session stream, refreshed on every write.
+stream_ttl_seconds = 14400
+# Optional, default 256, must be > 0. Messages buffered per watched session per replica.
+# A mirror client further behind than this skips the oldest and gets a "lagged" message.
+broadcast_capacity = 256
+# Optional, default 5000. How long a follower waits on XREAD before checking whether
+# anyone is still watching (ms). An unwatched follower stops within about this long.
+block_ms = 5000
+# Optional, default false. Take the client IP from the left-most X-Forwarded-For entry
+# instead of the socket peer. Enable only behind a load balancer that sets the header.
+trust_forwarded_for = false
+# Optional, defaults to $HOSTNAME, else a random id. Names this replica in events.
+# replica_id = "api-1"
+
 [redis]
 # Required. Redis host name.
 host = "localhost"

@@ -4,6 +4,7 @@ pub mod dispatcher;
 pub mod error;
 pub mod launcher;
 pub mod livekit;
+pub mod monitor;
 pub mod orchestrator;
 pub mod redis;
 pub mod room;

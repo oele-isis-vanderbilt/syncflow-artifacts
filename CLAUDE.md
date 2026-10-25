@@ -42,6 +42,7 @@ One binary, four roles (plus a `seed` utility) selected by subcommand:
 - `src/seed/` – `seed` subcommand: deterministic test transcript generator
 - `src/room/` – Room task runners (`room_task.rs` for subprocess, `stream_worker.rs` for stream mode)
 - `src/api` - Axum Query API for artifacts and sessions
+- `src/monitor/` - Query traffic mirroring: every artifact query is recorded to `{session:S}:api_events`; per-session followers broadcast to `GET /api/monitor/ws`
 - `web/` – SvelteKit SPA over the query API; built to `web/build/` and served by `src/api`. Frontend rules load from `.claude/rules/frontend.md`.
 - `docker/` – local Redis
 - Config: edit `config.toml.example`; `config.toml` is local and untracked

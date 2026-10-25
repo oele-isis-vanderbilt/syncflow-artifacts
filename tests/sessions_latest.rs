@@ -10,8 +10,10 @@ use syncflow_artifacts::api::{AppState, router};
 use syncflow_artifacts::common::{
     AppConfig, ArtifactsCrud, SessionCrud, SessionRecord, SessionStatus,
 };
+use syncflow_artifacts::monitor::MonitorHandle;
 use syncflow_artifacts::redis::RedisClient;
 use syncflow_client::ProjectClient;
+use tokio_util::sync::CancellationToken;
 use tower::ServiceExt;
 use uuid::Uuid;
 
@@ -40,9 +42,15 @@ async fn latest_returns_newest_active_session_with_poll_hint() {
     let session_crud = SessionCrud::new(redis.clone());
     let app = router(AppState {
         session_crud: session_crud.clone(),
-        artifacts_crud: ArtifactsCrud::new(redis),
+        artifacts_crud: ArtifactsCrud::new(redis.clone()),
         syncflow_client: ProjectClient::from(&config.syncflow),
         ws_config: config.websocket.clone(),
+        monitor: MonitorHandle::new(
+            redis,
+            &config.redis,
+            config.monitor.clone(),
+            CancellationToken::new(),
+        ),
     });
 
     // Far-future start times rank above any other session in the shared test Redis.

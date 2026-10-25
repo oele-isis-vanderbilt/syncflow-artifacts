@@ -1,16 +1,19 @@
 //! End-to-end test of `/api/artifacts/ws`. Needs the test Redis from
 //! `tests/fixtures/config.test.toml` (localhost:6378).
 
+use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use syncflow_artifacts::api::{AppState, router};
 use syncflow_artifacts::common::{AppConfig, Artifact, ArtifactsCrud, SessionCrud};
+use syncflow_artifacts::monitor::MonitorHandle;
 use syncflow_artifacts::redis::RedisClient;
 use syncflow_client::ProjectClient;
 use tokio::net::TcpListener;
 use tokio_tungstenite::tungstenite::Message;
+use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 const CONFIG_FIXTURE: &str = concat!(
@@ -43,14 +46,21 @@ async fn start_server_with(fixture: &str) -> (String, String) {
     artifacts_crud.store_artifact(&artifact).await.unwrap();
 
     let state = AppState {
-        session_crud: SessionCrud::new(redis),
+        session_crud: SessionCrud::new(redis.clone()),
         artifacts_crud,
         syncflow_client: ProjectClient::from(&config.syncflow),
         ws_config: config.websocket.clone(),
+        monitor: MonitorHandle::new(
+            redis,
+            &config.redis,
+            config.monitor.clone(),
+            CancellationToken::new(),
+        ),
     };
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
-    tokio::spawn(async move { axum::serve(listener, router(state)).await });
+    let app = router(state).into_make_service_with_connect_info::<SocketAddr>();
+    tokio::spawn(async move { axum::serve(listener, app).await });
     (format!("ws://{addr}/api/artifacts/ws"), session_id)
 }
 

@@ -183,6 +183,66 @@ pub fn default_active_sessions_polling_jitter() -> NonZeroU32 {
     NonZeroU32::new(10).unwrap()
 }
 
+/// Configuration for query traffic mirroring (`GET /api/monitor/ws`).
+#[derive(Debug, Clone, Deserialize)]
+pub struct MonitorConfig {
+    /// Record every artifact query to its session's event stream and serve the mirror.
+    #[serde(default = "default_monitor_enabled")]
+    pub enabled: bool,
+    /// Approximate cap on entries kept per session event stream (`XADD MAXLEN ~`).
+    #[serde(default = "default_monitor_stream_maxlen")]
+    pub stream_maxlen: usize,
+    /// Expiry of a session event stream, refreshed on every write (seconds).
+    #[serde(default = "default_monitor_stream_ttl_seconds")]
+    pub stream_ttl_seconds: u64,
+    /// Messages buffered per watched session per replica before a slow client lags.
+    #[serde(default = "default_monitor_broadcast_capacity")]
+    pub broadcast_capacity: NonZeroUsize,
+    /// How long a follower blocks on `XREAD` before checking for idle (ms).
+    #[serde(default = "default_monitor_block_ms")]
+    pub block_ms: u64,
+    /// Take the client IP from `X-Forwarded-For` (set this behind a load balancer).
+    #[serde(default)]
+    pub trust_forwarded_for: bool,
+    /// Name of this replica in events; defaults to `$HOSTNAME`, else a random id.
+    #[serde(default)]
+    pub replica_id: Option<String>,
+}
+
+fn default_monitor_enabled() -> bool {
+    true
+}
+
+fn default_monitor_stream_maxlen() -> usize {
+    1000
+}
+
+fn default_monitor_stream_ttl_seconds() -> u64 {
+    14_400
+}
+
+fn default_monitor_broadcast_capacity() -> NonZeroUsize {
+    NonZeroUsize::new(256).unwrap()
+}
+
+fn default_monitor_block_ms() -> u64 {
+    5000
+}
+
+impl Default for MonitorConfig {
+    fn default() -> Self {
+        Self {
+            enabled: default_monitor_enabled(),
+            stream_maxlen: default_monitor_stream_maxlen(),
+            stream_ttl_seconds: default_monitor_stream_ttl_seconds(),
+            broadcast_capacity: default_monitor_broadcast_capacity(),
+            block_ms: default_monitor_block_ms(),
+            trust_forwarded_for: false,
+            replica_id: None,
+        }
+    }
+}
+
 /// Determines how room tasks are launched.
 #[derive(Debug, Clone, Copy, Deserialize, Eq, PartialEq, Default)]
 #[serde(rename_all = "lowercase")]
@@ -274,6 +334,9 @@ pub struct AppConfig {
     /// WebSocket artifact query configuration.
     #[serde(default)]
     pub websocket: WebSocketConfig,
+    /// Query traffic mirroring (`/api/monitor/ws`) configuration.
+    #[serde(default)]
+    pub monitor: MonitorConfig,
 }
 
 fn default_queue_capacity() -> NonZeroUsize {
