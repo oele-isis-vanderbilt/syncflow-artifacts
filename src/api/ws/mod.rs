@@ -4,7 +4,9 @@
 //! queue; each one waits its delay (measured from receipt), runs the same query as
 //! `POST /api/artifacts`, and is answered with a `WsServerMessage` carrying its
 //! `packet_id`. Requests run concurrently, so replies can arrive out of order.
+//! The server pings every `ping_interval_seconds` so idle connections survive proxies.
 
+pub mod keepalive;
 pub mod protocol;
 
 use std::{sync::Arc, time::Duration};
@@ -33,6 +35,7 @@ use crate::{
     error::AppError,
     monitor::{RequestOrigin, Transport},
 };
+use keepalive::PingTimer;
 use protocol::{WsArtifactRequest, WsServerMessage};
 use uuid::Uuid;
 
@@ -76,7 +79,8 @@ async fn handle_socket(socket: WebSocket, state: AppState, origin: RequestOrigin
     let (out_tx, out_rx) = mpsc::channel(config.queue_capacity.get());
 
     tracing::info!(connection_id = ?origin.connection_id, "websocket connected");
-    let writer = tokio::spawn(write_loop(sink, out_rx, cancel.clone()));
+    let pings = PingTimer::new(config.ping_interval_seconds);
+    let writer = tokio::spawn(write_loop(sink, out_rx, pings, cancel.clone()));
     let dispatcher = tokio::spawn(dispatch_loop(
         state,
         origin,
@@ -269,26 +273,29 @@ async fn reply(
     }
 }
 
-/// Serializes replies onto the socket; cancels the connection if the socket fails.
+/// Serializes replies and pings onto the socket; cancels the connection if the socket fails.
 async fn write_loop(
     mut sink: SplitSink<WebSocket, Message>,
     mut out_rx: mpsc::Receiver<WsServerMessage>,
+    mut pings: PingTimer,
     cancel: CancellationToken,
 ) {
     loop {
-        let message = tokio::select! {
+        let frame = tokio::select! {
             _ = cancel.cancelled() => break,
-            message = out_rx.recv() => message,
-        };
-        let Some(message) = message else { break };
-        let text = match serde_json::to_string(&message) {
-            Ok(text) => text,
-            Err(e) => {
-                tracing::error!(error = %e, "failed to serialize websocket reply");
-                continue;
+            _ = pings.tick() => keepalive::ping(),
+            message = out_rx.recv() => {
+                let Some(message) = message else { break };
+                match serde_json::to_string(&message) {
+                    Ok(text) => Message::Text(text.into()),
+                    Err(e) => {
+                        tracing::error!(error = %e, "failed to serialize websocket reply");
+                        continue;
+                    }
+                }
             }
         };
-        if let Err(e) = sink.send(Message::Text(text.into())).await {
+        if let Err(e) = sink.send(frame).await {
             tracing::debug!(error = %e, "websocket write failed");
             cancel.cancel();
             break;

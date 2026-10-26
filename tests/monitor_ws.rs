@@ -44,7 +44,13 @@ struct Replica {
 
 impl Replica {
     async fn start(replica_id: &str) -> Self {
-        let config = AppConfig::build(Some(CONFIG_FIXTURE.to_string())).unwrap();
+        Self::start_configured(replica_id, |_| {}).await
+    }
+
+    /// Like `start`, with the loaded config adjusted first.
+    async fn start_configured(replica_id: &str, adjust: impl FnOnce(&mut AppConfig)) -> Self {
+        let mut config = AppConfig::build(Some(CONFIG_FIXTURE.to_string())).unwrap();
+        adjust(&mut config);
         let redis = RedisClient::new_from_config(&config.redis).await.unwrap();
         let mut monitor_config = config.monitor.clone();
         monitor_config.replica_id = Some(replica_id.to_string());
@@ -291,4 +297,23 @@ async fn invalid_session_id_is_rejected() {
     let url = format!("ws://{}/api/monitor/ws?session_id=bad%7Bid", a.addr);
     let err = tokio_tungstenite::connect_async(url).await.unwrap_err();
     assert!(err.to_string().contains("400"), "{err}");
+}
+
+#[tokio::test]
+async fn quiet_mirror_is_pinged() {
+    let a = Replica::start_configured("replica-a", |config| {
+        config.websocket.ping_interval_seconds = 1;
+    })
+    .await;
+    let mut mirror = a.mirror(&Uuid::new_v4().to_string()).await;
+
+    let frame = tokio::time::timeout(Duration::from_secs(3), mirror.next())
+        .await
+        .expect("no ping within 3 s")
+        .expect("socket closed")
+        .unwrap();
+    assert!(
+        matches!(frame, Message::Ping(_)),
+        "unexpected frame: {frame:?}"
+    );
 }

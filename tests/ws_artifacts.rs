@@ -36,7 +36,16 @@ async fn start_server() -> (String, String) {
 
 /// Like `start_server`, but stores the given artifact fixture.
 async fn start_server_with(fixture: &str) -> (String, String) {
-    let config = AppConfig::build(Some(CONFIG_FIXTURE.to_string())).unwrap();
+    start_server_configured(fixture, |_| {}).await
+}
+
+/// Like `start_server_with`, with the loaded config adjusted first.
+async fn start_server_configured(
+    fixture: &str,
+    adjust: impl FnOnce(&mut AppConfig),
+) -> (String, String) {
+    let mut config = AppConfig::build(Some(CONFIG_FIXTURE.to_string())).unwrap();
+    adjust(&mut config);
     let redis = RedisClient::new_from_config(&config.redis).await.unwrap();
     let artifacts_crud = ArtifactsCrud::new(redis.clone());
 
@@ -169,4 +178,23 @@ async fn participant_identity_is_returned_and_lookup_stays_on_id() {
     assert_eq!(artifacts.len(), 1);
     assert_eq!(artifacts[0]["participant_id"], "umesh");
     assert_eq!(artifacts[0]["participant_identity"], "PA_umesh_livekit");
+}
+
+#[tokio::test]
+async fn idle_connection_is_pinged() {
+    let (url, _) = start_server_configured(TRANSCRIPT_FIXTURE, |config| {
+        config.websocket.ping_interval_seconds = 1;
+    })
+    .await;
+    let (mut socket, _) = tokio_tungstenite::connect_async(url).await.unwrap();
+
+    let frame = tokio::time::timeout(Duration::from_secs(3), socket.next())
+        .await
+        .expect("no ping within 3 s")
+        .expect("socket closed")
+        .unwrap();
+    assert!(
+        matches!(frame, Message::Ping(_)),
+        "unexpected frame: {frame:?}"
+    );
 }
