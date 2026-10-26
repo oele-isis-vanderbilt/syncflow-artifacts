@@ -294,7 +294,7 @@ For high rates with long delays, open several connections and spread requests ac
 
 ## Tips
 
-- **Keepalive:** `websockets` sends a ping every 20 s by default. That keeps the connection alive through load balancers that drop idle connections. Leave it on.
+- **Keepalive:** the server pings every 30 s (`websocket.ping_interval_seconds`), and `websockets` answers automatically. `websockets` also sends its own ping every 20 s by default, which keeps the connection alive through load balancers that drop idle connections. Leave it on; it also detects a dead server.
 - **Reconnects:** if `run()` raises `ConnectionClosed`, call `run()` again with backoff. Any query that had no reply is lost, so `send_queries` should start by sending whatever it still needs. Every request is a self-contained query, so re-sending is safe.
 - **Timestamps:** `start_ts` and `end_ts` are unix **milliseconds**. Python's `time.time()` returns seconds, so multiply by 1000.
 - **Authentication:** the endpoint currently requires none.

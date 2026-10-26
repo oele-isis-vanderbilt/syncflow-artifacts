@@ -3,7 +3,8 @@
 //! Streams every artifact query recorded for the session, from any replica, as
 //! `MonitorMessage` frames. Live only: queries from before the connection are not sent.
 //! A client that falls more than `broadcast_capacity` messages behind gets a `lagged`
-//! frame with the number skipped, and the stream continues.
+//! frame with the number skipped, and the stream continues. The server pings every
+//! `websocket.ping_interval_seconds` so a quiet session's socket survives proxies.
 
 use std::{convert::Infallible, net::IpAddr, net::SocketAddr};
 
@@ -21,7 +22,10 @@ use tokio::sync::broadcast::{self, error::RecvError};
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    api::AppState,
+    api::{
+        AppState,
+        ws::keepalive::{self, PingTimer},
+    },
     error::AppError,
     monitor::{MonitorMessage, client_ip},
 };
@@ -60,14 +64,16 @@ pub async fn monitor_ws_handler(
     }
     let receiver = state.monitor.hub().subscribe(&query.session_id).await?;
     let cancel = state.monitor.hub().shutdown_token();
+    let pings = PingTimer::new(state.ws_config.ping_interval_seconds);
     let session_id = query.session_id;
-    Ok(ws.on_upgrade(move |socket| mirror(socket, receiver, cancel, session_id)))
+    Ok(ws.on_upgrade(move |socket| mirror(socket, receiver, pings, cancel, session_id)))
 }
 
 /// Forwards broadcast frames until the client leaves, the follower stops or the server shuts down.
 async fn mirror(
     socket: WebSocket,
     mut receiver: broadcast::Receiver<Utf8Bytes>,
+    mut pings: PingTimer,
     cancel: CancellationToken,
     session_id: String,
 ) {
@@ -76,24 +82,25 @@ async fn mirror(
     loop {
         let frame = tokio::select! {
             _ = cancel.cancelled() => break,
+            _ = pings.tick() => keepalive::ping(),
             incoming = stream.next() => match incoming {
-                // Clients have nothing to send; axum answers pings while we read.
+                // Clients only send pongs and their own pings; axum answers pings while we read.
                 Some(Ok(Message::Close(_))) | None | Some(Err(_)) => break,
                 Some(Ok(_)) => continue,
             },
             received = receiver.recv() => match received {
-                Ok(text) => text,
+                Ok(text) => Message::Text(text),
                 Err(RecvError::Lagged(missed)) => {
                     tracing::debug!(session_id, missed, "monitor client lagged");
                     match lagged_frame(missed) {
-                        Some(text) => text,
+                        Some(text) => Message::Text(text),
                         None => continue,
                     }
                 }
                 Err(RecvError::Closed) => break,
             },
         };
-        if sink.send(Message::Text(frame)).await.is_err() {
+        if sink.send(frame).await.is_err() {
             break;
         }
     }

@@ -65,6 +65,11 @@ max_delay_ms = 10000
 queue_capacity = 64
 # Optional, default 16, must be > 0. Requests one connection processes concurrently.
 max_in_flight = 16
+# Optional, default 30. Seconds between WebSocket pings the server sends on both
+# GET /api/artifacts/ws and GET /api/monitor/ws. Browsers never ping, so without this a
+# quiet socket is dropped by proxies with an idle timeout (AWS ALB and nginx: 60 s).
+# Keep it below that timeout. 0 disables pings.
+ping_interval_seconds = 30
 
 [monitor]
 # Query traffic mirroring. Every artifact query (HTTP or WebSocket) is recorded to its

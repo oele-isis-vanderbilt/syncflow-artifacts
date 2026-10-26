@@ -142,6 +142,9 @@ pub struct WebSocketConfig {
     /// Maximum requests a single connection processes concurrently.
     #[serde(default = "default_ws_max_in_flight")]
     pub max_in_flight: NonZeroUsize,
+    /// Seconds between server pings on idle-prone sockets (artifact and monitor); 0 disables.
+    #[serde(default = "default_ws_ping_interval_seconds")]
+    pub ping_interval_seconds: u64,
 }
 
 fn default_ws_delay_ms() -> u64 {
@@ -160,6 +163,10 @@ fn default_ws_max_in_flight() -> NonZeroUsize {
     NonZeroUsize::new(16).unwrap()
 }
 
+fn default_ws_ping_interval_seconds() -> u64 {
+    30
+}
+
 impl Default for WebSocketConfig {
     fn default() -> Self {
         Self {
@@ -167,6 +174,7 @@ impl Default for WebSocketConfig {
             max_delay_ms: default_ws_max_delay_ms(),
             queue_capacity: default_ws_queue_capacity(),
             max_in_flight: default_ws_max_in_flight(),
+            ping_interval_seconds: default_ws_ping_interval_seconds(),
         }
     }
 }

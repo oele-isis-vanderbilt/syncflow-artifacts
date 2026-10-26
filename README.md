@@ -102,7 +102,7 @@ Error replies:
 - A full queue gets a `429`.
 - Query errors use the same status codes as the HTTP API.
 
-The connection stays open after an error. When the socket closes, pending requests are dropped. The web UI includes a test console at `/web/<sessionId>/ws`. For a Python client, see [docs/python-websocket-client.md](docs/python-websocket-client.md).
+The connection stays open after an error. When the socket closes, pending requests are dropped. Both WebSocket routes send a ping every `websocket.ping_interval_seconds` (default 30, 0 turns it off), so quiet connections, including browser ones, aren't dropped by proxies with an idle timeout. The web UI includes a test console at `/web/<sessionId>/ws`. For a Python client, see [docs/python-websocket-client.md](docs/python-websocket-client.md).
 
 ### Query traffic mirroring
 
