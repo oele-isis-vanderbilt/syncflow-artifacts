@@ -140,6 +140,8 @@ Edge clients are expected to:
 
 Slow LLM calls then back up in the client's deque, not in the server's buffer.
 
+[`syncflow-artifacts-mirror/`](syncflow-artifacts-mirror/README.md) is a Python client (`sfmirror`) that follows this pattern and runs edge-LLM tasks on each mirrored query.
+
 ## Development
 
 ```bash
@@ -159,6 +161,7 @@ cd web && pnpm install && pnpm dev
 - `src/livekit/` — LiveKit room subscription
 - `src/redis/` — Persistence layer
 - `src/monitor/` — Query event recording and per-session mirror followers
+- `syncflow-artifacts-mirror/` — Python edge mirror client (`sfmirror`)
 - `web/` — SvelteKit frontend
 
 ## Acknowledgments

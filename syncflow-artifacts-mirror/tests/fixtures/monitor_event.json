@@ -1,0 +1,58 @@
+{
+  "type": "event",
+  "id": "1792073100000-0",
+  "event": {
+    "replica_id": "api-1",
+    "origin": {
+      "transport": "ws",
+      "client_ip": "203.0.113.9",
+      "connection_id": "c0ffee00-0000-4000-8000-000000000001",
+      "packet_id": "6f1c2b9e-1d2a-4c3b-9a8f-0e1d2c3b4a59",
+      "delay_ms": 250
+    },
+    "request": {
+      "kind": "transcript",
+      "session_id": "test-session",
+      "participant_id": "ssmv2601",
+      "start_ts": 1792073100000,
+      "end_ts": 1792073400000
+    },
+    "served_at": "2026-10-15T14:05:00.000000Z",
+    "latency_ms": 3,
+    "status": 200,
+    "error": null,
+    "artifact_keys": [
+      "{session:test-session}:artifact:transcript:ssmv2601:seed-0002",
+      "{session:test-session}:artifact:transcript:ssmv2601:seed-0001"
+    ]
+  },
+  "artifacts": [
+    {
+      "session_id": "test-session", "topic": "agent-artifacts", "kind": "transcript",
+      "provider": "seed", "timestamp_utc": "2026-10-15T14:05:03.000000Z",
+      "participant_id": "ssmv2601", "participant_identity": null,
+      "track_id": "TR_seed_a", "room_name": "test-session",
+      "audio_start_time": 3.0, "audio_end_time": 4.0,
+      "track_timestamp_start": null, "track_timestamp_end": null,
+      "track_timestamp_start_utc": "2026-10-15T14:05:02.000000Z",
+      "track_timestamp_end_utc": "2026-10-15T14:05:03.000000Z",
+      "transcript": "Then the truck has to slow down.", "confidence": 0.9, "is_final": true,
+      "language_code": "en-US", "detected_language": null, "speaker_label": "1", "channel": null,
+      "words": []
+    },
+    {
+      "session_id": "test-session", "topic": "agent-artifacts", "kind": "transcript",
+      "provider": "seed", "timestamp_utc": "2026-10-15T14:05:01.500000Z",
+      "participant_id": "ssmv2601", "participant_identity": null,
+      "track_id": "TR_seed_a", "room_name": "test-session",
+      "audio_start_time": 0.0, "audio_end_time": 1.0,
+      "track_timestamp_start": null, "track_timestamp_end": null,
+      "track_timestamp_start_utc": "2026-10-15T14:05:00.000000Z",
+      "track_timestamp_end_utc": "2026-10-15T14:05:01.000000Z",
+      "transcript": "Set x velocity to fifteen.", "confidence": 0.9, "is_final": true,
+      "language_code": "en-US", "detected_language": null, "speaker_label": "0", "channel": null,
+      "words": []
+    }
+  ],
+  "missing": []
+}
