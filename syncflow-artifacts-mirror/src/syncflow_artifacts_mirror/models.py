@@ -122,9 +122,14 @@ class TaskResult(TypedDict):
     start_ts: int | None
     end_ts: int | None
     task: str
+    #: `X-request-id` sent to the edge server: the query's `packet_id`, else a fresh UUID.
+    request_id: str
     discourse: str
     response: str | None
     #: Edge server URL the request went to (None if skipped before sending).
     server: str | None
     latency_s: float | None
     error: str | None
+    #: Full edge LLM response body (`id`, `usage`, edgeserve `metrics`, `request_id`; `record`
+    #: with `--return-record`), or the server's error body when the call was rejected.
+    llm_response: dict | None

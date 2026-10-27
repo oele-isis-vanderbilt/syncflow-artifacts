@@ -10,7 +10,7 @@ Edge mirror client for the Rust query service in the parent directory. It follow
 - `monitor.py`: `MonitorFollower`, `OnBatch = async (session_id, events) -> None`.
 - `query_service.py`: session routes. Don't use `GET /api/sessions/{id}`: it proxies SyncFlow, not Redis.
 - `sessions/`: `latest` (polls `/api/sessions/latest`), `static` (`--session-id`), `syncflow` (stub for syncflow-client-api, to be integrated later).
-- `handlers.py`: `PrintHandler`, `JsonlHandler`, `LlmHandler`.
+- `handlers.py`: `PrintHandler`, `JsonlHandler`, `LlmHandler`; `SessionJsonlWriter` appends to `<dir>/<session_id>.jsonl` (one file per session).
 - `tasks.py` + `prompts/*.toml`: tasks as package data.
 - `discourse.py`: artifacts → `SPEAKER:DISCOURSE` lines.
 - `llm.py`: `EdgePool`, which sends requests round robin across the edge servers with one request per server in flight, and raises `EdgeCallError(server)`.

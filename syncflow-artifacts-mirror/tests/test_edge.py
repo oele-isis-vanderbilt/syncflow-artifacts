@@ -57,8 +57,9 @@ def test_reports_every_problem():
 class FakeClient:
     """AsyncOpenAI stand-in that replies with its server URL and tracks concurrency."""
 
-    def __init__(self, server, stats, delay=0.0, fail=False):
+    def __init__(self, server, stats, reply, delay=0.0, fail=False):
         self.server, self.stats, self.delay, self.fail = server, stats, delay, fail
+        self.reply = reply
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
 
     async def _create(self, **kwargs):
@@ -68,8 +69,7 @@ class FakeClient:
             await asyncio.sleep(self.delay)
             if self.fail:
                 raise httpx.ConnectError("down")
-            msg = SimpleNamespace(content=self.server.url)
-            return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+            return self.reply(self.server.url)
         finally:
             self.stats["in_flight"] -= 1
 
@@ -77,14 +77,21 @@ class FakeClient:
         self.stats["closed"] += 1
 
 
-def make_pool(n, delay=0.0, fail=()):
-    stats = {"in_flight": 0, "peak": 0, "closed": 0}
-    servers = [EdgeServer(f"http://edge-{i}/v1", None, None) for i in range(n)]
-    pool = EdgePool(servers, client_factory=lambda s: FakeClient(s, stats, delay, s.url in fail))
-    return pool, stats
+@pytest.fixture
+def make_pool(edge_completion):
+    def make(n, delay=0.0, fail=()):
+        stats = {"in_flight": 0, "peak": 0, "closed": 0}
+        servers = [EdgeServer(f"http://edge-{i}/v1", None, None) for i in range(n)]
+        pool = EdgePool(
+            servers,
+            client_factory=lambda s: FakeClient(s, stats, edge_completion, delay, s.url in fail),
+        )
+        return pool, stats
+
+    return make
 
 
-def test_round_robin():
+def test_round_robin(make_pool):
     pool, stats = make_pool(3)
 
     async def go():
@@ -96,7 +103,7 @@ def test_round_robin():
     assert stats["closed"] == 3
 
 
-def test_in_flight_capped_at_one_per_server():
+def test_in_flight_capped_at_one_per_server(make_pool):
     pool, stats = make_pool(2, delay=0.02)
 
     async def go():
@@ -107,12 +114,12 @@ def test_in_flight_capped_at_one_per_server():
     assert sorted(r.server for r in replies) == ["http://edge-0/v1"] * 3 + ["http://edge-1/v1"] * 3
 
 
-def test_pinned_server():
+def test_pinned_server(make_pool):
     pool, _ = make_pool(3)
     assert asyncio.run(pool.complete("m", "s", "u", server=2)).server == "http://edge-2/v1"
 
 
-def test_failure_names_the_server():
+def test_failure_names_the_server(make_pool):
     pool, _ = make_pool(2, fail={"http://edge-1/v1"})
 
     async def go():
@@ -124,19 +131,18 @@ def test_failure_names_the_server():
     assert exc.value.server == "http://edge-1/v1"
 
 
-def test_handler_spreads_batch_and_keeps_order(make_event, tmp_path):
-    from syncflow_artifacts_mirror.handlers import JsonlWriter
+def test_handler_spreads_batch_and_keeps_order(make_event, tmp_path, make_pool):
+    from syncflow_artifacts_mirror.handlers import SessionJsonlWriter
 
     pool, stats = make_pool(2, delay=0.02, fail={"http://edge-1/v1"})
-    writer = JsonlWriter(tmp_path / "out.jsonl")
+    writer = SessionJsonlWriter(tmp_path)
     handler = LlmHandler(load_task("truck"), pool, "m", writer)
     events = [make_event(f"{i}-0") for i in range(4)]
     asyncio.run(handler("s", events))
-    writer.close()
 
     import json
 
-    rows = [json.loads(line) for line in (tmp_path / "out.jsonl").read_text().splitlines()]
+    rows = [json.loads(line) for line in (tmp_path / "s.jsonl").read_text().splitlines()]
     assert [r["event_id"] for r in rows] == ["0-0", "1-0", "2-0", "3-0"]
     assert stats["peak"] == 2
     ok = [r for r in rows if r["error"] is None]
@@ -144,3 +150,5 @@ def test_handler_spreads_batch_and_keeps_order(make_event, tmp_path):
     assert {r["server"] for r in ok} == {"http://edge-0/v1"}
     assert {r["server"] for r in bad} == {"http://edge-1/v1"}
     assert len(ok) == len(bad) == 2
+    assert all(r["llm_response"]["metrics"] for r in ok)
+    assert all(r["llm_response"] is None for r in bad)  # connection errors have no body

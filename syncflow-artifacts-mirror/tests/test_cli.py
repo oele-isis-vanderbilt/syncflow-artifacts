@@ -77,3 +77,9 @@ def test_llm_check_invalid(monkeypatch, capsys):
     monkeypatch.setenv("CA_CERT_LOC", "")
     assert main(["llm", "check"]) == 1
     assert "EDGESERVE_API_KEY has 3 values" in capsys.readouterr().err
+
+
+def test_run_output_flags():
+    args = build_parser().parse_args(["run", "--out-dir", "data/runs", "--return-record"])
+    assert (args.out_dir, args.return_record) == ("data/runs", True)
+    assert build_parser().parse_args(["run"]).return_record is False

@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 
 from . import tasks as task_registry
 from .errors import MirrorError
-from .handlers import JsonlHandler, JsonlWriter, LlmHandler, PrintHandler
+from .handlers import JsonlHandler, LlmHandler, PrintHandler, SessionJsonlWriter
 from .llm import EdgePool
 from .monitor import OnBatch
 from .query_service import QueryService
@@ -88,7 +88,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="follow this session (repeatable); implies --source static",
     )
     _add_task_args(run)
-    run.add_argument("--out", metavar="FILE.jsonl", help="append results (or raw events) here")
+    run.add_argument(
+        "--out-dir",
+        metavar="DIR",
+        help="append results (or raw events) to DIR/<session_id>.jsonl, one file per session",
+    )
+    run.add_argument(
+        "--return-record",
+        action="store_true",
+        help="ask edgeserve for its full per-request record (large: per-token steps)",
+    )
     run.add_argument("--batch-size", type=int, default=5, help="events per callback (default 5)")
     run.add_argument(
         "--flush-after",
@@ -178,14 +187,12 @@ def _handler(args: argparse.Namespace) -> tuple[OnBatch, Callable[[], Awaitable[
     task = _resolve_task(args)
     settings = EdgeLlmSettings.from_env()
     # Validate the edge servers before opening any file or connection.
-    pool = EdgePool(settings.servers()) if task else None
-    writer = JsonlWriter(args.out) if args.out else None
+    pool = EdgePool(settings.servers(), return_record=args.return_record) if task else None
+    writer = SessionJsonlWriter(args.out_dir) if args.out_dir else None
 
     async def close() -> None:
         if pool is not None:
             await pool.aclose()
-        if writer is not None:
-            writer.close()
 
     if task is None or pool is None:
         return (JsonlHandler(writer) if writer else PrintHandler()), close

@@ -14,6 +14,20 @@ def monitor_event() -> dict:
 
 
 @pytest.fixture
+def edge_completion():
+    """Build an edgeserve chat completion (with `metrics`), optionally with other reply text."""
+    from openai.types.chat import ChatCompletion
+
+    def make(content: str | None = None) -> ChatCompletion:
+        body = json.loads((FIXTURES / "edge_completion.json").read_text())
+        if content is not None:
+            body["choices"][0]["message"]["content"] = content
+        return ChatCompletion.model_validate(body)
+
+    return make
+
+
+@pytest.fixture
 def make_event(monitor_event):
     """Build events from the fixture with a given stream id (and optional changes)."""
 

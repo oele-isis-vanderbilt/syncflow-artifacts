@@ -5,7 +5,7 @@ import ssl
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import httpx
 import openai
@@ -37,17 +37,42 @@ class Completion:
     raw: str
     server: str
     latency_s: float
+    #: Full response body, including edgeserve's `metrics` (and `record` if requested).
+    body: dict = field(default_factory=dict)
 
 
-async def complete(client: AsyncOpenAI, model: str, system: str, user: str) -> tuple[str, float]:
-    """One chat completion with a fresh `X-request-id`; returns (reply, latency in s)."""
+@dataclass(frozen=True)
+class Reply:
+    """What one chat completion returned: text, latency in s, and the full body."""
+
+    raw: str
+    latency_s: float
+    body: dict
+
+
+async def complete(
+    client: AsyncOpenAI,
+    model: str,
+    system: str,
+    user: str,
+    *,
+    request_id: str | None = None,
+    return_record: bool = False,
+) -> Reply:
+    """One chat completion sent with `X-request-id: request_id` (a fresh UUID if None).
+
+    With `return_record`, edgeserve adds its full per-request record to the body as `record`.
+    """
     start = time.perf_counter()
     resp = await client.chat.completions.create(
         model=model,
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        extra_headers={"X-request-id": str(uuid.uuid4())},
+        extra_headers={"X-request-id": request_id or str(uuid.uuid4())},
+        **({"extra_body": {"return_record": True}} if return_record else {}),
     )
-    return resp.choices[0].message.content or "", time.perf_counter() - start
+    latency = time.perf_counter() - start
+    # The SDK keeps unknown fields, so this includes edgeserve's `metrics` and `request_id`.
+    return Reply(resp.choices[0].message.content or "", latency, resp.model_dump(mode="json"))
 
 
 class EdgePool:
@@ -55,6 +80,7 @@ class EdgePool:
 
     At most `max_in_flight` requests run at once (default: one per server), so a
     caller can fire a batch concurrently without overloading the devices.
+    With `return_record`, every response carries edgeserve's full record (large).
     """
 
     def __init__(
@@ -63,6 +89,7 @@ class EdgePool:
         *,
         max_in_flight: int | None = None,
         client_factory: Callable[[EdgeServer], AsyncOpenAI] = edge_client,
+        return_record: bool = False,
     ):
         if not servers:
             raise MirrorError("no edge LLM servers configured")
@@ -70,6 +97,7 @@ class EdgePool:
         self._clients = [client_factory(s) for s in self.servers]
         self._next = 0
         self._slots = asyncio.Semaphore(max_in_flight or len(self.servers))
+        self._return_record = return_record
 
     def __len__(self) -> int:
         return len(self.servers)
@@ -80,19 +108,36 @@ class EdgePool:
         return i
 
     async def complete(
-        self, model: str, system: str, user: str, *, server: int | None = None
+        self,
+        model: str,
+        system: str,
+        user: str,
+        *,
+        server: int | None = None,
+        request_id: str | None = None,
     ) -> Completion:
         """Send one request to the next server in turn (or to index `server`).
+
+        `request_id` becomes the `X-request-id` header (a fresh UUID if None).
 
         Raises `EdgeCallError` naming the server when the request fails.
         """
         async with self._slots:
             i = self._pick() if server is None else server
             try:
-                raw, latency = await complete(self._clients[i], model, system, user)
+                reply = await complete(
+                    self._clients[i],
+                    model,
+                    system,
+                    user,
+                    request_id=request_id,
+                    return_record=self._return_record,
+                )
             except (openai.OpenAIError, httpx.HTTPError) as e:
                 raise EdgeCallError(self.servers[i].url, e) from e
-        return Completion(raw=raw, server=self.servers[i].url, latency_s=latency)
+        return Completion(
+            raw=reply.raw, server=self.servers[i].url, latency_s=reply.latency_s, body=reply.body
+        )
 
     async def aclose(self) -> None:
         """Close every client."""

@@ -64,15 +64,15 @@ sfmirror [--base-url URL] [-v] <command>
 | Flags | Handler |
 |---|---|
 | neither | prints one line per event (no artifact text) |
-| `--out F.jsonl` | writes each raw event, with its artifacts |
+| `--out-dir DIR` | writes each raw event, with its artifacts, to `DIR/<session_id>.jsonl` |
 | `--task NAME` | runs the task on each event and prints the result |
-| `--task NAME --out F.jsonl` | runs the task and writes one result per line |
+| `--task NAME --out-dir DIR` | runs the task and writes one result per line to `DIR/<session_id>.jsonl` |
 
 Examples:
 
 ```bash
 # Follow whatever session goes live, summarizing with the truck task
-uv run sfmirror run --task truck --out data/truck.jsonl
+uv run sfmirror run --task truck --out-dir data/runs
 
 # Follow a known session
 uv run sfmirror run --session-id <SESSION_ID> --task truck
@@ -96,8 +96,24 @@ Other `run` flags:
 | `--status-interval` | 1m | How often to check whether a session has finished |
 | `--max-sessions` | 4 | Sessions followed at once |
 | `--model` | | Overrides the task's model |
+| `--return-record` | off | Ask edgeserve for its full per-request record (adds `record`, with per-token steps; large) |
 
 Durations accept `30`, `30s`, or `2m`. Ctrl-C and SIGTERM stop the client cleanly.
+
+## Output
+
+With `--out-dir DIR`, each session gets its own file, `DIR/<session_id>.jsonl`, and lines are appended as results arrive. A result line (`TaskResult` in `models.py`) has:
+
+| Field | Meaning |
+|---|---|
+| `session_id`, `event_id`, `participant_id`, `start_ts`, `end_ts` | The mirrored query |
+| `task`, `discourse` | The task and the `SPEAKER:DISCOURSE` text sent |
+| `request_id` | `X-request-id` sent: the query's `packet_id`, or a fresh UUID for HTTP queries |
+| `response` | Reply text (`null` on failure) |
+| `server`, `latency_s`, `error` | Which edge server answered, client-side latency, failure message |
+| `llm_response` | Full response body from edgeserve, or its error body when the call was rejected |
+
+`llm_response` includes `id`, `choices`, `usage`, `request_id` and edgeserve's `metrics` summary (`queue_ms`, `prefill_ms`, `ttft_ms`, `decode_ms`, `e2e_ms`, `tpot_ms`, `itl_p50_ms`, `itl_p99_ms`, `prefill_tokens_per_s`, `decode_tokens_per_s`, `prefill_mfu`, `decode_mbu`, `energy_j`, `energy_per_output_token_mj`, `avg_power_w`, `batch_size`). With `--return-record` it also has `record`. See edgeserve's [METRICS.md](https://github.com/Surya-Rayala/edgeserve/blob/main/docs/METRICS.md) for definitions.
 
 ## Tasks
 
