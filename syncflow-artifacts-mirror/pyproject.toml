@@ -1,0 +1,32 @@
+[project]
+name = "syncflow-artifacts-mirror"
+version = "0.1.0"
+description = "Mirror client for SyncFlow Artifacts: follows a session's query traffic and runs edge-LLM tasks on it"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "openai>=3.38.0",
+    "python-dotenv>=1.2.4",
+    "websockets>=17.3",
+]
+
+[project.scripts]
+sfmirror = "syncflow_artifacts_mirror.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.20,<0.12"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.14"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

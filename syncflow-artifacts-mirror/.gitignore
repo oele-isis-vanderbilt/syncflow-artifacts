@@ -1,0 +1,10 @@
+.venv
+.env*
+!.env.example
+*.crt
+__pycache__
+.pytest_cache
+.ruff_cache
+dist/
+# Local datasets and run outputs (transcripts, summaries, --out files)
+data/

@@ -45,6 +45,7 @@ One binary, four roles (plus a `seed` utility) selected by subcommand:
 - `src/monitor/` - Query traffic mirroring: every artifact query is recorded to `{session:S}:api_events`; per-session followers broadcast to `GET /api/monitor/ws`
 - `web/` – SvelteKit SPA over the query API; built to `web/build/` and served by `src/api`. Frontend rules load from `.claude/rules/frontend.md`.
 - `docker/` – local Redis
+- `syncflow-artifacts-mirror/` – Python edge mirror client (`sfmirror`, uv): follows `/api/monitor/ws` and runs edge-LLM tasks on mirrored queries. Rules in `.claude/rules/python.md`; notes in its own `CLAUDE.md`.
 - Config: edit `config.toml.example`; `config.toml` is local and untracked
 
 ## Stream Mode Architecture
@@ -94,6 +95,7 @@ Orchestrator                    Redis Stream                Stream Workers
 - Before finishing a task: run fmt, clippy and tests
 - Frontend: `cd web && pnpm run dev` (proxies /api to the Rust server)
 - Frontend checks: `cd web && pnpm run check && pnpm run lint && pnpm run check:design`
+- Mirror client: `cd syncflow-artifacts-mirror && uv sync && uv run sfmirror --help`; checks: `uv run ruff check . && uv run ruff format --check . && uv run pytest`
 
 
 ## Rules
